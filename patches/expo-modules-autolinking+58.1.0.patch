@@ -1,0 +1,63 @@
+diff --git a/node_modules/expo-modules-autolinking/android/expo-gradle-plugin/expo-autolinking-plugin/src/main/kotlin/expo/modules/plugin/GenerateInlineModulesTask.kt b/node_modules/expo-modules-autolinking/android/expo-gradle-plugin/expo-autolinking-plugin/src/main/kotlin/expo/modules/plugin/GenerateInlineModulesTask.kt
+index b682023..a3ebb56 100644
+--- a/node_modules/expo-modules-autolinking/android/expo-gradle-plugin/expo-autolinking-plugin/src/main/kotlin/expo/modules/plugin/GenerateInlineModulesTask.kt
++++ b/node_modules/expo-modules-autolinking/android/expo-gradle-plugin/expo-autolinking-plugin/src/main/kotlin/expo/modules/plugin/GenerateInlineModulesTask.kt
+@@ -52,6 +52,13 @@ abstract class GenerateInlineModulesTask : DefaultTask() {
+ 
+   @TaskAction
+   fun generateInlineModules() {
++    val serialized = watchedDirectoriesSerialized.get()
++    // Windows strips unescaped quotes from process arguments, breaking the JSON payload.
++    val payload = if (System.getProperty("os.name").startsWith("Windows")) {
++      "\"${serialized.replace("\"", "\\\"")}\""
++    } else {
++      serialized
++    }
+     execOperations.exec { spec ->
+       spec.workingDir(nodeWorkingDir.get().asFile)
+       spec.commandLine(
+@@ -66,7 +73,7 @@ abstract class GenerateInlineModulesTask : DefaultTask() {
+         "--inline-modules-list-directory",
+         outputDirectory.get().asFile.absolutePath,
+         "--watched-directories-serialized",
+-        watchedDirectoriesSerialized.get()
++        payload
+       )
+     }
+   }
+diff --git a/node_modules/expo-modules-autolinking/build/inlineModules/androidInlineModules.js b/node_modules/expo-modules-autolinking/build/inlineModules/androidInlineModules.js
+index c1c3a0e..0bd6656 100644
+--- a/node_modules/expo-modules-autolinking/build/inlineModules/androidInlineModules.js
++++ b/node_modules/expo-modules-autolinking/build/inlineModules/androidInlineModules.js
+@@ -62,7 +62,12 @@ async function createSymlinksToKotlinFiles(mirrorPath, inlineModulesMirror) {
+             });
+             await _fs().default.promises.symlink(filePath, targetPath);
+         } catch (e) {
+-            (0, _console().error)(`Couldn't symlink inline module: ${filePath}. Error: ${e}`);
++            // Windows without Developer Mode cannot create symlinks; copies work just as well here.
++            if (process.platform === 'win32' && e.code === 'EPERM') {
++                await _fs().default.promises.copyFile(filePath, targetPath);
++            } else {
++                (0, _console().error)(`Couldn't symlink inline module: ${filePath}. Error: ${e}`);
++            }
+         }
+     });
+ }
+diff --git a/node_modules/expo-modules-autolinking/src/inlineModules/androidInlineModules.ts b/node_modules/expo-modules-autolinking/src/inlineModules/androidInlineModules.ts
+index f2f6ea2..3fdb08b 100644
+--- a/node_modules/expo-modules-autolinking/src/inlineModules/androidInlineModules.ts
++++ b/node_modules/expo-modules-autolinking/src/inlineModules/androidInlineModules.ts
+@@ -19,7 +19,12 @@ export async function createSymlinksToKotlinFiles(
+       await fs.promises.mkdir(path.dirname(targetPath), { recursive: true });
+       await fs.promises.symlink(filePath, targetPath);
+     } catch (e) {
+-      error(`Couldn't symlink inline module: ${filePath}. Error: ${e}`);
++      // Windows without Developer Mode cannot create symlinks; copies work just as well here.
++      if (process.platform === 'win32' && (e as NodeJS.ErrnoException).code === 'EPERM') {
++        await fs.promises.copyFile(filePath, targetPath);
++      } else {
++        error(`Couldn't symlink inline module: ${filePath}. Error: ${e}`);
++      }
+     }
+   });
+ }

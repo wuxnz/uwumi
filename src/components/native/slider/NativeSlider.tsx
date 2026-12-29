@@ -12,6 +12,8 @@ export interface NativeSliderProps {
   /** Runs from right to left: `min` at the right end */
   rtl?: boolean;
   disabled?: boolean;
+  /** `line`: the redesign's player bar, a thin line with a small round thumb (Android; iOS's slider already is) */
+  look?: 'material' | 'line';
   onValueChange: (value: number) => void;
   onSlidingStart?: () => void;
   onSlidingEnd: () => void;

@@ -122,7 +122,7 @@ const AccentCard = memo(({ themeName, currentTheme, pureBlackBackground, onPress
           </View>
         </View>
       </TVFocusWrapper>
-      <Text className="text-accent font-medium text-center">{themeLabel(themeName)}</Text>
+      <Text className="text-accent font-urbanist-medium text-center">{themeLabel(themeName)}</Text>
     </HUYStack>
   );
 });
@@ -208,7 +208,7 @@ const PureBlackSwitch = memo(() => {
       focusScale={1}
       containerStyle={{ marginHorizontal: 8 }}>
       <HUXStack className="items-center justify-between gap-3 px-2 py-3">
-        <Text className="text-[16px] font-medium text-foreground">Pure black dark background</Text>
+        <Text className="text-[16px] font-urbanist-medium text-foreground">Pure black dark background</Text>
         <Switch testID="appearance-pure-black-switch" value={pureBlackBackground} />
       </HUXStack>
     </TVFocusWrapper>

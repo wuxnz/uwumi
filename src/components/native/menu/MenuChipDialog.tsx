@@ -31,7 +31,7 @@ export const MenuChipDialog = <T,>({ title, options, value, onChange, look = 'ch
         hasTVPreferredFocus={refocus}
         onFocus={() => setRefocus(false)}
         onPress={() => setOpen(true)}>
-        <Button.Label>{chipLabel(options, value)}</Button.Label>
+        <Button.Label className="font-urbanist-semibold">{chipLabel(options, value)}</Button.Label>
       </Button>
       <ChoiceDialog
         open={open}

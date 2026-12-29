@@ -31,6 +31,14 @@
 @theme inline static {
   --color-subtle: var(--subtle);
 }
+/* The redesign's face, one family per weight (src/lib/fonts.ts loads them): font-urbanist, font-urbanist-bold, … */
+@theme {
+  --font-urbanist: 'Urbanist-Regular';
+  --font-urbanist-medium: 'Urbanist-Medium';
+  --font-urbanist-semibold: 'Urbanist-SemiBold';
+  --font-urbanist-bold: 'Urbanist-Bold';
+  --font-urbanist-extrabold: 'Urbanist-ExtraBold';
+}
 @layer theme {
   :root {
     @variant light {

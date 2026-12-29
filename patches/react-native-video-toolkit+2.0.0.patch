@@ -1,0 +1,753 @@
+diff --git a/node_modules/react-native-video-toolkit/lib/commonjs/components/common/index.js b/node_modules/react-native-video-toolkit/lib/commonjs/components/common/index.js
+index a722770..b62fd6f 100644
+--- a/node_modules/react-native-video-toolkit/lib/commonjs/components/common/index.js
++++ b/node_modules/react-native-video-toolkit/lib/commonjs/components/common/index.js
+@@ -60,4 +60,10 @@ Object.defineProperty(exports, "useBottomSheetContext", {
+ var _BaseButton = require("./BaseButton.js");
+ var _BaseIconButton = require("./BaseIconButton.js");
+ var _BottomSheet = require("./BottomSheet.js");
++Object.defineProperty(exports, "Fade", {
++  enumerable: true,
++  get: function () {
++    return require("./fade.js").Fade;
++  }
++});
+ //# sourceMappingURL=index.js.map
+\ No newline at end of file
+diff --git a/node_modules/react-native-video-toolkit/lib/commonjs/components/controls/UpNext.js b/node_modules/react-native-video-toolkit/lib/commonjs/components/controls/UpNext.js
+index 8f062c1..08e4c32 100644
+--- a/node_modules/react-native-video-toolkit/lib/commonjs/components/controls/UpNext.js
++++ b/node_modules/react-native-video-toolkit/lib/commonjs/components/controls/UpNext.js
+@@ -120,21 +120,24 @@ const UpNext = ({
+       children: [/*#__PURE__*/(0, _jsxRuntime.jsx)(_reactNative.Text, {
+         style: [styles.heading, {
+           color: theme.colors.textSecondary,
+-          fontSize: theme.fontSizes.sm
++          fontSize: theme.fontSizes.sm,
++        fontFamily: theme.fonts?.regular
+         }],
+         children: text.heading
+       }), /*#__PURE__*/(0, _jsxRuntime.jsx)(_reactNative.Text, {
+         testID: `${cardTestID}-title`,
+         style: [styles.title, {
+           color: theme.colors.textMain,
+-          fontSize: theme.fontSizes.lg
++          fontSize: theme.fontSizes.lg,
++        fontFamily: theme.fonts?.bold
+         }],
+         numberOfLines: 2,
+         children: title
+       }), subtitle ? /*#__PURE__*/(0, _jsxRuntime.jsx)(_reactNative.Text, {
+         style: [styles.centered, {
+           color: theme.colors.textSecondary,
+-          fontSize: theme.fontSizes.md
++          fontSize: theme.fontSizes.md,
++        fontFamily: theme.fonts?.semibold
+         }],
+         numberOfLines: 1,
+         children: subtitle
+@@ -142,7 +145,8 @@ const UpNext = ({
+         testID: `${cardTestID}-countdown`,
+         style: {
+           color: theme.colors.textSecondary,
+-          fontSize: theme.fontSizes.sm
++          fontSize: theme.fontSizes.sm,
++        fontFamily: theme.fonts?.regular
+         },
+         children: text.playingIn(secondsLeft)
+       }), /*#__PURE__*/(0, _jsxRuntime.jsxs)(_reactNative.View, {
+@@ -156,7 +160,8 @@ const UpNext = ({
+           children: /*#__PURE__*/(0, _jsxRuntime.jsx)(_reactNative.Text, {
+             style: [styles.buttonLabel, {
+               color: theme.colors.buttonSecondaryText,
+-              fontSize: theme.fontSizes.md
++              fontSize: theme.fontSizes.md,
++            fontFamily: theme.fonts?.semibold
+             }],
+             children: text.cancel
+           })
+@@ -173,7 +178,8 @@ const UpNext = ({
+           children: /*#__PURE__*/(0, _jsxRuntime.jsx)(_reactNative.Text, {
+             style: [styles.buttonLabel, {
+               color: theme.colors.buttonPrimaryText,
+-              fontSize: theme.fontSizes.md
++              fontSize: theme.fontSizes.md,
++            fontFamily: theme.fonts?.semibold
+             }],
+             children: text.playNow
+           })
+diff --git a/node_modules/react-native-video-toolkit/lib/commonjs/components/display/Subtitle.js b/node_modules/react-native-video-toolkit/lib/commonjs/components/display/Subtitle.js
+index f04f8b4..1d43d1f 100644
+--- a/node_modules/react-native-video-toolkit/lib/commonjs/components/display/Subtitle.js
++++ b/node_modules/react-native-video-toolkit/lib/commonjs/components/display/Subtitle.js
+@@ -27,7 +27,8 @@ const Subtitle = ({
+   const theme = (0, _index.useVideoSelector)(state => state.theme);
+   return /*#__PURE__*/(0, _jsxRuntime.jsx)(_reactNative.Text, {
+     style: [styles.subtitle, {
+-      color: theme.colors.textMain
++      color: theme.colors.textMain,
++    fontFamily: theme.fonts?.regular
+     }, style],
+     ...rest,
+     children: text
+diff --git a/node_modules/react-native-video-toolkit/lib/commonjs/components/display/TimeDisplay.js b/node_modules/react-native-video-toolkit/lib/commonjs/components/display/TimeDisplay.js
+index 3a8642c..9098511 100644
+--- a/node_modules/react-native-video-toolkit/lib/commonjs/components/display/TimeDisplay.js
++++ b/node_modules/react-native-video-toolkit/lib/commonjs/components/display/TimeDisplay.js
+@@ -31,6 +31,7 @@ const TimeDisplay = ({
+   const shown = (0, _fade.useFadeShown)();
+   const currentTime = (0, _ProgressStore.useProgressValue)(progress => Math.floor(progress.currentTime), shown);
+   const themeColor = (0, _index.useVideoSelector)(state => state.theme.colors.textMain);
++  const themeFont = (0, _index.useVideoSelector)(state => state.theme.fonts?.medium);
+   const duration = (0, _index.useVideoSelector)(state => state.duration);
+   const textColor = color || themeColor;
+   const formatTime = seconds => {
+@@ -53,7 +54,8 @@ const TimeDisplay = ({
+           testID: `${displayTestID}-current`,
+           style: [styles.timeText, {
+             fontSize,
+-            color: textColor
++            color: textColor,
++          fontFamily: themeFont
+           }],
+           children: formatTime(currentTime)
+         });
+@@ -62,7 +64,8 @@ const TimeDisplay = ({
+           testID: `${displayTestID}-duration`,
+           style: [styles.timeText, {
+             fontSize,
+-            color: textColor
++            color: textColor,
++          fontFamily: themeFont
+           }],
+           children: formatTime(duration)
+         });
+@@ -72,20 +75,23 @@ const TimeDisplay = ({
+             testID: `${displayTestID}-current`,
+             style: [styles.timeText, {
+               fontSize,
+-              color: textColor
++              color: textColor,
++            fontFamily: themeFont
+             }],
+             children: formatTime(currentTime)
+           }), /*#__PURE__*/(0, _jsxRuntime.jsx)(_reactNative.Text, {
+             style: [styles.separator, {
+               fontSize,
+-              color: textColor
++              color: textColor,
++            fontFamily: themeFont
+             }],
+             children: ' / '
+           }), /*#__PURE__*/(0, _jsxRuntime.jsx)(_reactNative.Text, {
+             testID: `${displayTestID}-duration`,
+             style: [styles.timeText, {
+               fontSize,
+-              color: textColor
++              color: textColor,
++            fontFamily: themeFont
+             }],
+             children: formatTime(duration)
+           })]
+diff --git a/node_modules/react-native-video-toolkit/lib/commonjs/components/display/Title.js b/node_modules/react-native-video-toolkit/lib/commonjs/components/display/Title.js
+index 903086d..529c982 100644
+--- a/node_modules/react-native-video-toolkit/lib/commonjs/components/display/Title.js
++++ b/node_modules/react-native-video-toolkit/lib/commonjs/components/display/Title.js
+@@ -23,7 +23,8 @@ const Title = ({
+   const theme = (0, _index.useVideoSelector)(state => state.theme);
+   return /*#__PURE__*/(0, _jsxRuntime.jsx)(_reactNative.Text, {
+     style: [styles.title, {
+-      color: theme.colors.textMain
++      color: theme.colors.textMain,
++    fontFamily: theme.fonts?.semibold
+     }, style],
+     ...rest,
+     children: text
+diff --git a/node_modules/react-native-video-toolkit/lib/commonjs/components/menu/Menu.js b/node_modules/react-native-video-toolkit/lib/commonjs/components/menu/Menu.js
+index 6adabcf..9d520c5 100644
+--- a/node_modules/react-native-video-toolkit/lib/commonjs/components/menu/Menu.js
++++ b/node_modules/react-native-video-toolkit/lib/commonjs/components/menu/Menu.js
+@@ -247,7 +247,8 @@ const MenuHeader = ({
+       testID: titleTestID,
+       numberOfLines: 1,
+       style: [styles.headerTitle, {
+-        color: theme.colors.menuText
++        color: theme.colors.menuText,
++      fontFamily: theme.fonts?.regular
+       }, titleStyle]
+     }), /*#__PURE__*/(0, _jsxRuntime.jsx)(_reactNative.View, {
+       style: [styles.headerSide, styles.headerSideEnd],
+@@ -421,7 +422,8 @@ const MenuItem = ({
+     if (typeof children === 'string') {
+       return /*#__PURE__*/(0, _jsxRuntime.jsx)(_reactNative.Text, {
+         style: [styles.itemText, {
+-          color: theme.colors.menuText
++          color: theme.colors.menuText,
++        fontFamily: theme.fonts?.regular
+         }, textStyle],
+         children: children
+       });
+@@ -457,7 +459,8 @@ const MenuLabel = ({
+   const theme = (0, _index2.useVideoSelector)(state => state.theme);
+   return /*#__PURE__*/(0, _jsxRuntime.jsx)(_reactNativeReanimated.default.Text, {
+     style: [styles.label, {
+-      color: theme.colors.textSecondary
++      color: theme.colors.textSecondary,
++    fontFamily: theme.fonts?.regular
+     }, style],
+     entering: (0, _platform.webSafeAnimation)(_reactNativeReanimated.FadeIn.delay(150).duration(250)),
+     ...props,
+@@ -519,7 +522,8 @@ const CheckRow = ({
+       style: styles.radioItem,
+       children: [/*#__PURE__*/(0, _jsxRuntime.jsx)(_reactNative.Text, {
+         style: [styles.itemText, {
+-          color: theme.colors.menuText
++          color: theme.colors.menuText,
++        fontFamily: theme.fonts?.regular
+         }, textStyle],
+         children: children
+       }), checked ? /*#__PURE__*/(0, _jsxRuntime.jsx)(AnimatedView, {
+diff --git a/node_modules/react-native-video-toolkit/lib/commonjs/components/menu/index.js b/node_modules/react-native-video-toolkit/lib/commonjs/components/menu/index.js
+index 6798dcf..889fccb 100644
+--- a/node_modules/react-native-video-toolkit/lib/commonjs/components/menu/index.js
++++ b/node_modules/react-native-video-toolkit/lib/commonjs/components/menu/index.js
+@@ -14,4 +14,10 @@ Object.keys(_Menu).forEach(function (key) {
+     }
+   });
+ });
++Object.defineProperty(exports, "SettingsMenu", {
++  enumerable: true,
++  get: function () {
++    return require("./SettingsMenu.js").SettingsMenu;
++  }
++});
+ //# sourceMappingURL=index.js.map
+\ No newline at end of file
+diff --git a/node_modules/react-native-video-toolkit/lib/module/components/common/index.js b/node_modules/react-native-video-toolkit/lib/module/components/common/index.js
+index 706c4c3..99ff00f 100644
+--- a/node_modules/react-native-video-toolkit/lib/module/components/common/index.js
++++ b/node_modules/react-native-video-toolkit/lib/module/components/common/index.js
+@@ -3,4 +3,5 @@
+ export { BaseButton } from "./BaseButton.js";
+ export { BaseIconButton } from "./BaseIconButton.js";
+ export { BottomSheetRoot, BottomSheetTrigger, BottomSheetPortal, BottomSheetOverlay, BottomSheetContent, BottomSheetClose, useBottomSheetContext } from "./BottomSheet.js";
++export { Fade } from "./fade.js";
+ //# sourceMappingURL=index.js.map
+\ No newline at end of file
+diff --git a/node_modules/react-native-video-toolkit/lib/module/components/controls/UpNext.js b/node_modules/react-native-video-toolkit/lib/module/components/controls/UpNext.js
+index 16c0d8c..6cefe3e 100644
+--- a/node_modules/react-native-video-toolkit/lib/module/components/controls/UpNext.js
++++ b/node_modules/react-native-video-toolkit/lib/module/components/controls/UpNext.js
+@@ -115,21 +115,24 @@ export const UpNext = ({
+       children: [/*#__PURE__*/_jsx(Text, {
+         style: [styles.heading, {
+           color: theme.colors.textSecondary,
+-          fontSize: theme.fontSizes.sm
++          fontSize: theme.fontSizes.sm,
++        fontFamily: theme.fonts?.regular
+         }],
+         children: text.heading
+       }), /*#__PURE__*/_jsx(Text, {
+         testID: `${cardTestID}-title`,
+         style: [styles.title, {
+           color: theme.colors.textMain,
+-          fontSize: theme.fontSizes.lg
++          fontSize: theme.fontSizes.lg,
++        fontFamily: theme.fonts?.bold
+         }],
+         numberOfLines: 2,
+         children: title
+       }), subtitle ? /*#__PURE__*/_jsx(Text, {
+         style: [styles.centered, {
+           color: theme.colors.textSecondary,
+-          fontSize: theme.fontSizes.md
++          fontSize: theme.fontSizes.md,
++        fontFamily: theme.fonts?.semibold
+         }],
+         numberOfLines: 1,
+         children: subtitle
+@@ -137,7 +140,8 @@ export const UpNext = ({
+         testID: `${cardTestID}-countdown`,
+         style: {
+           color: theme.colors.textSecondary,
+-          fontSize: theme.fontSizes.sm
++          fontSize: theme.fontSizes.sm,
++        fontFamily: theme.fonts?.regular
+         },
+         children: text.playingIn(secondsLeft)
+       }), /*#__PURE__*/_jsxs(View, {
+@@ -151,7 +155,8 @@ export const UpNext = ({
+           children: /*#__PURE__*/_jsx(Text, {
+             style: [styles.buttonLabel, {
+               color: theme.colors.buttonSecondaryText,
+-              fontSize: theme.fontSizes.md
++              fontSize: theme.fontSizes.md,
++            fontFamily: theme.fonts?.semibold
+             }],
+             children: text.cancel
+           })
+@@ -168,7 +173,8 @@ export const UpNext = ({
+           children: /*#__PURE__*/_jsx(Text, {
+             style: [styles.buttonLabel, {
+               color: theme.colors.buttonPrimaryText,
+-              fontSize: theme.fontSizes.md
++              fontSize: theme.fontSizes.md,
++            fontFamily: theme.fonts?.semibold
+             }],
+             children: text.playNow
+           })
+diff --git a/node_modules/react-native-video-toolkit/lib/module/components/display/Subtitle.js b/node_modules/react-native-video-toolkit/lib/module/components/display/Subtitle.js
+index d236fe4..531fa27 100644
+--- a/node_modules/react-native-video-toolkit/lib/module/components/display/Subtitle.js
++++ b/node_modules/react-native-video-toolkit/lib/module/components/display/Subtitle.js
+@@ -22,7 +22,8 @@ export const Subtitle = ({
+   const theme = useVideoSelector(state => state.theme);
+   return /*#__PURE__*/_jsx(Text, {
+     style: [styles.subtitle, {
+-      color: theme.colors.textMain
++      color: theme.colors.textMain,
++    fontFamily: theme.fonts?.regular
+     }, style],
+     ...rest,
+     children: text
+diff --git a/node_modules/react-native-video-toolkit/lib/module/components/display/TimeDisplay.js b/node_modules/react-native-video-toolkit/lib/module/components/display/TimeDisplay.js
+index 5b42b8a..d2091eb 100644
+--- a/node_modules/react-native-video-toolkit/lib/module/components/display/TimeDisplay.js
++++ b/node_modules/react-native-video-toolkit/lib/module/components/display/TimeDisplay.js
+@@ -27,6 +27,7 @@ export const TimeDisplay = ({
+   const shown = useFadeShown();
+   const currentTime = useProgressValue(progress => Math.floor(progress.currentTime), shown);
+   const themeColor = useVideoSelector(state => state.theme.colors.textMain);
++  const themeFont = useVideoSelector(state => state.theme.fonts?.medium);
+   const duration = useVideoSelector(state => state.duration);
+   const textColor = color || themeColor;
+   const formatTime = seconds => {
+@@ -49,7 +50,8 @@ export const TimeDisplay = ({
+           testID: `${displayTestID}-current`,
+           style: [styles.timeText, {
+             fontSize,
+-            color: textColor
++            color: textColor,
++          fontFamily: themeFont
+           }],
+           children: formatTime(currentTime)
+         });
+@@ -58,7 +60,8 @@ export const TimeDisplay = ({
+           testID: `${displayTestID}-duration`,
+           style: [styles.timeText, {
+             fontSize,
+-            color: textColor
++            color: textColor,
++          fontFamily: themeFont
+           }],
+           children: formatTime(duration)
+         });
+@@ -68,20 +71,23 @@ export const TimeDisplay = ({
+             testID: `${displayTestID}-current`,
+             style: [styles.timeText, {
+               fontSize,
+-              color: textColor
++              color: textColor,
++            fontFamily: themeFont
+             }],
+             children: formatTime(currentTime)
+           }), /*#__PURE__*/_jsx(Text, {
+             style: [styles.separator, {
+               fontSize,
+-              color: textColor
++              color: textColor,
++            fontFamily: themeFont
+             }],
+             children: ' / '
+           }), /*#__PURE__*/_jsx(Text, {
+             testID: `${displayTestID}-duration`,
+             style: [styles.timeText, {
+               fontSize,
+-              color: textColor
++              color: textColor,
++            fontFamily: themeFont
+             }],
+             children: formatTime(duration)
+           })]
+diff --git a/node_modules/react-native-video-toolkit/lib/module/components/display/Title.js b/node_modules/react-native-video-toolkit/lib/module/components/display/Title.js
+index 1d627bc..d4afd4f 100644
+--- a/node_modules/react-native-video-toolkit/lib/module/components/display/Title.js
++++ b/node_modules/react-native-video-toolkit/lib/module/components/display/Title.js
+@@ -19,7 +19,8 @@ export const Title = ({
+   const theme = useVideoSelector(state => state.theme);
+   return /*#__PURE__*/_jsx(Text, {
+     style: [styles.title, {
+-      color: theme.colors.textMain
++      color: theme.colors.textMain,
++    fontFamily: theme.fonts?.semibold
+     }, style],
+     ...rest,
+     children: text
+diff --git a/node_modules/react-native-video-toolkit/lib/module/components/menu/Menu.js b/node_modules/react-native-video-toolkit/lib/module/components/menu/Menu.js
+index 01728c1..e7da8e8 100644
+--- a/node_modules/react-native-video-toolkit/lib/module/components/menu/Menu.js
++++ b/node_modules/react-native-video-toolkit/lib/module/components/menu/Menu.js
+@@ -241,7 +241,8 @@ const MenuHeader = ({
+       testID: titleTestID,
+       numberOfLines: 1,
+       style: [styles.headerTitle, {
+-        color: theme.colors.menuText
++        color: theme.colors.menuText,
++      fontFamily: theme.fonts?.regular
+       }, titleStyle]
+     }), /*#__PURE__*/_jsx(View, {
+       style: [styles.headerSide, styles.headerSideEnd],
+@@ -415,7 +416,8 @@ const MenuItem = ({
+     if (typeof children === 'string') {
+       return /*#__PURE__*/_jsx(Text, {
+         style: [styles.itemText, {
+-          color: theme.colors.menuText
++          color: theme.colors.menuText,
++        fontFamily: theme.fonts?.regular
+         }, textStyle],
+         children: children
+       });
+@@ -451,7 +453,8 @@ const MenuLabel = ({
+   const theme = useVideoSelector(state => state.theme);
+   return /*#__PURE__*/_jsx(Animated.Text, {
+     style: [styles.label, {
+-      color: theme.colors.textSecondary
++      color: theme.colors.textSecondary,
++    fontFamily: theme.fonts?.regular
+     }, style],
+     entering: webSafeAnimation(FadeIn.delay(150).duration(250)),
+     ...props,
+@@ -513,7 +516,8 @@ const CheckRow = ({
+       style: styles.radioItem,
+       children: [/*#__PURE__*/_jsx(Text, {
+         style: [styles.itemText, {
+-          color: theme.colors.menuText
++          color: theme.colors.menuText,
++        fontFamily: theme.fonts?.regular
+         }, textStyle],
+         children: children
+       }), checked ? /*#__PURE__*/_jsx(AnimatedView, {
+diff --git a/node_modules/react-native-video-toolkit/lib/module/components/menu/index.js b/node_modules/react-native-video-toolkit/lib/module/components/menu/index.js
+index 2e77e68..9701107 100644
+--- a/node_modules/react-native-video-toolkit/lib/module/components/menu/index.js
++++ b/node_modules/react-native-video-toolkit/lib/module/components/menu/index.js
+@@ -1,4 +1,5 @@
+ "use strict";
+ 
+ export * from "./Menu.js";
++export { SettingsMenu } from "./SettingsMenu.js";
+ //# sourceMappingURL=index.js.map
+\ No newline at end of file
+diff --git a/node_modules/react-native-video-toolkit/lib/typescript/commonjs/src/components/common/index.d.ts b/node_modules/react-native-video-toolkit/lib/typescript/commonjs/src/components/common/index.d.ts
+index 0d780b5..31d2698 100644
+--- a/node_modules/react-native-video-toolkit/lib/typescript/commonjs/src/components/common/index.d.ts
++++ b/node_modules/react-native-video-toolkit/lib/typescript/commonjs/src/components/common/index.d.ts
+@@ -4,4 +4,6 @@ export type { BaseButtonProps } from './BaseButton';
+ export type { BaseIconButtonProps } from './BaseIconButton';
+ export { BottomSheetRoot, BottomSheetTrigger, BottomSheetPortal, BottomSheetOverlay, BottomSheetContent, BottomSheetClose, useBottomSheetContext, } from './BottomSheet';
+ export type { BottomSheetRootProps, BottomSheetTriggerProps, BottomSheetPortalProps, BottomSheetOverlayProps, BottomSheetContentProps, BottomSheetCloseProps, } from './BottomSheet';
++export { Fade } from './fade';
++export type { FadeProps } from './fade';
+ //# sourceMappingURL=index.d.ts.map
+\ No newline at end of file
+diff --git a/node_modules/react-native-video-toolkit/lib/typescript/commonjs/src/components/menu/index.d.ts b/node_modules/react-native-video-toolkit/lib/typescript/commonjs/src/components/menu/index.d.ts
+index 0283c32..21439c0 100644
+--- a/node_modules/react-native-video-toolkit/lib/typescript/commonjs/src/components/menu/index.d.ts
++++ b/node_modules/react-native-video-toolkit/lib/typescript/commonjs/src/components/menu/index.d.ts
+@@ -1,2 +1,4 @@
+ export * from './Menu';
++export { SettingsMenu } from './SettingsMenu';
++export type { SettingsMenuProps, SettingsMenuSlots } from './SettingsMenu';
+ //# sourceMappingURL=index.d.ts.map
+\ No newline at end of file
+diff --git a/node_modules/react-native-video-toolkit/lib/typescript/commonjs/src/types/theme.d.ts b/node_modules/react-native-video-toolkit/lib/typescript/commonjs/src/types/theme.d.ts
+index 0991197..6a78349 100644
+--- a/node_modules/react-native-video-toolkit/lib/typescript/commonjs/src/types/theme.d.ts
++++ b/node_modules/react-native-video-toolkit/lib/typescript/commonjs/src/types/theme.d.ts
+@@ -44,7 +44,17 @@ export interface Theme {
+     /**
+      * The font sizes used in the theme.
+      */
+-    fontSizes: {
++    /**
++   * Font families for the player's text, one per weight (React Native picks a weight by family for custom fonts).
++   * Unset, text uses the platform's font.
++   */
++  fonts?: {
++    regular?: string;
++    medium?: string;
++    semibold?: string;
++    bold?: string;
++  };
++  fontSizes: {
+         sm: number;
+         md: number;
+         lg: number;
+@@ -68,6 +78,7 @@ export interface ThemeOverrides {
+     colors?: Partial<Theme['colors']>;
+     iconSizes?: Partial<Theme['iconSizes']>;
+     fontSizes?: Partial<Theme['fontSizes']>;
++  fonts?: Theme['fonts'];
+     subtitles?: SubtitleStyle;
+ }
+ /**
+diff --git a/node_modules/react-native-video-toolkit/lib/typescript/module/src/components/common/index.d.ts b/node_modules/react-native-video-toolkit/lib/typescript/module/src/components/common/index.d.ts
+index b248ec7..7bca460 100644
+--- a/node_modules/react-native-video-toolkit/lib/typescript/module/src/components/common/index.d.ts
++++ b/node_modules/react-native-video-toolkit/lib/typescript/module/src/components/common/index.d.ts
+@@ -4,4 +4,6 @@ export type { BaseButtonProps } from './BaseButton.js';
+ export type { BaseIconButtonProps } from './BaseIconButton.js';
+ export { BottomSheetRoot, BottomSheetTrigger, BottomSheetPortal, BottomSheetOverlay, BottomSheetContent, BottomSheetClose, useBottomSheetContext, } from './BottomSheet.js';
+ export type { BottomSheetRootProps, BottomSheetTriggerProps, BottomSheetPortalProps, BottomSheetOverlayProps, BottomSheetContentProps, BottomSheetCloseProps, } from './BottomSheet.js';
++export { Fade } from './fade.js';
++export type { FadeProps } from './fade.js';
+ //# sourceMappingURL=index.d.ts.map
+\ No newline at end of file
+diff --git a/node_modules/react-native-video-toolkit/lib/typescript/module/src/components/menu/index.d.ts b/node_modules/react-native-video-toolkit/lib/typescript/module/src/components/menu/index.d.ts
+index 58a359b..50007fb 100644
+--- a/node_modules/react-native-video-toolkit/lib/typescript/module/src/components/menu/index.d.ts
++++ b/node_modules/react-native-video-toolkit/lib/typescript/module/src/components/menu/index.d.ts
+@@ -1,2 +1,4 @@
+ export * from './Menu.js';
++export { SettingsMenu } from './SettingsMenu.js';
++export type { SettingsMenuProps, SettingsMenuSlots } from './SettingsMenu.js';
+ //# sourceMappingURL=index.d.ts.map
+\ No newline at end of file
+diff --git a/node_modules/react-native-video-toolkit/lib/typescript/module/src/types/theme.d.ts b/node_modules/react-native-video-toolkit/lib/typescript/module/src/types/theme.d.ts
+index 0991197..6a78349 100644
+--- a/node_modules/react-native-video-toolkit/lib/typescript/module/src/types/theme.d.ts
++++ b/node_modules/react-native-video-toolkit/lib/typescript/module/src/types/theme.d.ts
+@@ -44,7 +44,17 @@ export interface Theme {
+     /**
+      * The font sizes used in the theme.
+      */
+-    fontSizes: {
++    /**
++   * Font families for the player's text, one per weight (React Native picks a weight by family for custom fonts).
++   * Unset, text uses the platform's font.
++   */
++  fonts?: {
++    regular?: string;
++    medium?: string;
++    semibold?: string;
++    bold?: string;
++  };
++  fontSizes: {
+         sm: number;
+         md: number;
+         lg: number;
+@@ -68,6 +78,7 @@ export interface ThemeOverrides {
+     colors?: Partial<Theme['colors']>;
+     iconSizes?: Partial<Theme['iconSizes']>;
+     fontSizes?: Partial<Theme['fontSizes']>;
++  fonts?: Theme['fonts'];
+     subtitles?: SubtitleStyle;
+ }
+ /**
+diff --git a/node_modules/react-native-video-toolkit/src/components/common/index.ts b/node_modules/react-native-video-toolkit/src/components/common/index.ts
+index c3f212f..9985424 100644
+--- a/node_modules/react-native-video-toolkit/src/components/common/index.ts
++++ b/node_modules/react-native-video-toolkit/src/components/common/index.ts
+@@ -19,3 +19,5 @@ export type {
+   BottomSheetContentProps,
+   BottomSheetCloseProps,
+ } from './BottomSheet';
++export { Fade } from './fade';
++export type { FadeProps } from './fade';
+diff --git a/node_modules/react-native-video-toolkit/src/components/controls/UpNext.tsx b/node_modules/react-native-video-toolkit/src/components/controls/UpNext.tsx
+index 066ad3d..8739664 100644
+--- a/node_modules/react-native-video-toolkit/src/components/controls/UpNext.tsx
++++ b/node_modules/react-native-video-toolkit/src/components/controls/UpNext.tsx
+@@ -155,25 +155,25 @@ export const UpNext = ({
+       pointerEvents="auto"
+       style={[styles.card, style]}
+       testID={cardTestID}>
+-      <Text style={[styles.heading, { color: theme.colors.textSecondary, fontSize: theme.fontSizes.sm }]}>
++      <Text style={[styles.heading, { color: theme.colors.textSecondary, fontSize: theme.fontSizes.sm, fontFamily: theme.fonts?.regular }]}>
+         {text.heading}
+       </Text>
+       <Text
+         testID={`${cardTestID}-title`}
+-        style={[styles.title, { color: theme.colors.textMain, fontSize: theme.fontSizes.lg }]}
++        style={[styles.title, { color: theme.colors.textMain, fontSize: theme.fontSizes.lg, fontFamily: theme.fonts?.bold }]}
+         numberOfLines={2}>
+         {title}
+       </Text>
+       {subtitle ? (
+         <Text
+-          style={[styles.centered, { color: theme.colors.textSecondary, fontSize: theme.fontSizes.md }]}
++          style={[styles.centered, { color: theme.colors.textSecondary, fontSize: theme.fontSizes.md, fontFamily: theme.fonts?.semibold }]}
+           numberOfLines={1}>
+           {subtitle}
+         </Text>
+       ) : null}
+       <Text
+         testID={`${cardTestID}-countdown`}
+-        style={{ color: theme.colors.textSecondary, fontSize: theme.fontSizes.sm }}>
++        style={{ color: theme.colors.textSecondary, fontSize: theme.fontSizes.sm, fontFamily: theme.fonts?.regular }}>
+         {text.playingIn(secondsLeft)}
+       </Text>
+       <View style={styles.actions}>
+@@ -181,7 +181,7 @@ export const UpNext = ({
+           onTap={cancel}
+           testID={`${cardTestID}-cancel`}
+           style={[styles.button, { borderColor: theme.colors.buttonSecondaryBorder }]}>
+-          <Text style={[styles.buttonLabel, { color: theme.colors.buttonSecondaryText, fontSize: theme.fontSizes.md }]}>
++          <Text style={[styles.buttonLabel, { color: theme.colors.buttonSecondaryText, fontSize: theme.fontSizes.md, fontFamily: theme.fonts?.semibold }]}>
+             {text.cancel}
+           </Text>
+         </BaseButton>
+@@ -197,7 +197,7 @@ export const UpNext = ({
+               borderColor: theme.colors.buttonPrimaryBackground,
+             },
+           ]}>
+-          <Text style={[styles.buttonLabel, { color: theme.colors.buttonPrimaryText, fontSize: theme.fontSizes.md }]}>
++          <Text style={[styles.buttonLabel, { color: theme.colors.buttonPrimaryText, fontSize: theme.fontSizes.md, fontFamily: theme.fonts?.semibold }]}>
+             {text.playNow}
+           </Text>
+         </BaseButton>
+diff --git a/node_modules/react-native-video-toolkit/src/components/display/Subtitle.tsx b/node_modules/react-native-video-toolkit/src/components/display/Subtitle.tsx
+index b2452f4..a449805 100644
+--- a/node_modules/react-native-video-toolkit/src/components/display/Subtitle.tsx
++++ b/node_modules/react-native-video-toolkit/src/components/display/Subtitle.tsx
+@@ -18,7 +18,7 @@ export interface SubtitleProps extends TextProps {
+ export const Subtitle = ({ text, style, ...rest }: SubtitleProps): React.ReactElement => {
+   const theme = useVideoSelector((state) => state.theme);
+   return (
+-    <Text style={[styles.subtitle, { color: theme.colors.textMain }, style]} {...rest}>
++    <Text style={[styles.subtitle, { color: theme.colors.textMain, fontFamily: theme.fonts?.regular }, style]} {...rest}>
+       {text}
+     </Text>
+   );
+diff --git a/node_modules/react-native-video-toolkit/src/components/display/TimeDisplay.tsx b/node_modules/react-native-video-toolkit/src/components/display/TimeDisplay.tsx
+index 7e6afea..b3aac9e 100644
+--- a/node_modules/react-native-video-toolkit/src/components/display/TimeDisplay.tsx
++++ b/node_modules/react-native-video-toolkit/src/components/display/TimeDisplay.tsx
+@@ -38,6 +38,7 @@ export const TimeDisplay = ({
+   const shown = useFadeShown();
+   const currentTime = useProgressValue((progress) => Math.floor(progress.currentTime), shown);
+   const themeColor = useVideoSelector((state) => state.theme.colors.textMain);
++  const themeFont = useVideoSelector((state) => state.theme.fonts?.medium);
+   const duration = useVideoSelector((state) => state.duration);
+ 
+   const textColor = color || themeColor;
+@@ -61,24 +62,24 @@ export const TimeDisplay = ({
+     switch (type) {
+       case 'current':
+         return (
+-          <Text testID={`${displayTestID}-current`} style={[styles.timeText, { fontSize, color: textColor }]}>
++          <Text testID={`${displayTestID}-current`} style={[styles.timeText, { fontSize, color: textColor, fontFamily: themeFont }]}>
+             {formatTime(currentTime)}
+           </Text>
+         );
+       case 'duration':
+         return (
+-          <Text testID={`${displayTestID}-duration`} style={[styles.timeText, { fontSize, color: textColor }]}>
++          <Text testID={`${displayTestID}-duration`} style={[styles.timeText, { fontSize, color: textColor, fontFamily: themeFont }]}>
+             {formatTime(duration)}
+           </Text>
+         );
+       default:
+         return (
+           <>
+-            <Text testID={`${displayTestID}-current`} style={[styles.timeText, { fontSize, color: textColor }]}>
++            <Text testID={`${displayTestID}-current`} style={[styles.timeText, { fontSize, color: textColor, fontFamily: themeFont }]}>
+               {formatTime(currentTime)}
+             </Text>
+-            <Text style={[styles.separator, { fontSize, color: textColor }]}>{' / '}</Text>
+-            <Text testID={`${displayTestID}-duration`} style={[styles.timeText, { fontSize, color: textColor }]}>
++            <Text style={[styles.separator, { fontSize, color: textColor, fontFamily: themeFont }]}>{' / '}</Text>
++            <Text testID={`${displayTestID}-duration`} style={[styles.timeText, { fontSize, color: textColor, fontFamily: themeFont }]}>
+               {formatTime(duration)}
+             </Text>
+           </>
+diff --git a/node_modules/react-native-video-toolkit/src/components/display/Title.tsx b/node_modules/react-native-video-toolkit/src/components/display/Title.tsx
+index 5af971f..ade3570 100644
+--- a/node_modules/react-native-video-toolkit/src/components/display/Title.tsx
++++ b/node_modules/react-native-video-toolkit/src/components/display/Title.tsx
+@@ -16,7 +16,7 @@ export interface TitleProps extends TextProps {
+ export const Title = ({ text, style, ...rest }: TitleProps): React.ReactElement => {
+   const theme = useVideoSelector((state) => state.theme);
+   return (
+-    <Text style={[styles.title, { color: theme.colors.textMain }, style]} {...rest}>
++    <Text style={[styles.title, { color: theme.colors.textMain, fontFamily: theme.fonts?.semibold }, style]} {...rest}>
+       {text}
+     </Text>
+   );
+diff --git a/node_modules/react-native-video-toolkit/src/components/menu/Menu.tsx b/node_modules/react-native-video-toolkit/src/components/menu/Menu.tsx
+index 0a34133..d75a916 100644
+--- a/node_modules/react-native-video-toolkit/src/components/menu/Menu.tsx
++++ b/node_modules/react-native-video-toolkit/src/components/menu/Menu.tsx
+@@ -366,7 +366,7 @@ const MenuHeader = ({
+           text={title || currentTitle}
+           testID={titleTestID}
+           numberOfLines={1}
+-          style={[styles.headerTitle, { color: theme.colors.menuText }, titleStyle]}
++          style={[styles.headerTitle, { color: theme.colors.menuText, fontFamily: theme.fonts?.regular }, titleStyle]}
+         />
+       )}
+       <View style={[styles.headerSide, styles.headerSideEnd]}>{showCloseButton && <MenuClose />}</View>
+@@ -531,7 +531,7 @@ const MenuItem = ({
+ 
+   const renderChildren = (): ReactNode => {
+     if (typeof children === 'string') {
+-      return <Text style={[styles.itemText, { color: theme.colors.menuText }, textStyle]}>{children}</Text>;
++      return <Text style={[styles.itemText, { color: theme.colors.menuText, fontFamily: theme.fonts?.regular }, textStyle]}>{children}</Text>;
+     }
+     return children;
+   };
+@@ -562,7 +562,7 @@ const MenuLabel = ({ children, style, ...props }: MenuLabelProps): ReactElement
+ 
+   return (
+     <Animated.Text
+-      style={[styles.label, { color: theme.colors.textSecondary }, style]}
++      style={[styles.label, { color: theme.colors.textSecondary, fontFamily: theme.fonts?.regular }, style]}
+       entering={webSafeAnimation(FadeIn.delay(150).duration(250))}
+       {...props}>
+       {children}
+@@ -620,7 +620,7 @@ const CheckRow = ({
+       aria-checked={checked}
+       {...props}>
+       <View style={styles.radioItem}>
+-        <Text style={[styles.itemText, { color: theme.colors.menuText }, textStyle]}>{children}</Text>
++        <Text style={[styles.itemText, { color: theme.colors.menuText, fontFamily: theme.fonts?.regular }, textStyle]}>{children}</Text>
+         {/* The check grows in as it appears: an entering animation rather than a style worklet per row */}
+         {checked ? (
+           <AnimatedView entering={webSafeAnimation(ZoomIn.duration(150))}>
+diff --git a/node_modules/react-native-video-toolkit/src/components/menu/index.ts b/node_modules/react-native-video-toolkit/src/components/menu/index.ts
+index 629d3d0..03223ba 100644
+--- a/node_modules/react-native-video-toolkit/src/components/menu/index.ts
++++ b/node_modules/react-native-video-toolkit/src/components/menu/index.ts
+@@ -1 +1,3 @@
+ export * from './Menu';
++export { SettingsMenu } from './SettingsMenu';
++export type { SettingsMenuProps, SettingsMenuSlots } from './SettingsMenu';
+diff --git a/node_modules/react-native-video-toolkit/src/types/theme.ts b/node_modules/react-native-video-toolkit/src/types/theme.ts
+index a8927b9..41bb34a 100644
+--- a/node_modules/react-native-video-toolkit/src/types/theme.ts
++++ b/node_modules/react-native-video-toolkit/src/types/theme.ts
+@@ -45,6 +45,16 @@ export interface Theme {
+   /**
+    * The font sizes used in the theme.
+    */
++  /**
++   * Font families for the player's text, one per weight (React Native picks a weight by family for custom fonts).
++   * Unset, text uses the platform's font.
++   */
++  fonts?: {
++    regular?: string;
++    medium?: string;
++    semibold?: string;
++    bold?: string;
++  };
+   fontSizes: {
+     sm: number;
+     md: number;
+@@ -72,6 +82,7 @@ export interface ThemeOverrides {
+   colors?: Partial<Theme['colors']>;
+   iconSizes?: Partial<Theme['iconSizes']>;
+   fontSizes?: Partial<Theme['fontSizes']>;
++  fonts?: Theme['fonts'];
+   subtitles?: SubtitleStyle;
+ }
+ 

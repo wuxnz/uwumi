@@ -64,7 +64,7 @@ export const DnsTestStatus = ({ test, name, system, large }: DnsTestStatusProps)
               hitSlop={8}
               onPress={() => setShowDetail(true)}
               className="self-start py-1">
-              <Text className={cn(text, 'font-semibold text-accent')}>Details</Text>
+              <Text className={cn(text, 'font-urbanist-semibold text-accent')}>Details</Text>
             </Pressable>
           )}
         </HUYStack>

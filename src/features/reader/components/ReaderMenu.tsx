@@ -64,11 +64,11 @@ export const ReaderMenu = ({ ready, series, chapters, openedChapterId, ...bar }:
 const Title = ({ series, chapter }: { series?: string; chapter: string }) => (
   <View className={Platform.OS === 'ios' ? 'items-center' : undefined}>
     {!!series && (
-      <Text className="text-xs text-foreground/80" numberOfLines={1}>
+      <Text className="font-urbanist text-xs text-foreground/80" numberOfLines={1}>
         {series}
       </Text>
     )}
-    <Text className="text-base font-bold text-foreground" numberOfLines={1}>
+    <Text className="text-base font-urbanist-bold text-foreground" numberOfLines={1}>
       {chapter}
     </Text>
   </View>
@@ -197,8 +197,8 @@ const PageSlider = ({ onJump, rtl }: { onJump: ReaderMenuProps['onJump']; rtl?: 
         onSlidingEnd={() => setDragged(null)}
       />
       <HUXStack className={rtl ? 'flex-row-reverse justify-between' : 'justify-between'}>
-        <Text className="text-xs text-muted" style={TABULAR}>{`Page ${shown}`}</Text>
-        <Text className="text-xs text-muted" style={TABULAR}>{`of ${count || '–'}`}</Text>
+        <Text className="font-urbanist text-xs text-muted" style={TABULAR}>{`Page ${shown}`}</Text>
+        <Text className="font-urbanist text-xs text-muted" style={TABULAR}>{`of ${count || '–'}`}</Text>
       </HUXStack>
     </View>
   );

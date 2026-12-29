@@ -51,7 +51,8 @@ const RangeChips = ({
             focusBorderRadius={10}
             onPress={() => onPick(range)}
             className={`h-9 justify-center gap-1 rounded-[10px] px-3 ${selected ? 'bg-accent/15' : 'bg-surface-tertiary'}`}>
-            <Text className={`text-[13px] ${selected ? 'font-bold text-accent' : 'font-semibold text-subtle'}`}>
+            <Text
+              className={`text-[13px] ${selected ? 'font-urbanist-bold text-accent' : 'font-urbanist-semibold text-subtle'}`}>
               {range.label}
             </Text>
             <Progress value={share * 100} />
@@ -162,7 +163,7 @@ export const EpisodeStrip = ({
                   onPress={season.onPress}
                   className={`h-9 justify-center rounded-[10px] px-3 ${season.selected ? 'bg-accent/15' : 'bg-surface-tertiary'}`}>
                   <Text
-                    className={`text-[13px] ${season.selected ? 'font-bold text-accent' : 'font-semibold text-subtle'}`}>
+                    className={`text-[13px] ${season.selected ? 'font-urbanist-bold text-accent' : 'font-urbanist-semibold text-subtle'}`}>
                     {season.label}
                   </Text>
                 </TVFocusWrapper>
@@ -189,7 +190,7 @@ export const EpisodeStrip = ({
             </HUXStack>
           )}
           <HUXStack className="min-h-7 items-center justify-between pl-4 pr-1">
-            <Text className="text-[13px] text-subtle" style={{ fontVariant: ['tabular-nums'] }}>
+            <Text className="font-urbanist text-[13px] text-subtle" style={{ fontVariant: ['tabular-nums'] }}>
               {controls.progressText}
             </Text>
             <HUXStack className="items-center gap-1">

@@ -24,7 +24,7 @@ export const ChapterNav = ({ previous, next, onOpen }: ChapterNavProps) => {
         isDisabled={!previous}
         onPress={() => previous && onOpen(previous)}>
         <IoniconsIcon name="chevron-back" size={16} color={theme.foreground} />
-        <Button.Label>Previous chapter</Button.Label>
+        <Button.Label className="font-urbanist-semibold">Previous chapter</Button.Label>
       </Button>
       <Button
         testID="reader-next-chapter"
@@ -32,7 +32,7 @@ export const ChapterNav = ({ previous, next, onOpen }: ChapterNavProps) => {
         size="sm"
         isDisabled={!next}
         onPress={() => next && onOpen(next)}>
-        <Button.Label>Next chapter</Button.Label>
+        <Button.Label className="font-urbanist-semibold">Next chapter</Button.Label>
         <IoniconsIcon name="chevron-forward" size={16} color={theme.foreground} />
       </Button>
     </HUXStack>

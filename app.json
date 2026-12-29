@@ -121,7 +121,7 @@
         {
           "android": {
             "enableMinifyInReleaseBuilds": true,
-            "extraProguardRules": "# Room (WorkManager, pulled in by nitro-ota) creates its generated database by reflection at launch\n-keep class * extends androidx.room.RoomDatabase { <init>(); }\n# Nitro creates its Kotlin hybrid objects from C++ over JNI, which R8 can't see\n-keep class com.margelo.nitro.** { *; }\n# ffmpeg-kit's native code finds FFmpegKitConfig/AbiDetect and their callbacks by name\n-keep class com.arthenica.ffmpegkit.** { *; }\n# react-native-nitro-dns calls its Rust resolver through JNI by these classes' names\n-keep class com.nitrodns.** { *; }"
+            "extraProguardRules": "# Room (WorkManager, pulled in by nitro-ota) creates its generated database by reflection at launch\n-keep class * extends androidx.room.RoomDatabase { <init>(); }\n# Nitro creates its Kotlin hybrid objects from C++ over JNI, which R8 can't see\n-keep class com.margelo.nitro.** { *; }\n# ffmpeg-kit's native code finds FFmpegKitConfig/AbiDetect and their callbacks by name\n-keep class com.arthenica.ffmpegkit.** { *; }\n# react-native-nitro-dns calls its Rust resolver through JNI by these classes' names\n-keep class com.nitrodns.** { *; }\n# tor-android's native code sets TorService's fields and its control connection is found by name\n-keep class org.torproject.jni.** { *; }\n-keep class net.freehaven.tor.control.** { *; }\n# TabBarShapeModule (src/modules/tab-bar-shape) finds the tab bar by these class names\n-keepnames class com.google.android.material.bottomnavigation.BottomNavigationView\n-keepnames class com.google.android.material.navigation.NavigationBarView"
           },
           "ios": {
             "useFrameworks": "static",
@@ -175,7 +175,9 @@
       ],
       "./plugins/withCastDialogTheme",
       "./plugins/withLaunchAnimation",
+      "./plugins/withWindowsNinja",
       "./plugins/withNitroDns",
+      "./plugins/withTor",
       "expo-document-picker",
       "expo-status-bar"
     ],

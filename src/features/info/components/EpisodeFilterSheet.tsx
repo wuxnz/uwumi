@@ -20,7 +20,7 @@ import { useExtensionStatuses } from '@/features/info/hooks/useExtensionStatus';
 import { MediaType } from '@/constants/types';
 
 const SectionLabel = ({ children }: { children: string }) => (
-  <Text className="pb-2 pt-4 text-xs font-semibold uppercase tracking-wider text-subtle">{children}</Text>
+  <Text className="pb-2 pt-4 text-xs font-urbanist-semibold uppercase tracking-wider text-subtle">{children}</Text>
 );
 
 const ToggleRow = ({
@@ -41,7 +41,7 @@ const ToggleRow = ({
     focusBorderRadius={12}
     onPress={isTV ? () => onChange(!value) : undefined}
     className="h-[52px] flex-row items-center justify-between">
-    <Text className="text-base text-foreground">{label}</Text>
+    <Text className="font-urbanist text-base text-foreground">{label}</Text>
     <Switch value={value} onValueChange={isTV ? undefined : onChange} testID={`${testID}-switch`} />
   </TVFocusWrapper>
 );
@@ -90,10 +90,10 @@ export const EpisodeFilterSheet = ({
       testID="episode-filter-sheet">
       <HUYStack className="px-4 pb-4">
         <HUXStack className="items-center justify-between pt-1">
-          <Text className="text-xl font-bold text-foreground">{chapters ? 'Chapters' : 'Episodes'}</Text>
+          <Text className="text-xl font-urbanist-bold text-foreground">{chapters ? 'Chapters' : 'Episodes'}</Text>
           <HUXStack className="items-center gap-4">
             <Pressable testID="episode-filter-reset" onPress={filters.reset} hitSlop={8}>
-              <Text className="text-base font-semibold text-accent">Reset</Text>
+              <Text className="text-base font-urbanist-semibold text-accent">Reset</Text>
             </Pressable>
             {/* Android closes it with Back */}
             {Platform.OS === 'ios' && (
@@ -126,7 +126,7 @@ export const EpisodeFilterSheet = ({
         )}
         {hasFiller && !chapters && (
           <HUXStack className="h-[52px] items-center justify-between">
-            <Text className="text-base text-foreground">Filler</Text>
+            <Text className="font-urbanist text-base text-foreground">Filler</Text>
             <View className="w-[180px]">
               <TabRow
                 look="pill"
@@ -182,7 +182,7 @@ export const EpisodeFilterSheet = ({
                       </HUXStack>
                     ))}
                   </HUYStack>
-                  <Text className={`text-[13px] font-semibold ${selected ? 'text-foreground' : 'text-muted'}`}>
+                  <Text className={`text-[13px] font-urbanist-semibold ${selected ? 'text-foreground' : 'text-muted'}`}>
                     {style === 'compact' ? 'Compact' : 'With thumbnails'}
                   </Text>
                 </TVFocusWrapper>
@@ -212,9 +212,9 @@ export const EpisodeFilterSheet = ({
                     {selected && <View className="size-2.5 rounded-full bg-accent" />}
                   </View>
                   <HUYStack className="flex-1">
-                    <Text className="text-base text-foreground">{name}</Text>
+                    <Text className="font-urbanist text-base text-foreground">{name}</Text>
                     <Text
-                      className={`text-[13px] ${status.tone === 'found' ? 'text-success' : status.tone === 'failed' ? 'text-danger' : 'text-subtle'}`}>
+                      className={`font-urbanist text-[13px] ${status.tone === 'found' ? 'text-success' : status.tone === 'failed' ? 'text-danger' : 'text-subtle'}`}>
                       {status.text}
                     </Text>
                   </HUYStack>

@@ -129,14 +129,14 @@ const StatSection = ({ title, stats, large }: Section & { large?: boolean }) => 
   const theme = useCurrentTheme();
   return (
     <HUYStack className="gap-2">
-      <Text className="px-2 text-base font-semibold text-foreground">{title}</Text>
+      <Text className="px-2 text-base font-urbanist-semibold text-foreground">{title}</Text>
       <HUXStack className="rounded-3xl bg-surface px-2 py-5">
         {stats.map(({ label, value, icon }) => (
           <HUYStack key={label} testID="statistics-stat" className="flex-1 items-center gap-1">
-            <Text className={`${large ? 'text-3xl' : 'text-xl'} font-bold text-foreground`} numberOfLines={1}>
+            <Text className={`${large ? 'text-3xl' : 'text-xl'} font-urbanist-bold text-foreground`} numberOfLines={1}>
               {value}
             </Text>
-            <Text className="text-center text-sm text-foreground/70" numberOfLines={1}>
+            <Text className="font-urbanist text-center text-sm text-foreground/70" numberOfLines={1}>
               {label}
             </Text>
             {icon && <IoniconsIcon name={icon} size={24} color={theme.accent} />}

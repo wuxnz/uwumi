@@ -1,5 +1,8 @@
-import React, { createContext, useContext } from 'react';
+import React, { createContext, useContext, useState } from 'react';
 import { Text, TVFocusGuideView, View, type StyleProp, type ViewStyle } from 'react-native';
+import Animated, { useAnimatedStyle, useReducedMotion, type SharedValue } from 'react-native-reanimated';
+import { splitSectionTitle } from '@/utils/format';
+import { revealProgress } from '@/utils/layout';
 import { isTV, tvFocusScrollProps, TV_SNAP_CENTER } from '@/utils/tv';
 import { HUXStack } from '@/components/ui/ui-primitives';
 import { List } from '@/components/ui/List';
@@ -22,6 +25,53 @@ export const rowCardWidth = (screenWidth: number, perScreen: number) =>
 
 /** Whether the screen sits beside TVTabs' rail, which Left at a row's first card should reach */
 export const TVRailContext = createContext(false);
+
+/**
+ * The scroll view a screen's rows sit directly in: its offset and height. Given one, each row fades and rises in as it
+ * scrolls up into view (phones; TV scrolls by focus, which this would fight)
+ */
+export const ScrollRevealContext = createContext<{ offset: SharedValue<number>; height: SharedValue<number> } | null>(
+  null,
+);
+
+const REVEAL_DISTANCE = 140;
+const REVEAL_RISE = 28;
+
+/** A row that rises in as it scrolls into view, read from the screen's `ScrollRevealContext` */
+const Reveal = ({ testID, children }: { testID: string; children: React.ReactNode }) => {
+  const scroll = useContext(ScrollRevealContext);
+  const reducedMotion = useReducedMotion();
+  const [top, setTop] = useState<number | null>(null);
+  const enabled = !!scroll && !reducedMotion && !isTV;
+  const style = useAnimatedStyle(() => {
+    // Until measured, or with nothing to read, the row stays as it is
+    if (!enabled || !scroll || top === null || scroll.height.get() === 0) return { opacity: 1, transform: [] };
+    const progress = revealProgress(scroll.offset.get() + scroll.height.get(), top, REVEAL_DISTANCE);
+    return { opacity: progress, transform: [{ translateY: (1 - progress) * REVEAL_RISE }] };
+  });
+  return (
+    <Animated.View
+      testID={testID}
+      className="gap-2"
+      style={style}
+      onLayout={enabled ? ({ nativeEvent }) => setTop(nativeEvent.layout.y) : undefined}
+      scrollSnapOffset={isTV ? ROW_SNAP_OFFSET : undefined}>
+      {children}
+    </Animated.View>
+  );
+};
+
+/** A row's heading: on phones its first word bold and the rest light, as "**Continue** watching" */
+const RowTitle = ({ title }: { title: string }) => {
+  if (isTV) return <Text className="text-xl font-urbanist-bold text-foreground">{title}</Text>;
+  const [lead, rest] = splitSectionTitle(title);
+  return (
+    <Text className="font-urbanist text-[19px] text-foreground" numberOfLines={1}>
+      <Text className="font-urbanist-semibold">{lead}</Text>
+      <Text className="font-urbanist">{rest}</Text>
+    </Text>
+  );
+};
 
 /**
  * Container for a horizontal row of cards. On TV, focus can't slip out of the row sideways at either end (except
@@ -72,9 +122,9 @@ export const CardRow = <T,>({
 }: CardRowProps<T>) => (
   // TV: a row lands with its title at the top of the scroll area; centred, a row as tall as the area below the home
   // hero would cut its title off
-  <View testID={testID} className="gap-2" scrollSnapOffset={isTV ? ROW_SNAP_OFFSET : undefined}>
+  <Reveal testID={testID}>
     <HUXStack className="items-center justify-between" style={{ paddingLeft: ROW.padding + 4 }}>
-      <Text className="text-xl font-bold text-foreground">{title}</Text>
+      <RowTitle title={title} />
       {action}
     </HUXStack>
     {placeholder ?? (
@@ -99,5 +149,5 @@ export const CardRow = <T,>({
         />
       </TVRow>
     )}
-  </View>
+  </Reveal>
 );

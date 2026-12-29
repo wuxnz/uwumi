@@ -38,7 +38,9 @@ export const AddSubtitlesItem = ({ canSearch, onAddFile }: { canSearch: boolean;
           onAddFile();
         }}>
         <IoniconsIcon name="add" size={20} className="text-accent-soft-foreground" />
-        <Button.Label>{canSearch ? 'Add subtitles' : 'Add subtitle file'}</Button.Label>
+        <Button.Label className="font-urbanist-semibold">
+          {canSearch ? 'Add subtitles' : 'Add subtitle file'}
+        </Button.Label>
       </Button>
     </View>
   );
@@ -63,8 +65,8 @@ const SourceButton = ({
     onPress={onPress}
     className="h-auto flex-1 flex-col gap-1.5 rounded-2xl py-5">
     <IoniconsIcon name={icon} size={26} className="text-accent-soft-foreground" />
-    <Button.Label>{label}</Button.Label>
-    <Text className="text-xs text-foreground/60">{hint}</Text>
+    <Button.Label className="font-urbanist-semibold">{label}</Button.Label>
+    <Text className="font-urbanist text-xs text-foreground/60">{hint}</Text>
   </Button>
 );
 

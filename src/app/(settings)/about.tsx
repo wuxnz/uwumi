@@ -37,7 +37,7 @@ const COMMUNITY_LINKS: { label: string; description: string; icon: IoniconProps[
 ];
 
 const SectionTitle = ({ children }: { children: string }) => (
-  <Text className="px-1 text-xs font-semibold uppercase tracking-wider text-foreground/60">{children}</Text>
+  <Text className="px-1 text-xs font-urbanist-semibold uppercase tracking-wider text-foreground/60">{children}</Text>
 );
 
 const About = () => {
@@ -64,8 +64,8 @@ const About = () => {
             style={{ width: 88, height: 88, borderRadius: 22 }}
           />
           <HUYStack className="items-center gap-1">
-            <Text className="text-2xl font-bold text-foreground">uwumi</Text>
-            <Text className="text-sm text-foreground/60">Anime, manga and movies in one place</Text>
+            <Text className="text-2xl font-urbanist-bold text-foreground">uwumi</Text>
+            <Text className="font-urbanist text-sm text-foreground/60">Anime, manga and movies in one place</Text>
           </HUYStack>
           <HUXStack className="gap-2">
             <Chip size="sm">{`v${APP_VERSION}`}</Chip>
@@ -133,7 +133,7 @@ const About = () => {
               variant="primary"
               onPress={() => openBrowser(EXTERNAL_LINKS.GITHUB_LATEST_RELEASE)}>
               <IoniconsIcon name="download-outline" size={18} className="text-accent-foreground" />
-              <Button.Label>{`Download v${updateInfo.newVersion}`}</Button.Label>
+              <Button.Label className="font-urbanist-semibold">{`Download v${updateInfo.newVersion}`}</Button.Label>
             </Button>
           )}
         </HUYStack>
@@ -178,7 +178,7 @@ const About = () => {
           </NativeList>
         </HUYStack>
 
-        <Text className="text-center text-xs text-foreground/50">Made with ♥ by uwumilabs</Text>
+        <Text className="font-urbanist text-center text-xs text-foreground/50">Made with ♥ by uwumilabs</Text>
       </ScrollView>
     </ThemedView>
   );

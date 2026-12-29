@@ -56,7 +56,7 @@ export const MenuDialog = ({
     <Dialog.Portal>
       <Dialog.Overlay className="bg-black/50" />
       <DialogContent className="w-full max-w-[480px] self-center rounded-3xl bg-overlay px-2 py-4" testID={testID}>
-        <Dialog.Title className="px-4 pb-2 text-lg font-semibold text-foreground" numberOfLines={1}>
+        <Dialog.Title className="px-4 pb-2 text-lg font-urbanist-semibold text-foreground" numberOfLines={1}>
           {title}
         </Dialog.Title>
         {actions.map((action, index) => (
@@ -72,7 +72,7 @@ export const MenuDialog = ({
               action.onPress();
             }}
             className="rounded-[14px] px-4 py-3">
-            <Text className={`text-base ${action.destructive ? 'text-danger' : 'text-foreground'}`}>
+            <Text className={`font-urbanist text-base ${action.destructive ? 'text-danger' : 'text-foreground'}`}>
               {action.label}
             </Text>
           </TVFocusWrapper>

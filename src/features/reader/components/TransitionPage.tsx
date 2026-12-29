@@ -63,15 +63,15 @@ export const TransitionPage = ({
       style={{ width, height }}
       className={height ? 'justify-center px-6' : 'px-6 py-12'}>
       <HUYStack className="gap-[18px]">
-        <Text className="text-[13px] font-semibold uppercase tracking-wide text-subtle">
+        <Text className="text-[13px] font-urbanist-semibold uppercase tracking-wide text-subtle">
           {`${end ? 'Finished' : 'Start of'} ${chapterLabel(chapter)}`}
         </Text>
         <HUYStack className="gap-1.5 rounded-[18px] bg-surface p-[18px]">
           {target ? (
             <>
-              <Text className="text-[13px] text-muted">{end ? 'Next' : 'Previous'}</Text>
-              <Text className="text-[22px] font-bold text-foreground">{targetLabel}</Text>
-              <Text className="text-sm text-muted" style={{ fontVariant: ['tabular-nums'] }}>
+              <Text className="font-urbanist text-[13px] text-muted">{end ? 'Next' : 'Previous'}</Text>
+              <Text className="text-[22px] font-urbanist-bold text-foreground">{targetLabel}</Text>
+              <Text className="font-urbanist text-sm text-muted" style={{ fontVariant: ['tabular-nums'] }}>
                 {meta}
               </Text>
               <Button
@@ -79,25 +79,25 @@ export const TransitionPage = ({
                 variant={end ? 'primary' : 'outline'}
                 className="mt-2.5 h-12 rounded-[14px]"
                 onPress={() => onOpen(target)}>
-                <Button.Label className="text-base font-bold">{`Read ${targetLabel}`}</Button.Label>
+                <Button.Label className="text-base font-urbanist-bold">{`Read ${targetLabel}`}</Button.Label>
               </Button>
             </>
           ) : (
             <>
-              <Text className="text-[17px] font-bold text-foreground">
+              <Text className="text-[17px] font-urbanist-bold text-foreground">
                 {end ? 'No next chapter yet' : 'This is the first chapter'}
               </Text>
-              <Text className="text-sm text-muted">
+              <Text className="font-urbanist text-sm text-muted">
                 {end ? `${providerName} has nothing after this one.` : `${providerName} has nothing before it.`}
               </Text>
             </>
           )}
         </HUYStack>
         {end && flows && !!target && (
-          <Text className="text-sm leading-5 text-muted">{`Keep scrolling to start ${targetLabel}.`}</Text>
+          <Text className="font-urbanist text-sm leading-5 text-muted">{`Keep scrolling to start ${targetLabel}.`}</Text>
         )}
         <Button testID="reader-all-chapters" variant="ghost" className="h-10 self-start px-0" onPress={onAllChapters}>
-          <Button.Label className="text-[15px] font-semibold text-accent">All chapters</Button.Label>
+          <Button.Label className="text-[15px] font-urbanist-semibold text-accent">All chapters</Button.Label>
         </Button>
       </HUYStack>
     </View>

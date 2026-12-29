@@ -29,7 +29,7 @@ export const showUndoToast = (toast: ToastApi, message: string, onUndo: () => vo
                 onUndo();
                 props.hide(props.id);
               }}>
-              <Button.Label className="font-bold text-accent">Undo</Button.Label>
+              <Button.Label className="font-urbanist-bold text-accent">Undo</Button.Label>
             </Toast.Action>
           </Toast>
         ),

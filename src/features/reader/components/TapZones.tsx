@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import Animated, { css } from 'react-native-reanimated';
 import { type InvertTapZones, type TapZonesLayout, useReaderSettingsStore } from '@/stores/useReaderSettingsStore';
 import { useReaderStore } from '@/features/reader/stores/useReaderStore';
+import { FONT } from '@/lib/fonts';
 
 export type TapAction = 'next' | 'previous' | 'menu';
 
@@ -95,7 +96,7 @@ export const TapZonesOverlay = ({ rtl }: { rtl?: boolean }) => {
       {tapActionAt(0.5, 0.5, layout, invert) === 'menu' && (
         <View style={[StyleSheet.absoluteFill, styles.center]}>
           <Text style={styles.label}>Menu</Text>
-          <Text className="rounded-full bg-black/60 px-3 py-1 text-[13px] font-semibold text-white">
+          <Text className="rounded-full bg-black/60 px-3 py-1 text-[13px] font-urbanist-semibold text-white">
             Tap the middle to show the menu
           </Text>
         </View>
@@ -110,7 +111,7 @@ const styles = StyleSheet.create({
   label: {
     color: 'white',
     fontSize: 18,
-    fontWeight: '700',
+    fontFamily: FONT.bold,
     textShadowColor: 'rgba(0, 0, 0, 0.6)',
     textShadowRadius: 4,
   },

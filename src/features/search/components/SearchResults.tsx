@@ -26,8 +26,12 @@ const OTHER_TYPE: Partial<Record<MediaType, MediaType>> = {
 const LoadingRows = () => (
   <SkeletonGroup isLoading animation={false}>
     {Array.from({ length: 6 }).map((_, index) => (
-      <HUXStack key={index} className="items-center gap-3.5 px-4" style={{ height: RESULT_ROW_HEIGHT }}>
-        <SkeletonGroup.Item className="rounded-md" style={{ width: POSTER_WIDTH, height: RESULT_ROW_HEIGHT - 16 }} />
+      // The cards' shape while results load: a graphite card with a poster
+      <HUXStack
+        key={index}
+        className="mx-4 mb-2 items-center gap-3.5 rounded-[18px] bg-surface p-2.5"
+        style={{ height: RESULT_ROW_HEIGHT - 8 }}>
+        <SkeletonGroup.Item className="rounded-lg" style={{ width: POSTER_WIDTH, height: RESULT_ROW_HEIGHT - 28 }} />
         <HUYStack className="flex-1 gap-2">
           <SkeletonGroup.Item className="h-4 w-3/5 rounded" />
           <SkeletonGroup.Item className="h-3 w-2/5 rounded" />
@@ -83,7 +87,7 @@ export const SearchResults = ({
             title="Search needs a connection"
             description="We'll search as soon as you're back online. Your downloads and saved rows still work.">
             <Button testID="search-retry" variant="outline" size="sm" onPress={() => search.refetch()}>
-              <Button.Label>Try again</Button.Label>
+              <Button.Label className="font-urbanist-semibold">Try again</Button.Label>
             </Button>
           </ListEmptyState>
           {offlineExtra}
@@ -93,7 +97,7 @@ export const SearchResults = ({
     return (
       <ErrorState error={error} what="results">
         <Button testID="search-retry" variant="outline" size="sm" onPress={() => search.refetch()}>
-          <Button.Label>Try again</Button.Label>
+          <Button.Label className="font-urbanist-semibold">Try again</Button.Label>
         </Button>
       </ErrorState>
     );
@@ -119,12 +123,12 @@ export const SearchResults = ({
             size="sm"
             hasTVPreferredFocus
             onPress={() => router.replace(searchHref(otherType, query))}>
-            <Button.Label>Search {otherLabel}</Button.Label>
+            <Button.Label className="font-urbanist-semibold">Search {otherLabel}</Button.Label>
           </Button>
         )}
         {filtered && (
           <Button testID="search-clear-filters" size="sm" variant="ghost" onPress={onClearFilters}>
-            <Button.Label className="text-accent">Clear filters</Button.Label>
+            <Button.Label className="font-urbanist-semibold text-accent">Clear filters</Button.Label>
           </Button>
         )}
       </ListEmptyState>

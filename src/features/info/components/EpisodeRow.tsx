@@ -18,15 +18,25 @@ import { useCurrentTheme } from '@/hooks/useCurrentTheme';
 import { haptics } from '@/lib/haptics';
 import { useNowPlayingStore } from '@/stores/useEpisodesStore';
 import { useWatchProgressStore } from '@/stores/useWatchProgressStore';
-import { episodeImage, episodeNumber, type EpisodeContext, type EpisodeItem } from '@/utils/episodes';
+import { episodeHeading, episodeImage, episodeNumber, type EpisodeContext, type EpisodeItem } from '@/utils/episodes';
 import { episodeWatchHref } from '@/utils/routes';
+import { descriptionText } from '@/utils/format';
 import { isTV, TV_SNAP_CENTER } from '@/utils/tv';
+import { innerRadius } from '@/utils/layout';
 
 const UP_NEXT_RADIUS = 14;
+// Phones: the redesign's episode card, a graphite card inset from the screen's edges
+const CARD_RADIUS = 18;
+const CARD_INSET = 10;
+const CARD_MARGIN = 16;
+const TILE_SIZE = 52;
 // An episode aired this recently and not watched is marked new
 const NEW_FOR_MS = 7 * 24 * 60 * 60 * 1000;
 const THUMB_WIDTH = 124;
 const THUMB_HEIGHT = 70;
+// Phones: Netflix's large still, 16:9
+const WIDE_THUMB_WIDTH = 148;
+const WIDE_THUMB_HEIGHT = 83;
 
 const releaseDate = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' });
 
@@ -37,7 +47,12 @@ export const PULSE_TIMES = 3;
 
 const PulseBorder = () => {
   const accent = useCurrentTheme().accent;
-  return <Animated.View pointerEvents="none" style={[pulseStyles.border, { borderColor: accent }]} />;
+  return (
+    <Animated.View
+      pointerEvents="none"
+      style={[pulseStyles.border, !isTV && pulseStyles.card, { borderColor: accent }]}
+    />
+  );
 };
 
 const airedAt = (item: EpisodeItem) => {
@@ -93,7 +108,7 @@ const RowDetails = ({
     return (
       <HUXStack className="items-center gap-2">
         <Progress className="flex-1" value={progress} />
-        <Text className="text-xs text-muted">{minutesLeft} min left</Text>
+        <Text className="font-urbanist text-xs text-muted">{minutesLeft} min left</Text>
       </HUXStack>
     );
   }
@@ -106,10 +121,10 @@ const RowDetails = ({
     <HUXStack className="items-center gap-1.5">
       {isNew && (
         <View className="rounded-md bg-success/15 px-1.5 py-px">
-          <Text className="text-[11px] font-bold text-success">NEW</Text>
+          <Text className="text-[11px] font-urbanist-bold text-success">NEW</Text>
         </View>
       )}
-      <Text className="text-xs text-subtle" numberOfLines={1}>
+      <Text className="font-urbanist text-xs text-subtle" numberOfLines={1}>
         {details}
       </Text>
     </HUXStack>
@@ -213,13 +228,73 @@ export const EpisodeRow = memo(
       haptics.success();
     }, [uniqueId]);
 
+    // Phones: Netflix's episode layout in the redesign's card, a large still with a play button, the title and time
+    // beside it, and the synopsis under both
+    const wide = thumbnails && !isTV;
+    const image = episodeImage(item);
+    const synopsis = wide ? descriptionText((item as { description?: unknown }).description) : '';
+    const name = item.title || (isMovie ? 'Movie' : `Episode ${number ?? ''}`);
+
     const title = (
       <Text
-        className={`text-[15px] leading-[19px] text-foreground ${highlighted ? 'font-semibold' : 'font-medium'}`}
+        className={`text-[15px] leading-[19px] text-foreground ${highlighted ? 'font-urbanist-semibold' : 'font-urbanist-medium'}`}
         numberOfLines={2}>
-        {thumbnails && !isMovie ? <Text className="text-muted">{`${number ?? ''} · `}</Text> : null}
-        {item.title || (isMovie ? 'Movie' : `Episode ${number ?? ''}`)}
+        {wide
+          ? isMovie
+            ? name
+            : episodeHeading(number, item.title)
+          : thumbnails && !isMovie
+            ? [<Text key="number" className="font-urbanist text-muted">{`${number ?? ''} · `}</Text>, name]
+            : name}
       </Text>
+    );
+
+    const still = (
+      <View
+        className="overflow-hidden bg-default"
+        style={{
+          width: wide ? WIDE_THUMB_WIDTH : THUMB_WIDTH,
+          height: wide ? WIDE_THUMB_HEIGHT : THUMB_HEIGHT,
+          borderRadius: isTV ? 8 : innerRadius(CARD_RADIUS, CARD_INSET),
+        }}>
+        {!!image && <Image source={image} style={{ width: '100%', height: '100%' }} />}
+        {wide && (
+          // Netflix's play mark: a ring over the still, or over the empty tile when there's no still
+          <View pointerEvents="none" className="absolute inset-0 items-center justify-center">
+            <View className="size-9 items-center justify-center rounded-full border-[1.5px] border-white bg-black/40">
+              <IoniconsIcon name="play" size={16} color="#ffffff" style={{ marginLeft: 2 }} />
+            </View>
+          </View>
+        )}
+        {progress > 0 && !isCompleted && (
+          <Progress className="absolute inset-x-0 bottom-0" value={progress} overImage />
+        )}
+      </View>
+    );
+
+    const lines = (
+      <HUYStack className={`min-w-0 flex-1 ${minutesLeft ? 'gap-1.5' : 'gap-[3px]'}`}>
+        {thumbnails && isUpNext && (
+          <Text className="text-[11px] font-urbanist-semibold uppercase tracking-wider text-accent">Up next</Text>
+        )}
+        {title}
+        <RowDetails
+          item={item}
+          progress={progress}
+          minutesLeft={thumbnails ? null : minutesLeft}
+          duration={ownDuration}
+          isNew={isNew}
+        />
+        {thumbnails && minutesLeft ? (
+          <Text className="font-urbanist text-xs text-muted">{minutesLeft} min left</Text>
+        ) : null}
+      </HUYStack>
+    );
+
+    const status = !selecting && (
+      <View className="w-10 items-center">
+        <RowStatus uniqueId={uniqueId} isCompleted={isCompleted} onDownload={onDownload && (() => onDownload(item))} />
+      </View>
     );
 
     const row = (
@@ -231,52 +306,83 @@ export const EpisodeRow = memo(
           focusScale={1}
           focusBorderRadius={UP_NEXT_RADIUS}
           accessibilityState={selecting ? { selected } : undefined}
-          className={highlighted ? 'bg-accent/10' : selected ? 'bg-accent/[0.12]' : undefined}
-          style={[styles.row, highlighted || selected ? styles.highlighted : styles.plain]}>
-          {selecting && <SelectMark selected={selected} />}
-          {/* Watched rows dim, apart from the mark */}
-          <HUXStack className="min-w-0 flex-1 items-center gap-3" style={isCompleted && !highlighted && styles.watched}>
-            {thumbnails ? (
-              <View
-                className="overflow-hidden rounded-lg bg-surface"
-                style={{ width: THUMB_WIDTH, height: THUMB_HEIGHT }}>
-                <Image source={episodeImage(item)} style={{ width: '100%', height: '100%' }} />
-                {progress > 0 && !isCompleted && (
-                  <Progress className="absolute inset-x-0 bottom-0" value={progress} overImage />
-                )}
-              </View>
-            ) : (
-              !isMovie && (
+          className={
+            isTV
+              ? highlighted
+                ? 'bg-accent/10'
+                : selected
+                  ? 'bg-accent/[0.12]'
+                  : undefined
+              : selected
+                ? 'bg-accent/[0.12]'
+                : highlighted
+                  ? 'border border-foreground/25 bg-default'
+                  : 'bg-surface'
+          }
+          style={[
+            styles.row,
+            isTV ? (highlighted || selected ? styles.highlighted : styles.plain) : styles.card,
+            wide && styles.wide,
+          ]}>
+          {wide ? (
+            <>
+              <HUXStack className="items-center gap-3">
+                {selecting && <SelectMark selected={selected} />}
+                <HUXStack
+                  className="min-w-0 flex-1 items-center gap-3"
+                  style={isCompleted && !highlighted && styles.watched}>
+                  {still}
+                  {lines}
+                </HUXStack>
+                {status}
+              </HUXStack>
+              {!!synopsis && (
                 <Text
-                  className={`w-[52px] text-[15px] ${highlighted ? 'font-bold text-accent' : 'font-semibold text-foreground'}`}
-                  style={{ fontVariant: ['tabular-nums'] }}>
-                  {number ?? ''}
+                  className="font-urbanist text-[13px] leading-[18px] text-muted"
+                  style={isCompleted && !highlighted && styles.watched}
+                  numberOfLines={3}>
+                  {synopsis}
                 </Text>
-              )
-            )}
-            <HUYStack className={`min-w-0 flex-1 ${minutesLeft ? 'gap-1.5' : 'gap-[3px]'}`}>
-              {thumbnails && isUpNext && (
-                <Text className="text-[11px] font-semibold uppercase tracking-wider text-accent">Up next</Text>
               )}
-              {title}
-              <RowDetails
-                item={item}
-                progress={progress}
-                minutesLeft={thumbnails ? null : minutesLeft}
-                duration={ownDuration}
-                isNew={isNew}
-              />
-              {thumbnails && minutesLeft ? <Text className="text-xs text-muted">{minutesLeft} min left</Text> : null}
-            </HUYStack>
-          </HUXStack>
-          {!selecting && (
-            <View className="w-10 items-center">
-              <RowStatus
-                uniqueId={uniqueId}
-                isCompleted={isCompleted}
-                onDownload={onDownload && (() => onDownload(item))}
-              />
-            </View>
+            </>
+          ) : (
+            <>
+              {selecting && <SelectMark selected={selected} />}
+              {/* Watched rows dim, apart from the mark */}
+              <HUXStack
+                className="min-w-0 flex-1 items-center gap-3"
+                style={isCompleted && !highlighted && styles.watched}>
+                {thumbnails
+                  ? still
+                  : !isMovie &&
+                    (isTV ? (
+                      <Text
+                        className={`w-[52px] text-[15px] ${highlighted ? 'font-urbanist-bold text-accent' : 'font-urbanist-semibold text-foreground'}`}
+                        style={{ fontVariant: ['tabular-nums'] }}>
+                        {number ?? ''}
+                      </Text>
+                    ) : (
+                      // The redesign's number tile: white for the episode up next
+                      <View
+                        className={`items-center justify-center ${highlighted ? 'bg-accent' : 'bg-default'}`}
+                        style={{
+                          width: TILE_SIZE,
+                          height: TILE_SIZE,
+                          borderRadius: innerRadius(CARD_RADIUS, CARD_INSET),
+                        }}>
+                        <Text
+                          className={`font-urbanist-bold text-[17px] ${highlighted ? 'text-accent-foreground' : 'text-foreground'}`}
+                          style={{ fontVariant: ['tabular-nums'] }}
+                          numberOfLines={1}
+                          adjustsFontSizeToFit>
+                          {number ?? ''}
+                        </Text>
+                      </View>
+                    ))}
+                {lines}
+              </HUXStack>
+              {status}
+            </>
           )}
         </TVFocusWrapper>
         {pulse ? <PulseBorder key={pulse} /> : null}
@@ -315,8 +421,25 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     borderRadius: UP_NEXT_RADIUS,
   },
+  card: {
+    minHeight: 72,
+    marginVertical: 4,
+    marginHorizontal: CARD_MARGIN,
+    padding: CARD_INSET,
+    paddingRight: 4,
+    borderRadius: CARD_RADIUS,
+  },
+  // The card stacks the still's line over the synopsis
+  wide: { flexDirection: 'column', alignItems: 'stretch', gap: 10 },
   watched: { opacity: 0.5 },
-  swipe: { width: 100, justifyContent: 'center', alignItems: 'center', borderRadius: UP_NEXT_RADIUS },
+  swipe: {
+    width: 100,
+    marginVertical: isTV ? 0 : 4,
+    marginRight: isTV ? 0 : CARD_MARGIN,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderRadius: isTV ? UP_NEXT_RADIUS : CARD_RADIUS,
+  },
   swipeIcon: { ...StyleSheet.absoluteFill, justifyContent: 'center', alignItems: 'center' },
 });
 
@@ -335,4 +458,6 @@ const pulseStyles = css.create({
     animationIterationCount: PULSE_TIMES,
     animationTimingFunction: 'ease-in-out',
   },
+  // Phones: around the episode card
+  card: { left: CARD_MARGIN, right: CARD_MARGIN, top: 4, bottom: 4, borderRadius: CARD_RADIUS },
 });

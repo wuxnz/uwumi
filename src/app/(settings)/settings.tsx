@@ -11,6 +11,7 @@ import { useExtensionCounts } from '@/stores/useExtensionStore';
 import { usePreferencesStore } from '@/stores/usePreferencesStore';
 import { useNetworkStore } from '@/stores/useNetworkStore';
 import { dnsAvailable } from '@/lib/dns';
+import { torAvailable } from '@/modules/tor/tor';
 import { networkSummary } from '@/features/network/servers';
 import {
   isDarkTheme,
@@ -42,7 +43,7 @@ const TV_PANES: TVPane[] = [
   { screen: 'reader', icon: 'book-outline', description: 'Reading mode, background, page number', Content: Reader },
   { screen: 'extensions', icon: 'extension-puzzle-outline', Content: Extensions },
   { screen: 'data', icon: 'server-outline', description: 'Backup, cache, storage', Content: DataAndStorage },
-  ...(dnsAvailable ? [{ screen: 'network', icon: 'globe-outline', Content: Network } as const] : []),
+  ...(dnsAvailable || torAvailable ? [{ screen: 'network', icon: 'globe-outline', Content: Network } as const] : []),
   { screen: 'about', icon: 'information-circle-outline', description: 'Version, updates, community', Content: About },
   ...(__DEV__ ? [{ screen: 'example', icon: 'flask-outline', Content: Example } as const] : []),
 ];
@@ -77,7 +78,8 @@ const Settings = () => {
   const sources = useExtensionCounts();
   const dns = useNetworkStore((state) => state.dns);
   const customDns = useNetworkStore((state) => state.custom);
-  const network = networkSummary({ dns, custom: customDns });
+  const tor = useNetworkStore((state) => state.tor);
+  const network = networkSummary({ dns, custom: customDns, tor: torAvailable && tor });
   const family = themeLabel(themeName);
   const modeLabel = THEME_MODES.find(({ value }) => value === mode)?.label ?? '';
   const icon = <T,>(name: T) => (IOS ? undefined : name);
@@ -177,7 +179,7 @@ const Settings = () => {
               description={summary('Backup, cache, storage')}
               onPress={go('data')}
             />
-            {dnsAvailable && (
+            {(dnsAvailable || torAvailable) && (
               <NativeList.Item
                 testID="settings-row-network"
                 icon={icon('globe-outline' as const)}

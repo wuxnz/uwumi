@@ -51,7 +51,7 @@ const ProviderSelection = ({
   return (
     <View>
       <Button testID="provider-select-button" size={size} variant="outline" onPress={() => setOpen(true)}>
-        <Button.Label>Try another extension</Button.Label>
+        <Button.Label className="font-urbanist-semibold">Try another extension</Button.Label>
       </Button>
       {/* The buttons' percent widths need a definite width; the dialog sizes itself to its content */}
       <Dialog
@@ -60,7 +60,7 @@ const ProviderSelection = ({
         contentContainerProps={{ style: { width: Math.min(windowWidth - 48, DIALOG_MAX_WIDTH) } }}>
         <View className={cn(pureBlackBackground && 'bg-black', 'w-full')}>
           <HUXStack className="items-center justify-between px-4 mb-2">
-            <Text className="text-lg font-bold text-foreground">Extensions</Text>
+            <Text className="text-lg font-urbanist-bold text-foreground">Extensions</Text>
             <Button testID="provider-select-close" isIconOnly variant="ghost" onPress={() => setOpen(false)}>
               <IoniconsIcon name="close" size={24} className="text-foreground" />
             </Button>
@@ -71,7 +71,7 @@ const ProviderSelection = ({
                 .filter((row) => providers[mediaType].some((provider) => offers(provider, row)))
                 .map((row) => (
                   <HUXStack key={row.key} className="items-center justify-between mb-2 px-4">
-                    {row.label && <Text className="text-foreground font-bold w-12.5">{row.label}:</Text>}
+                    {row.label && <Text className="text-foreground font-urbanist-bold w-12.5">{row.label}:</Text>}
                     <HUXStack className="flex-wrap flex-1 gap-1">
                       {providers[mediaType]
                         .filter((provider) => offers(provider, row))
@@ -91,7 +91,7 @@ const ProviderSelection = ({
                               )}>
                               <HUXStack className="items-center">
                                 {isSelected && <IoniconsIcon name="checkmark" className="text-accent-foreground" />}
-                                <Button.Label>{name}</Button.Label>
+                                <Button.Label className="font-urbanist-semibold">{name}</Button.Label>
                               </HUXStack>
                             </Button>
                           );

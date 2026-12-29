@@ -37,7 +37,7 @@ const PILL = {
   list: 'rounded-[9px] bg-surface p-0.5',
   indicator: 'rounded-[7px] bg-foreground/20',
   trigger: 'flex-1 px-1 py-1.5',
-  label: 'text-center text-[13px] font-semibold',
+  label: 'text-center text-[13px] font-urbanist-semibold',
 };
 
 /** The tabs alone, the chosen one underlined: for a row that switches what one view shows (Search's format) */
@@ -65,11 +65,17 @@ export const TabRow = ({
         pill ? PILL.trigger : atStart ? 'flex-row items-center gap-1.5 py-3' : scrollable ? 'px-4 py-2' : 'flex-1 py-2'
       }>
       <Tabs.Label
-        className={pill ? PILL.label : atStart ? 'text-[15px] font-semibold' : 'text-center text-base font-semibold'}>
+        className={
+          pill
+            ? PILL.label
+            : atStart
+              ? 'text-[15px] font-urbanist-semibold'
+              : 'text-center text-base font-urbanist-semibold'
+        }>
         {tab.label}
       </Tabs.Label>
       {tab.badge ? (
-        <Text className="text-xs font-semibold text-subtle" style={{ fontVariant: ['tabular-nums'] }}>
+        <Text className="text-xs font-urbanist-semibold text-subtle" style={{ fontVariant: ['tabular-nums'] }}>
           {tab.badge}
         </Text>
       ) : null}

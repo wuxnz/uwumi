@@ -16,7 +16,7 @@ export const DownloadsEmpty = ({ header, onBrowse }: Omit<DownloadListProps, 'gr
       title={EMPTY.title}
       description={EMPTY.description}>
       <Button testID="downloads-browse" hasTVPreferredFocus={isTV} onPress={onBrowse}>
-        <Button.Label>{EMPTY.action}</Button.Label>
+        <Button.Label className="font-urbanist-semibold">{EMPTY.action}</Button.Label>
       </Button>
     </ListEmptyState>
   </View>

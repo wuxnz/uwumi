@@ -1,6 +1,5 @@
 import React, { useMemo, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
-import { useHeaderHeight } from 'expo-router/react-navigation';
 import { useRouter } from 'expo-router';
 import Animated from 'react-native-reanimated';
 import { MediaStatus } from 'react-native-consumet';
@@ -9,7 +8,7 @@ import { MediaCarousel } from '@/components/media/MediaCarousel';
 import TVFocusWrapper from '@/components/tv/TVFocusWrapper';
 import { Button } from '@/components/ui/Button';
 import { IoniconsIcon } from '@/components/ui/Icons';
-import { AnimatedImage, Image } from '@/components/ui/Image';
+import { AnimatedImage } from '@/components/ui/Image';
 import { ImagePreview } from '@/components/ui/ImagePreview';
 import { Progress } from '@/components/native/progress/Progress';
 import { LinearGradient } from '@/components/ui/LinearGradient';
@@ -32,10 +31,8 @@ import { episodeWatchHref, sharedTransitionTags, useInfoParams } from '@/utils/r
 import { isTV } from '@/utils/tv';
 import type { EpisodeItem } from '@/utils/episodes';
 
-/** The artwork at the top, which the details overlap */
-export const INFO_HERO_HEIGHT = 300;
-const POSTER_WIDTH = 104;
-const POSTER_HEIGHT = 148;
+/** The key art at the top, with the title on its foot; the top bar fills in as it scrolls under */
+export const INFO_HERO_HEIGHT = 470;
 
 const STATUS_LABELS: Partial<Record<string, string>> = {
   [MediaStatus.ONGOING]: 'Releasing',
@@ -58,15 +55,15 @@ export const InfoRecommendations = () => {
   return <MediaCarousel title="More like this" items={recommendations} mediaType={mediaType} />;
 };
 
-const Stat = ({ value, label, divided }: { value: string; label: string; divided?: boolean }) => (
-  <HUYStack className={`flex-1 items-center gap-0.5 ${divided ? 'border-x border-border/60' : ''}`}>
+const Stat = ({ value, label }: { value: string; label: string }) => (
+  <HUYStack className="flex-1 items-center gap-0.5">
     <Text
-      className="text-[17px] font-semibold text-foreground"
+      className="font-urbanist-bold text-[18px] text-foreground"
       style={{ fontVariant: ['tabular-nums'] }}
       numberOfLines={1}>
       {value}
     </Text>
-    <Text className="text-xs text-subtle" numberOfLines={1}>
+    <Text className="font-urbanist text-xs text-subtle" numberOfLines={1}>
       {label}
     </Text>
   </HUYStack>
@@ -89,11 +86,15 @@ const Action = ({
       testID={testID}
       onPress={onPress}
       focusScale={1}
-      focusBorderRadius={12}
+      focusBorderRadius={16}
       accessibilityRole="button"
-      className="h-[58px] flex-1 items-center justify-center gap-[5px] rounded-xl">
-      <IoniconsIcon name={icon} size={22} color={theme.muted} />
-      <Text className="text-xs font-medium text-muted">{label}</Text>
+      accessibilityLabel={label}
+      className="items-center gap-1.5">
+      {/* The redesign's icon buttons: a graphite rounded square */}
+      <View className="size-12 items-center justify-center rounded-2xl bg-surface">
+        <IoniconsIcon name={icon} size={21} color={theme.foreground} />
+      </View>
+      <Text className="font-urbanist-medium text-xs text-subtle">{label}</Text>
     </TVFocusWrapper>
   );
 };
@@ -118,7 +119,6 @@ export const InfoHeader = ({ onDownload, focusPlay, afterActions, play, afterSto
   const { mediaType, id, sharedTag, type } = useInfoParams();
   const { title: shownTitle, image: poster } = useShownTitle();
   const transitionTags = sharedTransitionTags(id, sharedTag);
-  const headerHeight = useHeaderHeight();
   const theme = useCurrentTheme();
   const currentProvider = useActiveProvider(mediaType);
   const { episodes, context, movieSeasons } = useEpisodeList();
@@ -157,7 +157,7 @@ export const InfoHeader = ({ onDownload, focusPlay, afterActions, play, afterSto
             ]
     )
       .filter(Boolean)
-      .join(' · ');
+      .join(' | ');
 
   const total = (data as { totalEpisodes?: number } | undefined)?.totalEpisodes ?? episodes.length;
   const nextAiring = nextAiringTime(data);
@@ -167,6 +167,26 @@ export const InfoHeader = ({ onDownload, focusPlay, afterActions, play, afterSto
     : year
       ? { value: year, label: status ?? 'Released' }
       : undefined;
+
+  // Anime and manga banners are too short to fill the key art, so they show the poster; films their backdrop
+  const heroIsPoster = !isMovie || !data?.cover;
+  const heroArt = heroIsPoster ? poster || data?.cover : data?.cover;
+  // The numbers under the key art: a film's score, runtime and year; an anime's score, episodes and next airing
+  const stats = (
+    isManga
+      ? []
+      : isMovie
+        ? [
+            score && { value: score, label: 'TMDB score' },
+            data?.duration && { value: runtimeLabel(Number(data.duration)), label: 'Runtime' },
+            year && { value: year, label: 'Released' },
+          ]
+        : [
+            score && { value: score, label: mediaType === MediaType.MOVIE ? 'TMDB score' : 'AniList score' },
+            total > 0 && { value: total.toLocaleString(), label: 'Episodes' },
+            lastStat,
+          ]
+  ).filter((stat): stat is { value: string; label: string } => !!stat);
 
   // Continue where it was left, else the first episode
   const playEpisode = target?.episode ?? episodes[0];
@@ -188,56 +208,53 @@ export const InfoHeader = ({ onDownload, focusPlay, afterActions, play, afterSto
       {!!poster && (
         <ImagePreview uri={poster} title={shownTitle} visible={previewOpen} onClose={() => setPreviewOpen(false)} />
       )}
-      <View style={{ height: INFO_HERO_HEIGHT }} focusable={isTV ? false : undefined}>
-        <Image source={{ uri: data?.cover }} style={{ width: '100%', height: '100%' }} contentFit="cover" />
-        <LinearGradient
-          style={{ position: 'absolute', top: 0, bottom: 0, left: 0, right: 0 }}
-          colors={['rgba(0,0,0,0.45)', 'rgba(0,0,0,0)', hexToRGB(theme.screenBackground, 0.6), theme.screenBackground]}
-          locations={[0, 0.32, 0.66, 1]}
+      {/* The redesign's key art: full-bleed under the bar, fading into the page, with the title on its foot */}
+      <Pressable
+        testID="info-cover"
+        onPress={() => setPreviewOpen(true)}
+        disabled={!poster || isTV}
+        accessibilityRole="imagebutton"
+        accessibilityLabel="View cover"
+        style={{ height: INFO_HERO_HEIGHT }}
+        className="overflow-hidden bg-surface"
+        focusable={isTV ? false : undefined}>
+        <AnimatedImage
+          sharedTransitionTag={heroIsPoster ? transitionTags.image : undefined}
+          source={{ uri: heroArt }}
+          style={{ width: '100%', height: '100%' }}
+          contentFit="cover"
+          contentPosition="top"
         />
-        {/* The poster and title sit on the artwork's lower edge, below the header */}
-        <HUXStack className="absolute inset-x-4 items-end gap-4" style={{ bottom: -16, top: headerHeight }}>
-          <Pressable
-            testID="info-cover"
-            onPress={() => setPreviewOpen(true)}
-            disabled={!poster || isTV}
-            accessibilityRole="imagebutton"
-            accessibilityLabel="View cover">
-            <AnimatedImage
-              sharedTransitionTag={transitionTags.image}
-              source={{ uri: poster }}
-              style={{ width: POSTER_WIDTH, height: POSTER_HEIGHT, borderRadius: 10 }}
-            />
-          </Pressable>
-          <HUYStack className="min-w-0 flex-1 gap-1 pb-0.5">
-            {!!status && (
-              <Text className="text-[11px] font-semibold uppercase tracking-wider text-warning">{status}</Text>
-            )}
-            <Animated.Text
-              className="text-[26px] font-bold leading-[31px] text-foreground"
-              numberOfLines={3}
-              sharedTransitionTag={transitionTags.title}>
-              {shownTitle}
-            </Animated.Text>
-            {!!info?.studios?.[0] && <Text className="text-sm text-muted">{info.studios[0]}</Text>}
-            {!!details && <Text className="text-[13px] text-subtle">{details}</Text>}
-          </HUYStack>
-        </HUXStack>
-      </View>
+        <LinearGradient
+          pointerEvents="none"
+          style={{ position: 'absolute', top: 0, bottom: 0, left: 0, right: 0 }}
+          colors={['rgba(0,0,0,0.55)', 'rgba(0,0,0,0)', hexToRGB(theme.screenBackground, 0.7), theme.screenBackground]}
+          locations={[0, 0.3, 0.72, 1]}
+        />
+        <HUYStack className="absolute inset-x-5 bottom-1 gap-1.5" pointerEvents="none">
+          {!!status && (
+            <Text className="font-urbanist-semibold text-[11px] uppercase tracking-[2px] text-white/70">{status}</Text>
+          )}
+          <Animated.Text
+            className="font-urbanist-extrabold text-[32px] uppercase leading-[35px] text-white"
+            numberOfLines={3}
+            sharedTransitionTag={transitionTags.title}>
+            {shownTitle}
+          </Animated.Text>
+          {!!details && (
+            <Text className="font-urbanist-medium text-[13px] text-white/80" numberOfLines={2}>
+              {details}
+            </Text>
+          )}
+        </HUYStack>
+      </Pressable>
 
-      <HUYStack className="gap-4 px-4 pt-[34px]">
-        {isMovie && score && (
-          <HUXStack className="-mt-2 items-center gap-1.5">
-            <IoniconsIcon name="star" size={14} color={theme.warning} />
-            <Text className="text-sm font-bold text-foreground">{score}</Text>
-            <Text className="text-sm text-muted">on TMDB</Text>
-          </HUXStack>
-        )}
-        {!isMovie && !isManga && (score || total > 0 || lastStat) && (
-          <HUXStack className="h-14 items-center rounded-[14px] bg-surface-tertiary">
-            {score && <Stat value={score} label={mediaType === MediaType.MOVIE ? 'TMDB score' : 'AniList score'} />}
-            {total > 0 && !isMovie && <Stat value={total.toLocaleString()} label="episodes" divided={!!score} />}
-            {lastStat && <Stat value={lastStat.value} label={lastStat.label} />}
+      <HUYStack className="gap-5 px-5 pt-5">
+        {stats.length > 0 && (
+          <HUXStack className="items-center">
+            {stats.map((stat) => (
+              <Stat key={stat.label} value={stat.value} label={stat.label} />
+            ))}
           </HUXStack>
         )}
 
@@ -248,20 +265,22 @@ export const InfoHeader = ({ onDownload, focusPlay, afterActions, play, afterSto
               testID="info-continue"
               hasTVPreferredFocus={isTV && focusPlay}
               isDisabled={!playEpisode}
-              className="h-[52px] justify-start gap-2.5 rounded-[14px] px-[18px]"
+              // Waiting for the episodes: graphite, as a faded white reads as a grey slab on the black page
+              variant={playEpisode ? 'primary' : 'secondary'}
+              className="h-14 justify-center gap-2.5 rounded-full px-6"
               onPress={() => playEpisode && router.push(episodeWatchHref(playEpisode, context))}>
-              <IoniconsIcon name="play" size={18} color={theme.accentForeground} />
-              <Button.Label className="text-base font-bold">{playLabel}</Button.Label>
+              <IoniconsIcon name="play" size={18} color={playEpisode ? theme.accentForeground : theme.muted} />
+              <Button.Label className="font-urbanist-bold text-base">{playLabel}</Button.Label>
               {!!minutesLeft && (
-                <Text className="ml-auto text-[13px] font-semibold text-accent-foreground/80">
-                  {minutesLeft} min left
+                <Text className="font-urbanist-semibold text-[13px] text-accent-foreground/60">
+                  · {minutesLeft} min left
                 </Text>
               )}
             </Button>
             {watched > 0 && !isMovie && (
-              <HUXStack className="items-center gap-2.5">
+              <HUXStack className="items-center gap-2.5 px-1">
                 <Progress className="flex-1" value={(watched / Math.max(episodes.length, 1)) * 100} />
-                <Text className="text-xs text-subtle" style={{ fontVariant: ['tabular-nums'] }}>
+                <Text className="font-urbanist text-xs text-subtle" style={{ fontVariant: ['tabular-nums'] }}>
                   {watched.toLocaleString()} of {episodes.length.toLocaleString()} watched
                 </Text>
               </HUXStack>
@@ -269,7 +288,7 @@ export const InfoHeader = ({ onDownload, focusPlay, afterActions, play, afterSto
           </HUYStack>
         )}
 
-        <HUXStack className="gap-1">
+        <HUXStack className="justify-center gap-6">
           {!!onDownload && (
             <Action
               testID="info-download"
@@ -299,10 +318,10 @@ export const InfoHeader = ({ onDownload, focusPlay, afterActions, play, afterSto
         {afterActions}
 
         {!!description && (
-          <HUYStack className="gap-1.5">
+          <HUYStack className="gap-1">
             <Text
               testID="info-description"
-              className="text-[15px] leading-[21px] text-muted"
+              className="font-urbanist text-[15px] leading-[22px] text-muted"
               numberOfLines={storyOpen ? undefined : 3}>
               {description}
             </Text>
@@ -310,7 +329,7 @@ export const InfoHeader = ({ onDownload, focusPlay, afterActions, play, afterSto
               testID="info-description-more"
               className="self-start py-1"
               onPress={() => setStoryOpen(!storyOpen)}>
-              <Text className="text-sm font-semibold text-accent">{storyOpen ? 'Less' : 'More'}</Text>
+              <Text className="font-urbanist-semibold text-sm text-foreground">{storyOpen ? 'Less' : 'More'}</Text>
             </Pressable>
           </HUYStack>
         )}
@@ -325,12 +344,12 @@ export const InfoHeader = ({ onDownload, focusPlay, afterActions, play, afterSto
           showsHorizontalScrollIndicator={false}
           // Only as tall as the chips: a horizontal ScrollView otherwise takes a share of the list header's height
           style={{ flexGrow: 0 }}
-          className="mt-3"
-          contentContainerClassName="gap-2 px-4 pb-4">
+          className="mt-4"
+          contentContainerClassName="gap-2 px-5 pb-4">
           {data.genres.map((genre) => (
             // Labels only: nothing for the D-pad to stop on
-            <View key={genre} className="h-[30px] justify-center rounded-lg bg-surface px-3">
-              <Text className="text-[13px] text-muted">{genre}</Text>
+            <View key={genre} className="h-8 justify-center rounded-full bg-surface px-4">
+              <Text className="font-urbanist-medium text-[13px] text-muted">{genre}</Text>
             </View>
           ))}
         </ScrollView>

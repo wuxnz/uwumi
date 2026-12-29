@@ -24,19 +24,19 @@ export const UpdateDialog = () => {
           </View>
 
           <View className="gap-3">
-            <Dialog.Title className="text-center text-sm font-semibold text-foreground">
+            <Dialog.Title className="text-center text-sm font-urbanist-semibold text-foreground">
               New Version Available
             </Dialog.Title>
 
             <View className="flex-row justify-center gap-6">
               <View className="items-center">
-                <Text className="text-base text-foreground">Current</Text>
-                <Text className="text-base font-semibold text-foreground">{updateInfo.currentVersion}</Text>
+                <Text className="font-urbanist text-base text-foreground">Current</Text>
+                <Text className="text-base font-urbanist-semibold text-foreground">{updateInfo.currentVersion}</Text>
               </View>
               <View className="w-px bg-border" />
               <View className="items-center">
-                <Text className="text-base text-foreground">New</Text>
-                <Text className="text-base font-semibold text-foreground">{updateInfo.newVersion}</Text>
+                <Text className="font-urbanist text-base text-foreground">New</Text>
+                <Text className="text-base font-urbanist-semibold text-foreground">{updateInfo.newVersion}</Text>
               </View>
             </View>
 

@@ -28,7 +28,7 @@ const QuickChip = ({ label, accent, onPress }: { label: string; accent?: boolean
     focusBorderRadius={10}
     onPress={onPress}
     className={`h-9 justify-center rounded-[10px] px-3 ${accent ? 'bg-accent/15' : 'bg-segment'}`}>
-    <Text className={`text-[13px] font-semibold ${accent ? 'text-accent' : 'text-foreground'}`}>{label}</Text>
+    <Text className={`text-[13px] font-urbanist-semibold ${accent ? 'text-accent' : 'text-foreground'}`}>{label}</Text>
   </TVFocusWrapper>
 );
 
@@ -73,7 +73,7 @@ export const GoToEpisodeSheet = ({ open, onOpenChange, episodes, ranges, upNext,
       testID="goto-sheet">
       <HUYStack className="gap-3 px-4 pb-4">
         <HUXStack className="h-9 items-center justify-between">
-          <Text className="text-[17px] font-semibold text-foreground">Go to episode</Text>
+          <Text className="text-[17px] font-urbanist-semibold text-foreground">Go to episode</Text>
           <Pressable
             testID="goto-close"
             accessibilityLabel="Close"
@@ -85,7 +85,7 @@ export const GoToEpisodeSheet = ({ open, onOpenChange, episodes, ranges, upNext,
         </HUXStack>
 
         <HUYStack className="gap-2">
-          <Text className="text-xs text-subtle">Episode number or title</Text>
+          <Text className="font-urbanist text-xs text-subtle">Episode number or title</Text>
           <HUXStack className="gap-2">
             <TextInput
               testID="goto-input"
@@ -100,20 +100,20 @@ export const GoToEpisodeSheet = ({ open, onOpenChange, episodes, ranges, upNext,
               placeholderTextColor={theme.subtle}
               selectionColor={theme.accent}
               cursorColor={theme.accent}
-              className="h-[52px] min-w-0 flex-1 rounded-xl border-2 border-accent bg-segment px-3.5 text-[22px] font-bold text-foreground"
+              className="h-[52px] min-w-0 flex-1 rounded-xl border-2 border-accent bg-segment px-3.5 text-[22px] font-urbanist-bold text-foreground"
             />
             <Button
               testID="goto-go"
               className="h-[52px] w-[72px] rounded-xl"
               isDisabled={!found}
               onPress={() => go(found)}>
-              <Button.Label className="text-base font-bold">Go</Button.Label>
+              <Button.Label className="text-base font-urbanist-bold">Go</Button.Label>
             </Button>
           </HUXStack>
-          <Text className="text-[13px] leading-[18px] text-muted" numberOfLines={2}>
+          <Text className="font-urbanist text-[13px] leading-[18px] text-muted" numberOfLines={2}>
             {found ? (
               <>
-                <Text className="font-bold text-foreground">Ep {episodeNumber(found)}</Text>
+                <Text className="font-urbanist-bold text-foreground">Ep {episodeNumber(found)}</Text>
                 {[found.title, aired && !Number.isNaN(aired.getTime()) ? dateFormat.format(aired) : undefined]
                   .filter(Boolean)
                   .map((part) => ` · ${part}`)
@@ -136,8 +136,8 @@ export const GoToEpisodeSheet = ({ open, onOpenChange, episodes, ranges, upNext,
         {ranges.length > 0 && (
           <>
             <HUXStack className="mt-1 items-baseline justify-between">
-              <Text className="text-[13px] font-semibold uppercase tracking-wider text-subtle">Ranges</Text>
-              <Text className="text-xs text-subtle" style={{ fontVariant: ['tabular-nums'] }}>
+              <Text className="text-[13px] font-urbanist-semibold uppercase tracking-wider text-subtle">Ranges</Text>
+              <Text className="font-urbanist text-xs text-subtle" style={{ fontVariant: ['tabular-nums'] }}>
                 {watchedTotal.toLocaleString()} of {episodes.length.toLocaleString()} watched
               </Text>
             </HUXStack>
@@ -158,12 +158,12 @@ export const GoToEpisodeSheet = ({ open, onOpenChange, episodes, ranges, upNext,
                     style={{ width: '31.5%' }}>
                     <HUXStack className="items-baseline justify-between">
                       <Text
-                        className={`text-sm ${current ? 'font-bold text-accent' : typed ? 'font-bold text-foreground' : 'font-semibold text-muted'}`}
+                        className={`text-sm ${current ? 'font-urbanist-bold text-accent' : typed ? 'font-urbanist-bold text-foreground' : 'font-urbanist-semibold text-muted'}`}
                         style={{ fontVariant: ['tabular-nums'] }}>
                         {range.label}
                       </Text>
                       {current && done < size && (
-                        <Text className="text-[11px] font-semibold text-accent">
+                        <Text className="text-[11px] font-urbanist-semibold text-accent">
                           {done}/{size}
                         </Text>
                       )}

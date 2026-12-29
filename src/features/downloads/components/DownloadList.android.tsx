@@ -32,6 +32,7 @@ import { innerRadius } from '@/utils/layout';
 import { DownloadGroupHeader } from './DownloadGroupHeader';
 import { DownloadsEmpty } from './DownloadsEmpty';
 import { ROW, type DownloadListProps } from './shared';
+import { FONT } from '@/lib/fonts';
 
 // The thumbnail's corner, concentric with the card's across the row's padding
 const THUMBNAIL_RADIUS = innerRadius(RADIUS, ROW.paddingHorizontal);
@@ -58,7 +59,7 @@ const End = ({ end }: { end: DownloadRowView['end'] }) => {
       colors={{ contentColor: theme.foreground }}
       contentPadding={{ start: 12, end: 12, top: 0, bottom: 0 }}
       modifiers={[testTag('download-card-retry')]}>
-      <Text style={{ fontSize: 13, fontWeight: '600' }}>Retry</Text>
+      <Text style={{ fontSize: 13, fontFamily: FONT.semibold }}>Retry</Text>
     </OutlinedButton>
   );
 };
@@ -101,13 +102,17 @@ const Item = ({ id }: { id: string }) => {
               color={theme.foreground}
               maxLines={1}
               overflow="ellipsis"
-              style={{ fontSize: ROW.titleSize, fontWeight: '600' }}>
+              style={{ fontSize: ROW.titleSize, fontFamily: FONT.semibold }}>
               {row.title}
             </Text>
             {row.progress ? (
               <ProgressLine value={row.progress.value} indeterminate={row.progress.indeterminate} />
             ) : null}
-            <Text color={tone} maxLines={1} overflow="ellipsis" style={{ fontSize: ROW.detailSize }}>
+            <Text
+              color={tone}
+              maxLines={1}
+              overflow="ellipsis"
+              style={{ fontSize: ROW.detailSize, fontFamily: FONT.regular }}>
               {row.detail}
             </Text>
           </Column>

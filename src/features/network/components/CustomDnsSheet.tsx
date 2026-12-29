@@ -76,9 +76,9 @@ const Input = ({
 
 const Hint = ({ error, children }: { error?: string; children: string }) =>
   error ? (
-    <Text className="text-[13px] leading-[18px] text-danger">{error}</Text>
+    <Text className="font-urbanist text-[13px] leading-[18px] text-danger">{error}</Text>
   ) : (
-    <Text className="text-[13px] leading-[18px] text-subtle">{children}</Text>
+    <Text className="font-urbanist text-[13px] leading-[18px] text-subtle">{children}</Text>
   );
 
 /** A DNS server of the user's own: its protocol and address, tested before it's saved */
@@ -120,7 +120,7 @@ export const CustomDnsSheet = ({ open, onOpenChange }: { open: boolean; onOpenCh
     <BottomSheet open={open} onOpenChange={onOpenChange} snapPoints={FULL_HEIGHT} testID="custom-dns-sheet">
       <HUYStack className="gap-4 px-4 pb-6">
         <HUXStack className="h-9 items-center justify-between">
-          <Text className="text-[17px] font-semibold text-foreground">Custom DNS server</Text>
+          <Text className="text-[17px] font-urbanist-semibold text-foreground">Custom DNS server</Text>
           <TVFocusWrapper
             // TV: Close, the safe button, takes the focus as the form opens
             ref={focusOnMount}
@@ -136,7 +136,7 @@ export const CustomDnsSheet = ({ open, onOpenChange }: { open: boolean; onOpenCh
         </HUXStack>
 
         <HUYStack className="gap-2">
-          <Text className="text-[13px] text-muted">Protocol</Text>
+          <Text className="font-urbanist text-[13px] text-muted">Protocol</Text>
           <TabRow
             testID="custom-dns-protocol"
             look="pill"
@@ -145,11 +145,11 @@ export const CustomDnsSheet = ({ open, onOpenChange }: { open: boolean; onOpenCh
             value={draft.protocol}
             onChange={(key) => edit({ protocol: key as DnsProtocol })}
           />
-          <Text className="text-[13px] text-subtle">{protocol.name}</Text>
+          <Text className="font-urbanist text-[13px] text-subtle">{protocol.name}</Text>
         </HUYStack>
 
         <HUYStack className="gap-2">
-          <Text className={cn('text-[13px]', serverError ? 'text-danger' : 'text-muted')}>Server</Text>
+          <Text className={cn('font-urbanist text-[13px]', serverError ? 'text-danger' : 'text-muted')}>Server</Text>
           <Input
             testID="custom-dns-server"
             value={draft.server}
@@ -180,12 +180,12 @@ export const CustomDnsSheet = ({ open, onOpenChange }: { open: boolean; onOpenCh
                   focusScale={1}
                   focusBorderRadius={12}
                   className="m-1.5 h-11 rounded-xl px-2 py-0">
-                  <Text className="text-[15px] text-foreground">Advanced</Text>
+                  <Text className="font-urbanist text-[15px] text-foreground">Advanced</Text>
                   <Accordion.Indicator />
                 </TVFocusWrapper>
               </Accordion.Trigger>
               <Accordion.Content className="gap-2 px-3.5 pb-1.5">
-                <Text className={cn('text-[13px]', ipError ? 'text-danger' : 'text-muted')}>
+                <Text className={cn('font-urbanist text-[13px]', ipError ? 'text-danger' : 'text-muted')}>
                   Bootstrap IP (optional)
                 </Text>
                 <Input
@@ -215,10 +215,10 @@ export const CustomDnsSheet = ({ open, onOpenChange }: { open: boolean; onOpenCh
             // Not disabled while checking: on TV a button that's disabled under the focus drops it outside the form
             isDisabled={!valid}
             onPress={() => test.state !== 'checking' && void runTest()}>
-            <Button.Label>Test</Button.Label>
+            <Button.Label className="font-urbanist-semibold">Test</Button.Label>
           </Button>
           <Button testID="custom-dns-save" className="flex-1" isDisabled={!valid} onPress={save}>
-            <Button.Label>Save</Button.Label>
+            <Button.Label className="font-urbanist-semibold">Save</Button.Label>
           </Button>
         </HUXStack>
       </HUYStack>

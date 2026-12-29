@@ -5,8 +5,9 @@ import { IAnimeInfo, serverDisplayName } from 'react-native-consumet';
 import { queryError, WAITING_FOR_CONNECTION } from '@/utils/errors';
 import { useIsOnline } from '@/lib/network';
 import { HUXStack, ThemedView } from '@/components/ui/ui-primitives';
-import { MaterialIconsIcon } from '@/components/ui/Icons';
+import { IoniconsIcon, MaterialIconsIcon } from '@/components/ui/Icons';
 import { PlayerOverlay, SkipSlot, type UpNext } from '@/features/watch/components/PlayerOverlay';
+import { PlayerControls } from '@/features/watch/components/PlayerControls';
 import { PlayerCastButton, useCastPlayback } from '@/features/watch/components/Cast';
 import { EpisodesPanel } from '@/features/watch/components/EpisodesPanel';
 import {
@@ -33,7 +34,7 @@ import {
   episodeLabel,
   episodeNumber as numberOf,
   getAdjacentEpisodes,
-  seasonEpisodeLabel,
+  playerTitle,
   type EpisodeContext,
   type EpisodeItem,
 } from '@/utils/episodes';
@@ -75,6 +76,7 @@ import {
   type SubtitleTrack as PlayerSubtitleTrack,
 } from 'react-native-video-toolkit';
 import { useTitleLanguage } from '@/hooks/useTitleLanguage';
+import { FONT } from '@/lib/fonts';
 
 const Watch = () => {
   const router = useRouter();
@@ -566,6 +568,76 @@ const Watch = () => {
     );
   }
 
+  // The player's pieces, shared by the phones' `PlayerControls` (the redesign) and TV's toolkit `DefaultLayout`
+  const playerTitleText = isMovieType(type) ? shownTitle : playerTitle(shownTitle ?? '', seasonNumber, episodeNumber);
+  const playerSubtitle = [!isMovieType(type) && listedEpisode?.title, localUri && 'Downloaded']
+    .filter(Boolean)
+    .join(' · ');
+  const pinSubtitleTrack = (track: PlayerSubtitleTrack) =>
+    typeof track.uri === 'string' && addedTrackUris.has(track.uri);
+  const settingsSlots = {
+    beforeSubtitleTracks: (
+      <>
+        {!isTV && <AddSubtitlesItem canSearch={canSearchSubtitles} onAddFile={addSubtitleFile} />}
+        <SubtitleStyleItem />
+      </>
+    ),
+    beforeMenuItems: serverNames.length ? (
+      <ServerMenuItem current={rotation.attempt ? labelOf(rotation.attempt.server) : undefined} />
+    ) : undefined,
+    menuViews: (
+      <>
+        <ServerMenuView
+          servers={serverNames}
+          labels={serverLabels}
+          current={rotation.attempt?.server}
+          failed={rotation.failed}
+          onPick={pickServer}
+        />
+        {!isTV && canSearchSubtitles && <AddSubtitlesViews onAddFile={addSubtitleFile} onSearch={searchSubtitles} />}
+        <SubtitleStyleViews />
+      </>
+    ),
+  };
+  const backButton = (
+    <BaseIconButton
+      testID="watch-back"
+      accessibilityLabel="Back"
+      onTap={goBack}
+      IconComponent={() => <IoniconsIcon name="chevron-back" size={26} color="white" />}
+    />
+  );
+  const playerActions = (
+    <>
+      <PlayerCastButton />
+      <BaseIconButton
+        testID="watch-episodes"
+        accessibilityLabel="Episodes"
+        onTap={openEpisodes}
+        IconComponent={() => <MaterialIconsIcon name="video-library" size={24} color="white" />}
+      />
+    </>
+  );
+  const skipSlot = <SkipSlot skipTimes={skipTimes} skipForward={skipForward} />;
+  const previousButton = (
+    <BaseIconButton
+      testID="watch-previous"
+      accessibilityLabel="Previous episode"
+      onTap={handlePrevEpisode}
+      IconComponent={() => (
+        <SkipPrevious size={30} color={hasPrev ? 'white' : 'rgba(255,255,255,0.5)'} className="mr-10" />
+      )}
+    />
+  );
+  const nextButton = (
+    <BaseIconButton
+      testID="watch-next"
+      accessibilityLabel="Next episode"
+      onTap={handleNextEpisode}
+      IconComponent={() => <SkipNext size={30} color={hasNext ? 'white' : 'rgba(255,255,255,0.5)'} className="ml-10" />}
+    />
+  );
+
   return (
     <ThemedView testID="watch-screen" useStatusBar={false} useSafeArea>
       <PerfRun />
@@ -618,93 +690,43 @@ const Watch = () => {
             automaticallyWaitsToMinimizeStalling: true,
           },
         }}>
-        <DefaultLayout
-          title={shownTitle}
-          progressBarProps={{ segments: skipSegments }}
-          titleProps={{ style: { width: windowWidth * 0.75 }, numberOfLines: 1 }}
-          subtitle={[
-            !isMovieType(type) && seasonEpisodeLabel(seasonNumber, episodeNumber),
-            !isMovieType(type) && listedEpisode?.title,
-            localUri && 'Downloaded',
-          ]
-            .filter(Boolean)
-            .join(' · ')}
-          pinSubtitleTrack={(track) => {
-            const { uri } = track as PlayerSubtitleTrack;
-            return typeof uri === 'string' && addedTrackUris.has(uri);
-          }}
-          slots={{
-            beforeSubtitleTracks: (
-              <>
-                {!isTV && <AddSubtitlesItem canSearch={canSearchSubtitles} onAddFile={addSubtitleFile} />}
-                <SubtitleStyleItem />
-              </>
-            ),
-            beforeMenuItems: serverNames.length ? (
-              <ServerMenuItem current={rotation.attempt ? labelOf(rotation.attempt.server) : undefined} />
-            ) : undefined,
-            menuViews: (
-              <>
-                <ServerMenuView
-                  servers={serverNames}
-                  labels={serverLabels}
-                  current={rotation.attempt?.server}
-                  failed={rotation.failed}
-                  onPick={pickServer}
-                />
-                {!isTV && canSearchSubtitles && (
-                  <AddSubtitlesViews onAddFile={addSubtitleFile} onSearch={searchSubtitles} />
-                )}
-                <SubtitleStyleViews />
-              </>
-            ),
-            beforeTitle: (
-              <BaseIconButton
-                testID="watch-back"
-                accessibilityLabel="Back"
-                onTap={goBack}
-                IconComponent={() => <MaterialIconsIcon name="arrow-back" size={26} color="white" />}
-              />
-            ),
-            beforeMuteButton: (
-              <>
-                <PlayerCastButton />
-                <BaseIconButton
-                  testID="watch-episodes"
-                  accessibilityLabel="Episodes"
-                  onTap={openEpisodes}
-                  IconComponent={() => <MaterialIconsIcon name="video-library" size={24} color="white" />}
-                />
-              </>
-            ),
-            beforeProgressBar: (
-              <HUXStack>
-                <View className="flex-1 w-full" />
-                <SkipSlot skipTimes={skipTimes} skipForward={skipForward} />
-              </HUXStack>
-            ),
-            beforeCenterPlayButton: (
-              <BaseIconButton
-                testID="watch-previous"
-                accessibilityLabel="Previous episode"
-                onTap={handlePrevEpisode}
-                IconComponent={() => (
-                  <SkipPrevious size={30} color={hasPrev ? 'white' : 'rgba(255,255,255,0.5)'} className="mr-10" />
-                )}
-              />
-            ),
-            afterCenterPlayButton: (
-              <BaseIconButton
-                testID="watch-next"
-                accessibilityLabel="Next episode"
-                onTap={handleNextEpisode}
-                IconComponent={() => (
-                  <SkipNext size={30} color={hasNext ? 'white' : 'rgba(255,255,255,0.5)'} className="ml-10" />
-                )}
-              />
-            ),
-          }}
-        />
+        {isTV ? (
+          <DefaultLayout
+            title={playerTitleText}
+            progressBarProps={{ segments: skipSegments }}
+            titleProps={{ style: { width: windowWidth * 0.75, fontFamily: FONT.bold }, numberOfLines: 1 }}
+            subtitleProps={{ style: { fontFamily: FONT.medium } }}
+            subtitle={playerSubtitle}
+            pinSubtitleTrack={pinSubtitleTrack}
+            slots={{
+              ...settingsSlots,
+              beforeTitle: backButton,
+              beforeMuteButton: playerActions,
+              beforeProgressBar: (
+                <HUXStack>
+                  <View className="flex-1 w-full" />
+                  {skipSlot}
+                </HUXStack>
+              ),
+              beforeCenterPlayButton: previousButton,
+              afterCenterPlayButton: nextButton,
+            }}
+          />
+        ) : (
+          <PlayerControls
+            title={playerTitleText}
+            titleProps={{ style: { maxWidth: windowWidth * 0.6 }, numberOfLines: 1 }}
+            subtitle={playerSubtitle}
+            progressBarProps={{ segments: skipSegments }}
+            pinSubtitleTrack={pinSubtitleTrack}
+            settings={settingsSlots}
+            back={backButton}
+            actions={playerActions}
+            aboveBar={skipSlot}
+            previous={previousButton}
+            next={nextButton}
+          />
+        )}
         <PlayerOverlay skipTimes={skipTimes} upNext={upNext} onNext={handleNextEpisode} />
         <ServerLoadingOverlay
           loading={phase === 'loading'}

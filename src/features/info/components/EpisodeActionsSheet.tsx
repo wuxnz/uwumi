@@ -68,11 +68,13 @@ const StyledSheetButton: React.FC<SheetButtonProps> = memo(
         className={`min-h-[52px] flex-row items-center gap-3.5 px-3.5 py-2.5 ${divided ? 'border-b border-border/50' : ''}`}>
         {icon && <IoniconsIcon name={icon} size={20} color={destructive ? theme.danger : theme.muted} />}
         <HUYStack className="min-w-0 flex-1 gap-0.5">
-          <Text className={`text-[15px] ${destructive ? 'text-danger' : 'text-foreground'}`} numberOfLines={1}>
+          <Text
+            className={`font-urbanist text-[15px] ${destructive ? 'text-danger' : 'text-foreground'}`}
+            numberOfLines={1}>
             {label}
           </Text>
           {!!detail && (
-            <Text className="text-xs text-subtle" numberOfLines={1}>
+            <Text className="font-urbanist text-xs text-subtle" numberOfLines={1}>
               {detail}
             </Text>
           )}
@@ -113,10 +115,10 @@ const ListState = ({
     <HUYStack className="items-center justify-center gap-1.5 px-4 py-6">
       {loading ? <ActivityIndicator color={theme.muted} /> : null}
       <Text
-        className={`text-center text-[15px] font-semibold ${severity === 'error' ? 'text-danger' : 'text-foreground'}`}>
+        className={`text-center text-[15px] font-urbanist-semibold ${severity === 'error' ? 'text-danger' : 'text-foreground'}`}>
         {title}
       </Text>
-      {subtitle ? <Text className="text-center text-[13px] text-muted">{subtitle}</Text> : null}
+      {subtitle ? <Text className="font-urbanist text-center text-[13px] text-muted">{subtitle}</Text> : null}
     </HUYStack>
   );
 };
@@ -339,10 +341,12 @@ const EpisodeActionsSheet: React.FC<EpisodeActionsSheetProps> = memo(
             {/* Explicit width and shrink: iOS sheets measure the title at its full length otherwise, pushing Close out */}
             <HUXStack className="items-center gap-3 pb-1" style={{ width: '100%' }}>
               <HUYStack className="gap-0.5" style={{ flex: 1, flexShrink: 1, minWidth: 0 }}>
-                <Text className="text-[11px] font-semibold uppercase tracking-wider text-accent" numberOfLines={1}>
+                <Text
+                  className="text-[11px] font-urbanist-semibold uppercase tracking-wider text-accent"
+                  numberOfLines={1}>
                   {[episodeLabel(episodeNumber(episode)), stepLabel].filter(Boolean).join(' · ')}
                 </Text>
-                <Text className="text-[17px] font-semibold text-foreground" numberOfLines={1}>
+                <Text className="text-[17px] font-urbanist-semibold text-foreground" numberOfLines={1}>
                   {headerTitle}
                 </Text>
               </HUYStack>

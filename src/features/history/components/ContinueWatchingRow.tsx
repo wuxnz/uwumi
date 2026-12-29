@@ -29,8 +29,12 @@ import { Progress } from '@/components/native/progress/Progress';
 import TVFocusWrapper from '@/components/tv/TVFocusWrapper';
 import { ContextMenu, type CardPressProps, type MenuAction } from '@/components/native/context-menu/ContextMenu';
 
-const CARDS_PER_SCREEN = isTV ? 3.5 : 1.6;
-const THUMBNAIL_ASPECT = 9 / 16;
+const CARDS_PER_SCREEN = isTV ? 3.5 : 1.8;
+// Phones: the redesign's wider-than-tall frames
+const THUMBNAIL_ASPECT = isTV ? 9 / 16 : 0.6;
+/** Phones: the title and caption sit under the picture, centred */
+const CAPTION_HEIGHT = isTV ? 0 : 42;
+const RADIUS = isTV ? 12 : 18;
 
 interface HistoryCardProps extends CardPressProps {
   testID: string;
@@ -51,28 +55,42 @@ const HistoryCard = ({ width, aspectRatio, image, percent, title, caption, ...pr
   <TVFocusWrapper
     {...pressProps}
     role="button"
-    focusBorderRadius={12}
-    accessibilityLabel={isTV ? title : undefined}
+    focusBorderRadius={RADIUS}
+    accessibilityLabel={isTV ? title : [title, caption].filter(Boolean).join(', ')}
     style={{ width }}>
-    <View className="overflow-hidden rounded-xl bg-default" style={{ width: '100%', aspectRatio }}>
+    <View className="overflow-hidden bg-default" style={{ width: '100%', aspectRatio, borderRadius: RADIUS }}>
       <Image source={image} style={{ width: '100%', height: '100%' }} />
-      <CardScrim />
-      <View className={isTV ? 'absolute inset-x-3 bottom-3.5 gap-0.5' : 'absolute inset-x-2.5 bottom-3 gap-px'}>
+      {isTV && (
+        <>
+          <CardScrim />
+          <View className="absolute inset-x-3 bottom-3.5 gap-0.5">
+            <Text className="font-urbanist-bold text-white text-[16px] leading-5" numberOfLines={2}>
+              {title}
+            </Text>
+            {!!caption && (
+              <Text className="font-urbanist text-white/80 text-[13px] leading-4" numberOfLines={1}>
+                {caption}
+              </Text>
+            )}
+          </View>
+        </>
+      )}
+      {percent !== undefined && <Progress className="absolute inset-x-0 bottom-0" value={percent} overImage />}
+    </View>
+    {!isTV && (
+      <View className="items-center px-1 pt-2" style={{ height: CAPTION_HEIGHT }}>
         <Text
-          className={`font-bold text-white ${isTV ? 'text-[16px] leading-5' : 'text-[14px] leading-[18px]'}`}
-          numberOfLines={2}>
+          className="text-center font-urbanist-semibold text-[14px] leading-[18px] text-foreground"
+          numberOfLines={1}>
           {title}
         </Text>
         {!!caption && (
-          <Text
-            className={`text-white/80 ${isTV ? 'text-[13px] leading-4' : 'text-[11px] leading-[14px]'}`}
-            numberOfLines={1}>
+          <Text className="text-center font-urbanist-medium text-[11px] leading-[14px] text-subtle" numberOfLines={1}>
             {caption}
           </Text>
         )}
       </View>
-      {percent !== undefined && <Progress className="absolute inset-x-0 bottom-0" value={percent} overImage />}
-    </View>
+    )}
   </TVFocusWrapper>
 );
 
@@ -196,7 +214,7 @@ export const ContinueWatchingRow = memo(
       <CardRow<ContinueWatchingEntry>
         testID="continue-watching-row"
         title="Continue watching"
-        cardHeight={cardWidth * THUMBNAIL_ASPECT}
+        cardHeight={cardWidth * THUMBNAIL_ASPECT + CAPTION_HEIGHT}
         items={items}
         keyExtractor={(entry) => entry.key}
         onLoad={isTV ? () => setDrawn(true) : undefined}
@@ -274,7 +292,7 @@ export const ContinueReadingRow = memo(() => {
     <CardRow<MangaHistoryEntry>
       testID="continue-reading-row"
       title="Continue reading"
-      cardHeight={cardWidth * COVER_ASPECT}
+      cardHeight={cardWidth * COVER_ASPECT + CAPTION_HEIGHT}
       items={items}
       keyExtractor={(entry) => entry.key}
       renderItem={(entry) => <ContinueReadingCard entry={entry} width={cardWidth} />}

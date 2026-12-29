@@ -43,12 +43,12 @@ export const ReaderError = ({ id, provider, providerName, chapter, error, onRetr
           if (isTV) requestTVFocus(view);
         }}
         onPress={() => onUseSource(source)}>
-        <Button.Label>{`Read on ${source.name}`}</Button.Label>
+        <Button.Label className="font-urbanist-semibold">{`Read on ${source.name}`}</Button.Label>
       </Button>
     ) : online && fallback.isFetching ? (
       <Button key="source" testID="reader-finding-source" size="sm" variant="outline" isDisabled>
         <ActivityIndicator size="small" color={theme.muted} />
-        <Button.Label>Checking sources</Button.Label>
+        <Button.Label className="font-urbanist-semibold">Checking sources</Button.Label>
       </Button>
     ) : null,
     error ? (
@@ -59,7 +59,7 @@ export const ReaderError = ({ id, provider, providerName, chapter, error, onRetr
         variant={source ? 'outline' : 'primary'}
         hasTVPreferredFocus
         onPress={onRetry}>
-        <Button.Label>Try again</Button.Label>
+        <Button.Label className="font-urbanist-semibold">Try again</Button.Label>
       </Button>
     ) : null,
   ].filter(Boolean);

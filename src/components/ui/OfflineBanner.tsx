@@ -28,7 +28,7 @@ export const OfflineBanner = ({ message = "You're offline · showing what's save
         transitionDuration: 200,
       }}>
       <IoniconsIcon name="cloud-offline-outline" size={15} color={theme.foreground} />
-      <Text className="text-[13px] text-foreground">{message}</Text>
+      <Text className="font-urbanist text-[13px] text-foreground">{message}</Text>
     </Animated.View>
   );
 };

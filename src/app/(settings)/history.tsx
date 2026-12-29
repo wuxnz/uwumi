@@ -73,7 +73,7 @@ const DayList = <T,>({
       ListEmptyComponent={empty}
       renderItem={({ item }) =>
         item.type === 'day' ? (
-          <Text className="px-4 pb-1 pt-4 text-sm font-semibold text-foreground/60">{item.label}</Text>
+          <Text className="px-4 pb-1 pt-4 text-sm font-urbanist-semibold text-foreground/60">{item.label}</Text>
         ) : (
           renderEntry(item.entry)
         )
@@ -118,10 +118,10 @@ const HistoryRow = ({
             )}
           </View>
           <HUYStack className="flex-1 gap-0.5">
-            <Text className="text-base font-medium text-foreground" numberOfLines={2}>
+            <Text className="text-base font-urbanist-medium text-foreground" numberOfLines={2}>
               {title}
             </Text>
-            <Text className="text-sm text-foreground/60" numberOfLines={1}>
+            <Text className="font-urbanist text-sm text-foreground/60" numberOfLines={1}>
               {caption}
             </Text>
           </HUYStack>

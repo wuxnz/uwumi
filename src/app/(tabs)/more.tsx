@@ -10,6 +10,9 @@ import { usePreferencesStore } from '@/stores/usePreferencesStore';
 import { useExtensionCounts } from '@/stores/useExtensionStore';
 import { useRemainingDownloadsCount } from '@/features/downloads/stores/useDownloadStore';
 import { PerfProfiler } from '@/perf/perfHarness';
+import { LibrarySummary } from '@/features/history/components/LibrarySummary';
+import { isTV } from '@/utils/tv';
+import { useTabBarSpace } from '@/components/navigation/homeTabs';
 
 const LOGO = require('../../../assets/images/icon.png');
 const IOS = Platform.OS === 'ios';
@@ -37,15 +40,22 @@ const More = () => {
   const remainingDownloads = useRemainingDownloadsCount();
   const { updates } = useExtensionCounts();
 
+  const tabBarSpace = useTabBarSpace();
+
   const go = (screen: SettingsScreen) => () => router.push(SETTINGS_SCREENS[screen].href);
 
   return (
     <PerfProfiler id="more tab">
-      <ThemedView testID="more-screen">
-        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 32 }}>
-          <View className="items-center py-10">
-            <Image source={LOGO} style={{ width: 72, height: 72, borderRadius: 20 }} />
-          </View>
+      {/* Phones: the library's banner runs up under the status bar */}
+      <ThemedView testID="more-screen" useSafeArea={!isTV}>
+        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: tabBarSpace }}>
+          {isTV ? (
+            <View className="items-center py-10">
+              <Image source={LOGO} style={{ width: 72, height: 72, borderRadius: 20 }} />
+            </View>
+          ) : (
+            <LibrarySummary />
+          )}
           <Group first>
             <NativeList.Item
               testID="more-row-incognito"

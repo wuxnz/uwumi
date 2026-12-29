@@ -12,7 +12,15 @@ import { MediaFeedType, MediaType } from '@/constants/types';
 import { isTV } from '@/utils/tv';
 import { useCurrentTheme } from '@/hooks/useCurrentTheme';
 import { useMediaFeed } from '@/api/mediaQueries';
-import { CARD_ASPECT, CARD_ASPECT_CLASS, CARD_RADIUS, MediaCard, cardKey, toCardItems } from './CardList';
+import {
+  CARD_ASPECT,
+  CARD_ASPECT_CLASS,
+  CARD_CAPTION_HEIGHT,
+  CARD_RADIUS,
+  MediaCard,
+  cardKey,
+  toCardItems,
+} from './CardList';
 import type { MediaItem } from '@/utils/media';
 import { HUXStack } from '@/components/ui/ui-primitives';
 import { IoniconsIcon } from '@/components/ui/Icons';
@@ -20,7 +28,8 @@ import TVFocusWrapper from '@/components/tv/TVFocusWrapper';
 
 // Only the first page, which keeps its reference as Browse loads more pages of the same feed, so the row skips those
 const firstPage = (data: InfiniteData<ISearch<MediaItem>, number>) => data.pages[0];
-const CARDS_PER_SCREEN = isTV ? 6.5 : 3.3;
+// Phones: the redesign's larger posters, two and a half across
+const CARDS_PER_SCREEN = isTV ? 6.5 : 2.6;
 
 interface MediaCarouselProps {
   title: string;
@@ -83,16 +92,16 @@ export const MediaCarousel: React.FC<MediaCarouselProps> = memo(
         <HUXStack className="overflow-hidden" style={{ paddingLeft: ROW.padding, gap: ROW.gap }}>
           {Array.from({ length: Math.ceil(CARDS_PER_SCREEN) }).map((_, i) => (
             <View key={i} style={{ width: cardWidth }} className={CARD_ASPECT_CLASS}>
-              <SkeletonGroup.Item className="w-full h-full rounded-lg" />
+              <SkeletonGroup.Item className="w-full h-full" style={{ borderRadius: CARD_RADIUS }} />
             </View>
           ))}
         </HUXStack>
       </SkeletonGroup>
     ) : error ? (
       <HUXStack className="items-center gap-2" style={{ paddingHorizontal: ROW.padding }}>
-        <Text className="text-sm text-muted">Couldn't load {title.toLowerCase()}.</Text>
+        <Text className="font-urbanist text-sm text-muted">Couldn't load {title.toLowerCase()}.</Text>
         <Button testID="feed-retry" variant="ghost" size="sm" onPress={() => feedResult.refetch()}>
-          <Button.Label>Retry</Button.Label>
+          <Button.Label className="font-urbanist-semibold">Retry</Button.Label>
         </Button>
       </HUXStack>
     ) : undefined;
@@ -106,16 +115,22 @@ export const MediaCarousel: React.FC<MediaCarouselProps> = memo(
         action={
           !isTV &&
           canBrowse && (
-            <Button testID="feed-see-more" variant="ghost" size="sm" onPress={openBrowse}>
-              <Button.Label className="font-semibold text-accent">All</Button.Label>
+            <Button
+              testID="feed-see-more"
+              variant="ghost"
+              size="sm"
+              onPress={openBrowse}
+              accessibilityLabel={`See all ${title}`}>
+              <Button.Label className="font-urbanist-medium text-[13px] text-subtle">See all</Button.Label>
+              <IoniconsIcon name="chevron-forward" size={12} color={currentTheme.subtle} />
             </Button>
           )
         }
         placeholder={placeholder}
-        cardHeight={cardWidth * CARD_ASPECT}
+        cardHeight={cardWidth * CARD_ASPECT + CARD_CAPTION_HEIGHT}
         items={items}
         keyExtractor={(item, index) => (item.id != null ? cardKey(item) : `fallback-${index}`)}
-        itemStyle={{ width: cardWidth, height: cardWidth * CARD_ASPECT }}
+        itemStyle={{ width: cardWidth, height: cardWidth * CARD_ASPECT + CARD_CAPTION_HEIGHT }}
         renderItem={(item, index) => (
           <MediaCard
             item={item}
@@ -140,7 +155,7 @@ export const MediaCarousel: React.FC<MediaCarouselProps> = memo(
                 className={`${CARD_ASPECT_CLASS} items-center justify-center gap-2`}
                 style={{ borderRadius: CARD_RADIUS, backgroundColor: currentTheme.segment }}>
                 <IoniconsIcon name="arrow-forward" size={28} color={currentTheme.foreground} />
-                <Text className="text-foreground font-semibold">See all</Text>
+                <Text className="text-foreground font-urbanist-semibold">See all</Text>
               </View>
             </TVFocusWrapper>
           ) : null

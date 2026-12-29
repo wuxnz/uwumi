@@ -37,6 +37,7 @@ import { useIsSelecting } from '@/features/info/stores/useEpisodeSelectionStore'
 import { useBackHandler } from '@/hooks/useBackHandler';
 import type { InfoTopBarProps } from './InfoTopBar';
 import { useMaterialHost } from '@/components/native/materialHost';
+import { FONT } from '@/lib/fonts';
 
 // Material 3's small top app bar, below the status bar
 const BAR_HEIGHT = 64;
@@ -216,9 +217,9 @@ export const InfoTopBar = ({ scroll, children }: InfoTopBarProps) => {
               {/* React Native text, so it can follow the same animated values as the fill */}
               <RNHostView matchContents={{ vertical: true }}>
                 <Animated.Text
-                  className="text-foreground text-xl font-medium"
+                  className="text-foreground text-xl font-urbanist-medium"
                   numberOfLines={1}
-                  style={selecting ? undefined : titleStyle}>
+                  style={[{ fontFamily: FONT.medium }, selecting ? undefined : titleStyle]}>
                   {selecting ? `${selection.count.toLocaleString()} selected` : title}
                 </Animated.Text>
               </RNHostView>

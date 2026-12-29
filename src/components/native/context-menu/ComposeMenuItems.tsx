@@ -5,6 +5,7 @@ import { testID as testTag } from '@expo/ui/jetpack-compose/modifiers';
 import { useCurrentTheme } from '@/hooks/useCurrentTheme';
 import type { MenuAction } from './MenuDialog';
 import { MENU_ICONS } from './menuIcons';
+import { FONT } from '@/lib/fonts';
 
 /** A Material menu's items, each with its Material Symbol; picking one closes the menu first */
 export const ComposeMenuItems = ({
@@ -34,7 +35,7 @@ export const ComposeMenuItems = ({
         />
       </DropdownMenuItem.LeadingIcon>
       <DropdownMenuItem.Text>
-        <Text style={{ fontSize: 16 }}>{action.label}</Text>
+        <Text style={{ fontSize: 16, fontFamily: FONT.regular }}>{action.label}</Text>
       </DropdownMenuItem.Text>
     </DropdownMenuItem>
   ));

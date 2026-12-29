@@ -49,8 +49,14 @@ const ServerRow = ({ chip, onPress }: { chip: ServerChip; onPress: () => void })
       focusScale={1}
       focusBorderRadius={12}
       className="flex-row items-center justify-between rounded-xl px-3 py-2.5">
-      <Text className={cn('text-sm', current ? 'font-semibold text-foreground' : 'text-foreground')}>{chip.label}</Text>
-      <Text className={cn('text-[13px]', chip.reason ? 'text-danger' : current ? 'text-accent' : 'text-subtle')}>
+      <Text className={cn('text-sm', current ? 'font-urbanist-semibold text-foreground' : 'text-foreground')}>
+        {chip.label}
+      </Text>
+      <Text
+        className={cn(
+          'font-urbanist text-[13px]',
+          chip.reason ? 'text-danger' : current ? 'text-accent' : 'text-subtle',
+        )}>
         {state}
       </Text>
     </TVFocusWrapper>
@@ -122,7 +128,7 @@ export const ServerStatusScreen = ({
           <MaterialIconsIcon name="arrow-back" size={26} color="white" />
         </Pressable>
         {title ? (
-          <Text className="flex-1 text-lg font-semibold text-white" numberOfLines={1}>
+          <Text className="flex-1 text-lg font-urbanist-semibold text-white" numberOfLines={1}>
             {title}
           </Text>
         ) : null}
@@ -134,8 +140,8 @@ export const ServerStatusScreen = ({
           <HUXStack className="items-center gap-3">
             {phase === 'finding' && <ActivityIndicator size="small" color={accent} />}
             <HUYStack className="flex-1 gap-0.5">
-              <Text className="text-base font-bold text-foreground">{heading}</Text>
-              {detail ? <Text className="text-[13px] text-muted">{detail}</Text> : null}
+              <Text className="text-base font-urbanist-bold text-foreground">{heading}</Text>
+              {detail ? <Text className="font-urbanist text-[13px] text-muted">{detail}</Text> : null}
             </HUYStack>
           </HUXStack>
           {showServers && (
@@ -148,7 +154,7 @@ export const ServerStatusScreen = ({
           <HUXStack className="flex-wrap items-center gap-2.5">
             {canRetry && (
               <Button testID="server-status-retry" size="sm" variant="primary" hasTVPreferredFocus onPress={onRetry}>
-                <Button.Label>Try again</Button.Label>
+                <Button.Label className="font-urbanist-semibold">Try again</Button.Label>
               </Button>
             )}
             {changeProvider}
@@ -188,7 +194,7 @@ export const ServerLoadingOverlay = ({
         ) : (
           <IoniconsIcon name="checkmark-circle" size={16} color="white" />
         )}
-        <Text className="text-sm text-white">{loading ? label : notice}</Text>
+        <Text className="font-urbanist text-sm text-white">{loading ? label : notice}</Text>
       </HUXStack>
     </VideoPlayer.Overlay>
   );

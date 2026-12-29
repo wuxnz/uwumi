@@ -30,11 +30,12 @@ import { HostedIconButton } from '@/components/native/card/HostedIconButton';
 import { NativeCard } from '@/components/native/card/NativeCard';
 import { createTrailing, FlatListContext, type ListItemProps, type ListProps } from './shared';
 import { useMaterialHost } from '@/components/native/materialHost';
+import { FONT } from '@/lib/fonts';
 
 const Trailing = createTrailing({
   spinner: (color) => <CircularProgressIndicator color={color} modifiers={[size(18, 18)]} />,
   text: (text, color) => (
-    <Text color={color} style={{ fontSize: 14 }}>
+    <Text color={color} style={{ fontSize: 14, fontFamily: FONT.regular }}>
       {text}
     </Text>
   ),
@@ -82,13 +83,13 @@ const Item = ({
       colors={{ containerColor: 'transparent' }}
       modifiers={[action || info ? weight(1) : fillMaxWidth(), ...press, ...(testID ? [testTag(testID)] : [])]}>
       <ComposeListItem.HeadlineContent>
-        <Text color={theme.foreground} style={{ fontSize: 16, fontWeight: '500' }}>
+        <Text color={theme.foreground} style={{ fontSize: 16, fontFamily: FONT.medium }}>
           {title}
         </Text>
       </ComposeListItem.HeadlineContent>
       {description ? (
         <ComposeListItem.SupportingContent>
-          <Text color={theme.muted} style={{ fontSize: 14 }}>
+          <Text color={theme.muted} style={{ fontSize: 14, fontFamily: FONT.regular }}>
             {description}
           </Text>
         </ComposeListItem.SupportingContent>
@@ -108,7 +109,7 @@ const Item = ({
             // Material's own count badge, in the error colours it uses by default
             <Row verticalAlignment="center" horizontalArrangement={{ spacedBy: 8 }}>
               <Badge containerColor={theme.danger} contentColor={theme.dangerForeground}>
-                <Text>{badge}</Text>
+                <Text style={{ fontFamily: FONT.regular }}>{badge}</Text>
               </Badge>
               <Trailing
                 text={trailing}
@@ -173,12 +174,12 @@ const InfoButton = ({ title, text }: NonNullable<ListItemProps['info']>) => {
         titleContentColor={theme.foreground}
         contentColor={theme.foreground}>
         <TooltipBox.RichTooltip.Title>
-          <Text color={theme.foreground} style={{ fontSize: 16, fontWeight: '600' }}>
+          <Text color={theme.foreground} style={{ fontSize: 16, fontFamily: FONT.semibold }}>
             {title}
           </Text>
         </TooltipBox.RichTooltip.Title>
         <TooltipBox.RichTooltip.Text>
-          <Text color={theme.foreground} style={{ fontSize: 14 }}>
+          <Text color={theme.foreground} style={{ fontSize: 14, fontFamily: FONT.regular }}>
             {text}
           </Text>
         </TooltipBox.RichTooltip.Text>

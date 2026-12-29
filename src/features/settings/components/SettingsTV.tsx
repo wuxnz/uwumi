@@ -53,11 +53,11 @@ const PaneRow = ({
       className={`flex-row items-center gap-4 rounded-[14px] px-4 py-3 ${selected ? 'bg-surface' : ''}`}>
       <IoniconsIcon name={pane.icon} size={24} color={theme.accent} />
       <HUYStack className="flex-1">
-        <Text className="text-[17px] font-semibold text-foreground" numberOfLines={1}>
+        <Text className="text-[17px] font-urbanist-semibold text-foreground" numberOfLines={1}>
           {pane.title}
         </Text>
         {!!pane.description && (
-          <Text className="text-[13px] text-muted" numberOfLines={1}>
+          <Text className="font-urbanist text-[13px] text-muted" numberOfLines={1}>
             {pane.description}
           </Text>
         )}
@@ -94,7 +94,7 @@ export const SettingsTV = ({ panes }: { panes: SettingsPane[] }) => {
       <View className="flex-1 flex-row-reverse gap-6 pl-10 pr-6 pt-8">
         {pane && (
           <HUYStack className="flex-1">
-            <Text className="px-4 pb-2 pt-2 text-[22px] font-bold text-foreground">{pane.title}</Text>
+            <Text className="px-4 pb-2 pt-2 text-[22px] font-urbanist-bold text-foreground">{pane.title}</Text>
             {/* Entering lands on the screen's first item, and again on the one it left from */}
             <FocusGuide ref={paneRef} autoFocus trapFocusUp trapFocusDown trapFocusRight style={{ flex: 1 }}>
               <SettingsPaneContext value>
@@ -104,7 +104,7 @@ export const SettingsTV = ({ panes }: { panes: SettingsPane[] }) => {
           </HUYStack>
         )}
         <TVFocusGuideView autoFocus trapFocusUp trapFocusDown trapFocusLeft style={{ width: 300 }}>
-          <Text className="px-4 pb-4 text-[30px] font-bold text-foreground">Settings</Text>
+          <Text className="px-4 pb-4 text-[30px] font-urbanist-bold text-foreground">Settings</Text>
           {/* Padded for the focus ring, which the scroll view clips at its edges */}
           <ScrollView className="-mx-1.5" contentContainerClassName="gap-1 p-1.5 pb-10">
             {panes.map((item, index) => (

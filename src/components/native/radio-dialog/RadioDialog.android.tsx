@@ -12,6 +12,7 @@ import { useCurrentTheme } from '@/hooks/useCurrentTheme';
 import { ChoiceDialog, type ChoiceDialogProps } from '@/components/ui/ChoiceDialog';
 import { isTV } from '@/utils/tv';
 import { useMaterialHost } from '@/components/native/materialHost';
+import { FONT } from '@/lib/fonts';
 
 /**
  * Material's single-choice dialog: radio rows that apply on tap, and Cancel. TV keeps the app's dialog, as Compose
@@ -36,7 +37,7 @@ const ComposeRadioDialog = <T,>({ open, onOpenChange, title, options, value, onC
           textContentColor: theme.foreground,
         }}>
         <AlertDialog.Title>
-          <Text style={{ fontSize: 24 }}>{title}</Text>
+          <Text style={{ fontSize: 24, fontFamily: FONT.regular }}>{title}</Text>
         </AlertDialog.Title>
         <AlertDialog.Text>
           <Column modifiers={[selectableGroup(), verticalScroll(), testTag('choice-dialog')]}>
@@ -58,11 +59,14 @@ const ComposeRadioDialog = <T,>({ open, onOpenChange, title, options, value, onC
                   />
                   <Column verticalArrangement={{ spacedBy: 2 }}>
                     {/* The id goes with the label: e2e tests pick an option by id and text together */}
-                    <Text color={theme.foreground} style={{ fontSize: 16 }} modifiers={[testTag('choice-option')]}>
+                    <Text
+                      color={theme.foreground}
+                      style={{ fontSize: 16, fontFamily: FONT.regular }}
+                      modifiers={[testTag('choice-option')]}>
                       {option.label}
                     </Text>
                     {!!option.description && (
-                      <Text color={theme.muted} style={{ fontSize: 13 }}>
+                      <Text color={theme.muted} style={{ fontSize: 13, fontFamily: FONT.regular }}>
                         {option.description}
                       </Text>
                     )}
@@ -74,7 +78,9 @@ const ComposeRadioDialog = <T,>({ open, onOpenChange, title, options, value, onC
         </AlertDialog.Text>
         <AlertDialog.DismissButton>
           <TextButton onClick={close} modifiers={[testTag('choice-dialog-cancel')]}>
-            <Text color={theme.accent}>Cancel</Text>
+            <Text color={theme.accent} style={{ fontFamily: FONT.semibold }}>
+              Cancel
+            </Text>
           </TextButton>
         </AlertDialog.DismissButton>
       </AlertDialog>

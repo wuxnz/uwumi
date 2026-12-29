@@ -46,7 +46,7 @@ export const ListEmptyState = ({
   const details =
     !!detail &&
     (showDetail ? (
-      <Text selectable className={cn('text-xs text-muted', !card && 'text-center')} numberOfLines={4}>
+      <Text selectable className={cn('font-urbanist text-xs text-muted', !card && 'text-center')} numberOfLines={4}>
         {detail}
       </Text>
     ) : (
@@ -56,15 +56,15 @@ export const ListEmptyState = ({
         variant="ghost"
         className={card ? 'self-start px-0' : undefined}
         onPress={() => setShowDetail(true)}>
-        <Button.Label>Details</Button.Label>
+        <Button.Label className="font-urbanist-semibold">Details</Button.Label>
       </Button>
     ));
 
   if (card) {
     return (
       <View testID={testID ?? 'empty-state'} className="mx-4 mt-4 gap-3 rounded-[18px] bg-surface p-[18px]">
-        <Text className="text-[17px] font-bold text-foreground">{title}</Text>
-        {!!description && <Text className="text-sm text-muted">{description}</Text>}
+        <Text className="text-[17px] font-urbanist-bold text-foreground">{title}</Text>
+        {!!description && <Text className="font-urbanist text-sm text-muted">{description}</Text>}
         {children && (
           <HUXStack className="gap-2.5">
             {Children.map(children, (action) => action && <View className="flex-1">{action}</View>)}
@@ -78,8 +78,10 @@ export const ListEmptyState = ({
   return (
     <HUYStack testID={testID ?? 'empty-state'} className="items-center gap-3.5 px-8 pt-16 pb-8">
       {icon ? <IoniconsIcon name={icon} size={44} color={currentTheme.subtle} /> : null}
-      <Text className="text-center text-xl font-bold text-foreground">{title}</Text>
-      {!!description && <Text className="text-center text-[15px] leading-[21px] text-muted">{description}</Text>}
+      <Text className="text-center text-xl font-urbanist-bold text-foreground">{title}</Text>
+      {!!description && (
+        <Text className="font-urbanist text-center text-[15px] leading-[21px] text-muted">{description}</Text>
+      )}
       {children && <HUYStack className="items-center gap-1">{children}</HUYStack>}
       {details}
     </HUYStack>
@@ -131,7 +133,7 @@ export const TryEncryptedDnsButton = () => {
       size="sm"
       variant="outline"
       onPress={() => router.push(SETTINGS_SCREENS.network.href)}>
-      <Button.Label>Try encrypted DNS</Button.Label>
+      <Button.Label className="font-urbanist-semibold">Try encrypted DNS</Button.Label>
     </Button>
   );
 };
@@ -194,7 +196,7 @@ export const ProviderEmptyState = ({
           size="sm"
           hasTVPreferredFocus
           onPress={() => router.push(SETTINGS_SCREENS.extensions.href)}>
-          <Button.Label>Get extensions</Button.Label>
+          <Button.Label className="font-urbanist-semibold">Get extensions</Button.Label>
         </Button>
       </ListEmptyState>
     );
@@ -209,7 +211,7 @@ export const ProviderEmptyState = ({
       size="sm"
       hasTVPreferredFocus
       onPress={() => onProviderChange(alternative.value)}>
-      <Button.Label>{`Use ${alternative.name}`}</Button.Label>
+      <Button.Label className="font-urbanist-semibold">{`Use ${alternative.name}`}</Button.Label>
     </Button>
   );
 
@@ -223,7 +225,7 @@ export const ProviderEmptyState = ({
           variant={switchButton ? 'outline' : 'primary'}
           hasTVPreferredFocus={!switchButton}
           onPress={onRetry}>
-          <Button.Label>Try again</Button.Label>
+          <Button.Label className="font-urbanist-semibold">Try again</Button.Label>
         </Button>
       </ErrorState>
     );

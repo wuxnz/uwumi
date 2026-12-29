@@ -20,10 +20,10 @@ export const DownloadGroupHeader = ({ group }: { group: DownloadGroup }) => {
         {group.image ? <Image source={group.image} style={{ width: '100%', height: '100%' }} /> : null}
       </View>
       <View className="flex-1">
-        <Text className="font-bold text-foreground" style={{ fontSize: GROUP.titleSize }} numberOfLines={1}>
+        <Text className="font-urbanist-bold text-foreground" style={{ fontSize: GROUP.titleSize }} numberOfLines={1}>
           {group.title}
         </Text>
-        <Text className="text-subtle" style={{ fontSize: GROUP.summarySize }} numberOfLines={1}>
+        <Text className="font-urbanist text-subtle" style={{ fontSize: GROUP.summarySize }} numberOfLines={1}>
           {group.summary}
         </Text>
       </View>

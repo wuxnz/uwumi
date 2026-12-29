@@ -103,7 +103,7 @@ const EpisodeCard = memo(
           style={{ height: THUMBNAIL_HEIGHT }}>
           <Image source={image} style={{ width: '100%', height: '100%' }} />
           {isCurrent && <View className="absolute inset-0 bg-black/50" />}
-          <Text className="absolute left-2 top-2 rounded-full bg-black/70 px-2.5 py-1 text-[11px] font-black text-accent">
+          <Text className="absolute left-2 top-2 rounded-full bg-black/70 px-2.5 py-1 text-[11px] font-urbanist-extrabold text-accent">
             {episodeLabel(listEpisodeNumber(episode, index))}
           </Text>
           {isCurrent ? (
@@ -114,7 +114,7 @@ const EpisodeCard = memo(
             <ThumbnailProgress uniqueId={episode.uniqueId as string} />
           )}
         </View>
-        <Text className="mt-1.5 text-sm font-semibold text-white" numberOfLines={2}>
+        <Text className="mt-1.5 text-sm font-urbanist-semibold text-white" numberOfLines={2}>
           {episode.title}
         </Text>
       </TVFocusWrapper>
@@ -157,14 +157,14 @@ const EpisodeRow = memo(
           {!isCurrent && <ThumbnailProgress uniqueId={episode.uniqueId as string} />}
         </View>
         <View className="flex-1 gap-1 pr-2">
-          <Text className="text-xs font-black text-accent">{episodeLabel(number)}</Text>
-          <Text className="text-sm font-semibold text-white" numberOfLines={2}>
+          <Text className="text-xs font-urbanist-extrabold text-accent">{episodeLabel(number)}</Text>
+          <Text className="text-sm font-urbanist-semibold text-white" numberOfLines={2}>
             {episodeTitle(episode, number)}
           </Text>
           {isCurrent && (
             <HUXStack className="items-center gap-2">
               <WavyAnimation />
-              <Text className="text-xs text-white/70">Now playing</Text>
+              <Text className="font-urbanist text-xs text-white/70">Now playing</Text>
             </HUXStack>
           )}
         </View>
@@ -223,7 +223,7 @@ const EpisodesStrip = memo(
       <>
         {isTV ? (
           <View className="gap-3 px-5 pb-3">
-            <Text className="text-xl font-bold text-white">Episodes</Text>
+            <Text className="text-xl font-urbanist-bold text-white">Episodes</Text>
             <HUXStack className="flex-wrap items-center gap-2">{pickers}</HUXStack>
           </View>
         ) : (

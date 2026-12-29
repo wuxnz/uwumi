@@ -42,11 +42,11 @@ const INVERTS: { key: InvertTapZones; label: string }[] = [
 const FULL_HEIGHT = ['100%'];
 
 const SectionLabel = ({ children }: { children: string }) => (
-  <Text className="pb-2 pt-4 text-xs font-semibold uppercase tracking-wider text-subtle">{children}</Text>
+  <Text className="pb-2 pt-4 text-xs font-urbanist-semibold uppercase tracking-wider text-subtle">{children}</Text>
 );
 
 const RowLabel = ({ children }: { children: string }) => (
-  <Text className="pb-2 pt-1 text-[15px] text-foreground">{children}</Text>
+  <Text className="font-urbanist pb-2 pt-1 text-[15px] text-foreground">{children}</Text>
 );
 
 const ToggleRow = ({
@@ -67,7 +67,7 @@ const ToggleRow = ({
     focusBorderRadius={12}
     onPress={isTV ? () => onChange(!value) : undefined}
     className="h-[52px] flex-row items-center justify-between">
-    <Text className="text-base text-foreground">{label}</Text>
+    <Text className="font-urbanist text-base text-foreground">{label}</Text>
     <Switch value={value} onValueChange={isTV ? undefined : onChange} testID={`${testID}-switch`} />
   </TVFocusWrapper>
 );
@@ -98,7 +98,7 @@ const SettingsSheet = ({ open, readingMode, onModeChange }: ReaderSettingsSheetP
       snapPoints={Platform.OS === 'android' ? FULL_HEIGHT : undefined}
       testID="reader-settings-sheet">
       <HUYStack className="px-4 pb-4">
-        <Text className="pt-1 text-xl font-bold text-foreground">Reader settings</Text>
+        <Text className="pt-1 text-xl font-urbanist-bold text-foreground">Reader settings</Text>
 
         <SectionLabel>Reading mode</SectionLabel>
         {paged && horizontal && (
@@ -139,7 +139,7 @@ const SettingsSheet = ({ open, readingMode, onModeChange }: ReaderSettingsSheetP
             )}
           </>
         )}
-        {paged && !horizontal && <Text className="text-sm text-muted">Pages turn top to bottom.</Text>}
+        {paged && !horizontal && <Text className="font-urbanist text-sm text-muted">Pages turn top to bottom.</Text>}
 
         <SectionLabel>Display</SectionLabel>
         <RowLabel>Background</RowLabel>
@@ -181,7 +181,7 @@ const SettingsSheet = ({ open, readingMode, onModeChange }: ReaderSettingsSheetP
                     className={`size-[22px] items-center justify-center rounded-full border-2 ${selected ? 'border-accent' : 'border-subtle'}`}>
                     {selected && <View className="size-2.5 rounded-full bg-accent" />}
                   </View>
-                  <Text className="text-base text-foreground">{label}</Text>
+                  <Text className="font-urbanist text-base text-foreground">{label}</Text>
                 </TVFocusWrapper>
               );
             })}
@@ -200,7 +200,9 @@ const SettingsSheet = ({ open, readingMode, onModeChange }: ReaderSettingsSheetP
                   variant="ghost"
                   className="mt-2 self-start px-0"
                   onPress={showHint}>
-                  <Button.Label className="text-[15px] font-semibold text-accent">Show the tap zones</Button.Label>
+                  <Button.Label className="text-[15px] font-urbanist-semibold text-accent">
+                    Show the tap zones
+                  </Button.Label>
                 </Button>
               </>
             )}

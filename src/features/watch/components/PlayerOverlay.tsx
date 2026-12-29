@@ -5,6 +5,7 @@ import { BaseButton, VideoPlayer, useProgress, useVideoSelector } from 'react-na
 import { usePlayerSettingsStore } from '@/stores/usePlayerSettingsStore';
 import { type SkipTime } from '@/api/watchQueries';
 import { isTV } from '@/utils/tv';
+import { FONT } from '@/lib/fonts';
 
 // An outro that runs this close to the end leads straight into the next episode
 const OUTRO_TAIL_SECONDS = 5;
@@ -108,7 +109,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#ffffff',
     justifyContent: 'center',
   },
-  skipLabel: { color: '#000000', fontSize: isTV ? 26 : 14, fontWeight: '700' },
+  skipLabel: { color: '#000000', fontSize: isTV ? 26 : 14, fontFamily: FONT.bold },
   // The app's TV focus: a white ring a little off the button, which keeps its own fill
   skipFocused: { transform: [{ scale: 1.06 }], outlineWidth: 4, outlineColor: '#ffffff', outlineOffset: 4 },
 });

@@ -96,7 +96,7 @@ export const DownloadsScreen = () => {
       {menu.length > 0 && (
         <Button testID="downloads-menu" variant="outline" size="sm" onPress={() => setMenuOpen(true)}>
           <IoniconsIcon name="ellipsis-horizontal" size={18} />
-          <Button.Label>Clear</Button.Label>
+          <Button.Label className="font-urbanist-semibold">Clear</Button.Label>
         </Button>
       )}
     </View>
@@ -109,7 +109,7 @@ export const DownloadsScreen = () => {
       <ThemedView testID="downloads-screen">
         <View testID="downloads-loading" className="flex-1 items-center justify-center gap-4">
           <ActivityIndicator size="large" color={theme.muted} />
-          <Text className="text-base text-muted">Getting your downloads…</Text>
+          <Text className="font-urbanist text-base text-muted">Getting your downloads…</Text>
         </View>
       </ThemedView>
     );

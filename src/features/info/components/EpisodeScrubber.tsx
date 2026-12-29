@@ -130,8 +130,8 @@ export const EpisodeScrubber = ({
         pointerEvents="none"
         className="absolute right-4 h-10 flex-row items-center gap-1.5 rounded-xl bg-overlay px-3.5 shadow-lg"
         style={[{ top: 0 }, bubbleStyle]}>
-        <Text className="text-[13px] text-muted">Ep</Text>
-        <Text className="text-[17px] font-bold text-foreground" style={{ fontVariant: ['tabular-nums'] }}>
+        <Text className="font-urbanist text-[13px] text-muted">Ep</Text>
+        <Text className="text-[17px] font-urbanist-bold text-foreground" style={{ fontVariant: ['tabular-nums'] }}>
           {label}
         </Text>
       </Animated.View>

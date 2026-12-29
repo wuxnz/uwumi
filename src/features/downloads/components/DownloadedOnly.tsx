@@ -18,9 +18,9 @@ export const DownloadedOnlyBanner = () => {
       testID="downloaded-only-banner"
       className="mx-4 mt-3 h-12 items-center gap-2.5 rounded-[14px] bg-accent/12 pl-3.5 pr-1">
       <IoniconsIcon name="download-outline" size={18} color={theme.accent} />
-      <Text className="flex-1 text-sm text-foreground">Downloaded only is on</Text>
+      <Text className="font-urbanist flex-1 text-sm text-foreground">Downloaded only is on</Text>
       <Button testID="downloaded-only-turn-off" size="sm" variant="ghost" onPress={() => setDownloadedOnly(false)}>
-        <Button.Label className="font-bold text-accent">Turn off</Button.Label>
+        <Button.Label className="font-urbanist-bold text-accent">Turn off</Button.Label>
       </Button>
     </HUXStack>
   );
@@ -41,7 +41,7 @@ export const DownloadedOnlyEmpty = ({ empty, hidden }: { empty: ReactNode; hidde
       title="Nothing downloaded here"
       description={`${hidden ? `${hidden}, but none of them are downloaded.` : 'Nothing here has a finished download.'} Turn off Downloaded only to see them.`}>
       <Button testID="downloaded-only-off" size="sm" hasTVPreferredFocus onPress={() => setDownloadedOnly(false)}>
-        <Button.Label>Show everything</Button.Label>
+        <Button.Label className="font-urbanist-semibold">Show everything</Button.Label>
       </Button>
     </ListEmptyState>
   );

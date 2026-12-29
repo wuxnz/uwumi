@@ -56,8 +56,8 @@ const UpNextCard = ({ episode, onPress }: { episode: EpisodeItem; onPress: () =>
           )}
         </View>
       </TVFocusWrapper>
-      <Text className="text-[13px] font-semibold text-foreground" numberOfLines={2}>
-        <Text className="text-muted">{`${episodeNumber(episode) ?? ''} · `}</Text>
+      <Text className="text-[13px] font-urbanist-semibold text-foreground" numberOfLines={2}>
+        <Text className="font-urbanist text-muted">{`${episodeNumber(episode) ?? ''} · `}</Text>
         {episode.title || `Episode ${episodeNumber(episode) ?? ''}`}
       </Text>
     </View>
@@ -164,7 +164,7 @@ export const InfoTV = () => {
       accessibilityLabel={`Extension, ${providerName}`}
       onPress={openSources}>
       <View className={cn('size-2 rounded-full', STATUS_DOT[statuses[context.provider]?.tone ?? 'unknown'])} />
-      <Button.Label className="text-foreground">{providerName}</Button.Label>
+      <Button.Label className="font-urbanist-semibold text-foreground">{providerName}</Button.Label>
     </Button>
   );
 
@@ -199,21 +199,23 @@ export const InfoTV = () => {
             />
           </View>
           <HUYStack className="gap-2.5 px-14 pb-4 pt-16" style={{ maxWidth: '66%' }}>
-            <Text className="text-[13px] font-bold uppercase tracking-widest text-warning">
+            <Text className="text-[13px] font-urbanist-bold uppercase tracking-widest text-warning">
               {[mediaTypeLabel(mediaType), status].filter(Boolean).join(' · ')}
             </Text>
-            <Text className="text-[44px] font-extrabold leading-[48px] text-foreground" numberOfLines={2}>
+            <Text className="text-[44px] font-urbanist-extrabold leading-[48px] text-foreground" numberOfLines={2}>
               {title}
             </Text>
-            {!!meta && <Text className="text-base text-muted">{meta}</Text>}
-            {stats.length > 0 && <Text className="text-base text-foreground">{stats.join('   |   ')}</Text>}
+            {!!meta && <Text className="font-urbanist text-base text-muted">{meta}</Text>}
+            {stats.length > 0 && (
+              <Text className="font-urbanist text-base text-foreground">{stats.join('   |   ')}</Text>
+            )}
             {!!description && (
-              <Text className="text-base leading-6 text-muted" numberOfLines={3}>
+              <Text className="font-urbanist text-base leading-6 text-muted" numberOfLines={3}>
                 {description}
               </Text>
             )}
             {failure && (
-              <Text testID="info-episodes-error" className="text-base text-danger" numberOfLines={2}>
+              <Text testID="info-episodes-error" className="font-urbanist text-base text-danger" numberOfLines={2}>
                 {canSwitch
                   ? `${failure.title}. Pick another extension with the ${providerName} button.`
                   : `${failure.title}. ${failure.message}`}
@@ -236,7 +238,7 @@ export const InfoTV = () => {
                   <ActivityIndicator size="small" color={theme.accentForeground} />
                 )}
                 <HUYStack>
-                  <Button.Label className="text-base font-bold">
+                  <Button.Label className="text-base font-urbanist-bold">
                     {failure
                       ? 'Try again'
                       : isMovie
@@ -248,7 +250,7 @@ export const InfoTV = () => {
                           : 'Start watching'}
                   </Button.Label>
                   {!failure && !!minutesLeft && (
-                    <Text className="text-xs text-accent-foreground/80">{minutesLeft} min left</Text>
+                    <Text className="font-urbanist text-xs text-accent-foreground/80">{minutesLeft} min left</Text>
                   )}
                 </HUYStack>
               </Button>
@@ -261,7 +263,7 @@ export const InfoTV = () => {
                   className="h-12 gap-2 rounded-xl bg-surface px-4"
                   onPress={() => setEpisodesOpen(true)}>
                   <IoniconsIcon name="list" size={18} color={theme.foreground} />
-                  <Button.Label className="text-foreground">Episodes</Button.Label>
+                  <Button.Label className="font-urbanist-semibold text-foreground">Episodes</Button.Label>
                 </Button>
               )}
               {!!trailerId && (
@@ -271,7 +273,7 @@ export const InfoTV = () => {
                   className="h-12 gap-2 rounded-xl bg-surface px-4"
                   onPress={() => openBrowser(`https://www.youtube.com/watch?v=${trailerId}`)}>
                   <IoniconsIcon name="logo-youtube" size={18} color={theme.foreground} />
-                  <Button.Label className="text-foreground">Trailer</Button.Label>
+                  <Button.Label className="font-urbanist-semibold text-foreground">Trailer</Button.Label>
                 </Button>
               )}
               {!failure && sourceButton}

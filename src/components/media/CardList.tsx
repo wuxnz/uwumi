@@ -25,9 +25,11 @@ import { IoniconsIcon } from '@/components/ui/Icons';
 import { LinearGradient } from '@/components/ui/LinearGradient';
 
 /** A poster card's height to its width; TV cards are taller */
-export const CARD_ASPECT = isTV ? 3.2 / 2 : 3 / 2;
-export const CARD_ASPECT_CLASS = isTV ? 'aspect-[2/3.2]' : 'aspect-2/3';
-export const CARD_RADIUS = 10;
+export const CARD_ASPECT = isTV ? 3.2 / 2 : 4.4 / 3.2;
+export const CARD_ASPECT_CLASS = isTV ? 'aspect-[2/3.2]' : 'aspect-[3.2/4.4]';
+export const CARD_RADIUS = isTV ? 10 : 16;
+/** Phones: the title sits under the poster, one line this tall, as the redesign's cards have it */
+export const CARD_CAPTION_HEIGHT = isTV ? 0 : 30;
 
 // Clear over the top of the art, then dark enough at the foot that white text reads on any picture
 const SCRIM = ['rgba(0,0,0,0)', 'rgba(0,0,0,0.6)', 'rgba(0,0,0,0.92)'] as const;
@@ -72,7 +74,7 @@ export const CardChip = ({
       style={{ flexShrink: shrink ? 1 : 0, backgroundColor: fill }}>
       {star && <IoniconsIcon name="star" size={isTV ? 12 : 10} color={STAR} />}
       <Text
-        className={cn(isTV ? 'text-[12px]' : 'text-[10px]', 'font-extrabold uppercase')}
+        className={cn(isTV ? 'text-[12px]' : 'text-[10px]', 'font-urbanist-extrabold uppercase')}
         style={{ letterSpacing: 0.4, color: text }}
         numberOfLines={1}>
         {label}
@@ -151,6 +153,7 @@ const CardSkeleton = ({ isLoading, grid }: { isLoading: boolean; grid: ReturnTyp
             <View className={CARD_ASPECT_CLASS}>
               <SkeletonGroup.Item className="w-full h-full rounded-lg" />
             </View>
+            {!isTV && <View style={{ height: CARD_CAPTION_HEIGHT }} />}
           </View>
         ))}
       </View>
@@ -198,9 +201,9 @@ export const MediaCard: React.FC<MediaCardProps> = memo(
         <AnimatedStyledCard
           entering={animateEntry && !isSearch && index < 12 ? FadeInDown.delay(50 * index).duration(300) : undefined}
           // Height comes from the aspect ratio alone; flex-1 let FlashList's horizontal cells collapse it to 0
-          className={`w-full rounded-[10px] overflow-hidden p-0 ${CARD_ASPECT_CLASS}`}
+          className={`w-full overflow-hidden p-0 ${CARD_ASPECT_CLASS}`}
           // The title's own colour (AniList's) while its poster loads
-          style={tint ? { backgroundColor: tint } : undefined}>
+          style={[{ borderRadius: CARD_RADIUS }, tint ? { backgroundColor: tint } : undefined]}>
           <Card.Body className="w-full h-full p-0 relative">
             <AnimatedImage
               source={{ uri: item.image }}
@@ -210,31 +213,42 @@ export const MediaCard: React.FC<MediaCardProps> = memo(
               sharedTransitionTag={transitionTags?.image}
               className="absolute inset-0"
             />
-            <CardScrim />
-            <View className="absolute inset-x-1.5 top-1.5 flex-row justify-between gap-1">
-              {corner ?? <View />}
-              {!!format && <CardChip label={format} shrink />}
-            </View>
-            <View className={cn('absolute gap-0.5', isTV ? 'inset-x-2.5 bottom-2.5' : 'inset-x-2 bottom-2')}>
-              <AnimatedStyledCardTitle
-                className={cn(
-                  'm-0 p-0 font-bold text-white',
-                  isTV ? 'text-[15px] leading-[19px]' : 'text-[13px] leading-4',
+            {isTV && <CardScrim />}
+            {/* Phones show only the badges that say something changed; the score and format are TV's */}
+            {(isTV || badge || soon) && (
+              <View className="absolute inset-x-1.5 top-1.5 flex-row justify-between gap-1">
+                {corner ?? <View />}
+                {isTV && !!format && <CardChip label={format} shrink />}
+              </View>
+            )}
+            {isTV && (
+              <View className="absolute gap-0.5 inset-x-2.5 bottom-2.5">
+                <AnimatedStyledCardTitle
+                  className="m-0 p-0 font-urbanist-bold text-white text-[15px] leading-[19px]"
+                  numberOfLines={2}
+                  sharedTransitionTag={transitionTags?.title}>
+                  {title}
+                </AnimatedStyledCardTitle>
+                {!!(details || (badge && score)) && (
+                  <Text className="font-urbanist text-white/75 text-[12px] leading-4" numberOfLines={1}>
+                    {[badge && score && `★ ${score}`, details].filter(Boolean).join(' · ')}
+                  </Text>
                 )}
-                numberOfLines={2}
-                sharedTransitionTag={transitionTags?.title}>
-                {title}
-              </AnimatedStyledCardTitle>
-              {!!(details || (badge && score)) && (
-                <Text
-                  className={cn('text-white/75', isTV ? 'text-[12px] leading-4' : 'text-[11px] leading-[14px]')}
-                  numberOfLines={1}>
-                  {[badge && score && `★ ${score}`, details].filter(Boolean).join(' · ')}
-                </Text>
-              )}
-            </View>
+              </View>
+            )}
           </Card.Body>
         </AnimatedStyledCard>
+        {/* Phones: the title under the poster, centred */}
+        {!isTV && (
+          <View className="items-center justify-center px-1" style={{ height: CARD_CAPTION_HEIGHT }}>
+            <AnimatedStyledCardTitle
+              className="m-0 p-0 text-center font-urbanist-semibold text-[13px] leading-4 text-foreground"
+              numberOfLines={1}
+              sharedTransitionTag={transitionTags?.title}>
+              {title}
+            </AnimatedStyledCardTitle>
+          </View>
+        )}
       </TVFocusWrapper>
     );
   },
@@ -297,7 +311,7 @@ const CardListView: React.FC<CardListProps> = ({
           variant={describeError(error).kind === 'offline' ? 'outline' : 'primary'}
           hasTVPreferredFocus
           onPress={() => refetch()}>
-          <Button.Label>Try again</Button.Label>
+          <Button.Label className="font-urbanist-semibold">Try again</Button.Label>
         </Button>
       </ErrorState>
     );

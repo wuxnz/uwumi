@@ -30,7 +30,7 @@ export const EpisodeThumbnail = memo(
         <IoniconsIcon name="film-outline" size={Math.min(width, height) / 2.5} />
       )}
       {label && (
-        <Text className="absolute left-2 bottom-2.5 rounded-full bg-black/70 px-2.5 py-1 text-[11px] font-black text-accent">
+        <Text className="absolute left-2 bottom-2.5 rounded-full bg-black/70 px-2.5 py-1 text-[11px] font-urbanist-extrabold text-accent">
           {label}
         </Text>
       )}

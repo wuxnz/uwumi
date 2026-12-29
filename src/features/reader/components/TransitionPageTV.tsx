@@ -63,7 +63,7 @@ export const TransitionPageTV = ({
           )}
           {edgePage && (
             <Text
-              className="absolute inset-x-0 bottom-3 text-center text-sm text-subtle"
+              className="font-urbanist absolute inset-x-0 bottom-3 text-center text-sm text-subtle"
               style={{ fontVariant: ['tabular-nums'] }}>
               {`Page ${edgePage.page} of ${pageCount}`}
             </Text>
@@ -71,15 +71,15 @@ export const TransitionPageTV = ({
         </HUYStack>
       )}
       <HUYStack className="w-[350px] gap-3">
-        <Text className="text-xs font-bold uppercase tracking-widest text-subtle">
+        <Text className="text-xs font-urbanist-bold uppercase tracking-widest text-subtle">
           {`${end ? 'Finished' : 'Start of'} ${chapterLabel(chapter)}`}
         </Text>
         <HUYStack className="gap-1.5 rounded-[18px] bg-surface p-6">
           {target ? (
             <>
-              <Text className="text-[13px] text-muted">{end ? 'Next' : 'Previous'}</Text>
-              <Text className="text-[28px] font-extrabold text-foreground">{targetLabel}</Text>
-              <Text className="text-[13px] text-muted" style={{ fontVariant: ['tabular-nums'] }}>
+              <Text className="font-urbanist text-[13px] text-muted">{end ? 'Next' : 'Previous'}</Text>
+              <Text className="text-[28px] font-urbanist-extrabold text-foreground">{targetLabel}</Text>
+              <Text className="font-urbanist text-[13px] text-muted" style={{ fontVariant: ['tabular-nums'] }}>
                 {meta}
               </Text>
               <Button
@@ -88,15 +88,15 @@ export const TransitionPageTV = ({
                 className="mt-3 h-12 self-start rounded-xl px-6"
                 style={ring(action === 'read')}
                 onPress={() => onOpen(target)}>
-                <Button.Label className="text-base font-bold">{`Read ${targetLabel}`}</Button.Label>
+                <Button.Label className="text-base font-urbanist-bold">{`Read ${targetLabel}`}</Button.Label>
               </Button>
             </>
           ) : (
             <>
-              <Text className="text-xl font-bold text-foreground">
+              <Text className="text-xl font-urbanist-bold text-foreground">
                 {end ? 'No next chapter yet' : 'This is the first chapter'}
               </Text>
-              <Text className="text-[13px] text-muted">
+              <Text className="font-urbanist text-[13px] text-muted">
                 {end ? `${providerName} has nothing after this one.` : `${providerName} has nothing before it.`}
               </Text>
             </>
@@ -109,7 +109,7 @@ export const TransitionPageTV = ({
           className="h-10 self-start rounded-[10px] bg-foreground/10 px-4"
           style={ring(action === 'all')}
           onPress={onAllChapters}>
-          <Button.Label className="text-sm font-semibold text-foreground">All chapters</Button.Label>
+          <Button.Label className="text-sm font-urbanist-semibold text-foreground">All chapters</Button.Label>
         </Button>
       </HUYStack>
     </HUXStack>

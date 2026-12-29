@@ -15,6 +15,7 @@ import {
 } from '@expo/ui/swift-ui/modifiers';
 import { useCurrentTheme } from '@/hooks/useCurrentTheme';
 import { chipLabel, type MenuChipProps } from './MenuChipDialog';
+import { FONT } from '@/lib/fonts';
 
 export type { MenuChipProps } from './MenuChipDialog';
 
@@ -29,7 +30,7 @@ export const MenuChip = <T,>({ options, value, onChange, look = 'chip', testID }
             // Android's text button: 13 sp, padded to a 48 pt target. Padding the label is what grows the tap area
             <Text
               modifiers={[
-                font({ size: 13 }),
+                font({ size: 13, family: FONT.regular }),
                 padding({ horizontal: 12, vertical: 15 }),
                 contentShape(shapes.rectangle()),
               ]}>

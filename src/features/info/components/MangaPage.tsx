@@ -111,23 +111,23 @@ const ChapterRow = memo(
           className={`flex-row items-center gap-3 ${current ? 'mx-2 my-0.5 min-h-16 rounded-[14px] bg-accent/10 p-2' : isTV ? 'mx-1.5 min-h-14 px-2.5 py-2' : 'min-h-14 px-4 py-2'}`}>
           <HUYStack className={`min-w-0 flex-1 ${inProgress ? 'gap-1.5' : 'gap-0.5'}`} style={dim}>
             <Text
-              className={`text-[15px] ${current ? 'font-semibold text-accent' : 'font-medium text-foreground'}`}
+              className={`text-[15px] ${current ? 'font-urbanist-semibold text-accent' : 'font-urbanist-medium text-foreground'}`}
               numberOfLines={1}>
               {label}
-              {name ? <Text className="font-normal text-muted">{` · ${name}`}</Text> : null}
+              {name ? <Text className="font-urbanist text-muted">{` · ${name}`}</Text> : null}
             </Text>
             {inProgress ? (
               <HUXStack className="items-center gap-2">
                 <Progress className="flex-1" value={pageCount ? (page / pageCount) * 100 : 0} />
-                <Text className="text-xs text-muted" style={{ fontVariant: ['tabular-nums'] }}>
+                <Text className="font-urbanist text-xs text-muted" style={{ fontVariant: ['tabular-nums'] }}>
                   Page {page}
                   {pageCount ? ` of ${pageCount}` : ''}
                 </Text>
               </HUXStack>
             ) : read ? (
-              <Text className="text-xs text-subtle">Read</Text>
+              <Text className="font-urbanist text-xs text-subtle">Read</Text>
             ) : details ? (
-              <Text className="text-xs text-subtle" numberOfLines={1}>
+              <Text className="font-urbanist text-xs text-subtle" numberOfLines={1}>
                 {details}
               </Text>
             ) : null}
@@ -193,11 +193,13 @@ const AnimeAdaptation = () => {
         <Image source={anime.image} style={{ width: '100%', height: '100%' }} />
       </View>
       <HUYStack className="min-w-0 flex-1 gap-0.5">
-        <Text className="text-[11px] font-semibold uppercase tracking-wider text-warning">Anime adaptation</Text>
-        <Text className="text-[15px] font-semibold text-foreground" numberOfLines={1}>
+        <Text className="text-[11px] font-urbanist-semibold uppercase tracking-wider text-warning">
+          Anime adaptation
+        </Text>
+        <Text className="text-[15px] font-urbanist-semibold text-foreground" numberOfLines={1}>
           {title}
         </Text>
-        {!!details && <Text className="text-xs text-subtle">{details}</Text>}
+        {!!details && <Text className="font-urbanist text-xs text-subtle">{details}</Text>}
       </HUYStack>
       <IoniconsIcon name="chevron-forward" size={18} color={theme.subtle} />
     </TVFocusWrapper>
@@ -343,7 +345,7 @@ const MangaPageView = ({ scroll }: { scroll: PageScroll }) => {
         return (
           <HUYStack className="items-center gap-3 py-10">
             <ActivityIndicator color={theme.muted} />
-            <Text className="text-sm text-muted">Fetching chapters…</Text>
+            <Text className="font-urbanist text-sm text-muted">Fetching chapters…</Text>
           </HUYStack>
         );
       case 'failed':
@@ -366,7 +368,7 @@ const MangaPageView = ({ scroll }: { scroll: PageScroll }) => {
             title={query ? `No chapter matches “${query}”` : 'No chapters with these filters'}>
             {filtersActive && (
               <Button size="sm" variant="ghost" onPress={filters.reset}>
-                <Button.Label className="text-accent">Clear filters</Button.Label>
+                <Button.Label className="font-urbanist-semibold text-accent">Clear filters</Button.Label>
               </Button>
             )}
           </ListEmptyState>
@@ -388,12 +390,12 @@ const MangaPageView = ({ scroll }: { scroll: PageScroll }) => {
       className="h-[52px] justify-start gap-2.5 rounded-[14px] px-[18px]"
       onPress={() => target && open(target.chapter)}>
       <IoniconsIcon name="book-outline" size={18} color={theme.accentForeground} />
-      <Button.Label className="text-base font-bold" numberOfLines={1}>
+      <Button.Label className="text-base font-urbanist-bold" numberOfLines={1}>
         {continueLabel}
       </Button.Label>
       {!!pageLabel && (
         <Text
-          className="ml-auto text-[13px] font-semibold text-accent-foreground/80"
+          className="ml-auto text-[13px] font-urbanist-semibold text-accent-foreground/80"
           style={{ fontVariant: ['tabular-nums'] }}>
           {pageLabel}
         </Text>
@@ -462,7 +464,7 @@ const MangaPageView = ({ scroll }: { scroll: PageScroll }) => {
             className="h-[52px] gap-2 rounded-2xl pl-4 pr-5 shadow-lg"
             onPress={() => open(target.chapter)}>
             <IoniconsIcon name="book-outline" size={16} color={theme.accentForeground} />
-            <Button.Label className="font-bold">Continue Ch {target.chapter.chapterNumber ?? ''}</Button.Label>
+            <Button.Label className="font-urbanist-bold">Continue Ch {target.chapter.chapterNumber ?? ''}</Button.Label>
           </Button>
         </View>
       )}

@@ -50,9 +50,9 @@ const SelectView = ({
         isAnimatedStyleActive={!isTV}
         style={isTV ? tvFocusRingStyle({ color: currentTheme.foreground }) : undefined}>
         {selectedOption ? (
-          <Button.Label>{selectedOption.name}</Button.Label>
+          <Button.Label className="font-urbanist-semibold">{selectedOption.name}</Button.Label>
         ) : (
-          <Button.Label className="text-foreground">{SelectLabel}</Button.Label>
+          <Button.Label className="font-urbanist-semibold text-foreground">{SelectLabel}</Button.Label>
         )}
         <IoniconsIcon name="chevron-down" size={size === 'sm' ? 16 : 20} className="text-accent-foreground" />
       </Button>
@@ -69,7 +69,7 @@ const SelectView = ({
                 ref={isSelected ? focusOnMount : undefined}
                 focusScale={1}>
                 <View className="flex-row items-center gap-3 flex-1 py-3 px-4">
-                  <Text className="text-base text-foreground flex-1">{item.name}</Text>
+                  <Text className="font-urbanist text-base text-foreground flex-1">{item.name}</Text>
                   {isSelected && <IoniconsIcon name="checkmark" size={20} className="text-accent" />}
                 </View>
               </RippleButton>

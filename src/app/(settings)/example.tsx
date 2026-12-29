@@ -23,7 +23,7 @@ const Example = () => (
   <ThemedView testID="example-screen">
     <ScrollView className="space-y-3">
       <HUYStack className="p-4 gap-3">
-        <Text className="text-xs font-bold text-accent mt-4">MMKV Storage</Text>
+        <Text className="text-xs font-urbanist-bold text-accent mt-4">MMKV Storage</Text>
         <Button testID="example-log-keys" onPress={logAllKeys}>
           Get All MMKV Keys
         </Button>
@@ -32,7 +32,7 @@ const Example = () => (
         </Button>
         {devFixtures && (
           <>
-            <Text className="text-xs font-bold text-accent mt-4">Downloads</Text>
+            <Text className="text-xs font-urbanist-bold text-accent mt-4">Downloads</Text>
             <Button testID="example-add-fake-downloads" onPress={devFixtures.addFakeDownloads}>
               Add fake downloads
             </Button>

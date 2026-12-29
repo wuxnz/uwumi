@@ -6,6 +6,7 @@ import { useCurrentTheme } from '@/hooks/useCurrentTheme';
 import { isTV } from '@/utils/tv';
 import { chipLabel, MenuChipDialog, type MenuChipProps } from './MenuChipDialog';
 import { useMaterialHost } from '@/components/native/materialHost';
+import { FONT } from '@/lib/fonts';
 
 export type { MenuChipProps } from './MenuChipDialog';
 
@@ -28,7 +29,7 @@ const ComposeMenuChip = <T,>({ options, value, onChange, look = 'chip', testID }
         <DropdownMenu.Trigger>
           {look === 'link' ? (
             <TextButton onClick={openMenu} modifiers={testID ? [testTag(testID)] : undefined}>
-              <Text color={theme.muted} style={{ fontSize: 13 }}>
+              <Text color={theme.muted} style={{ fontSize: 13, fontFamily: FONT.regular }}>
                 {chipLabel(options, value)}
               </Text>
             </TextButton>
@@ -39,7 +40,7 @@ const ComposeMenuChip = <T,>({ options, value, onChange, look = 'chip', testID }
               border={{ width: 0 }}
               modifiers={testID ? [testTag(testID)] : undefined}>
               <AssistChip.Label>
-                <Text>{chipLabel(options, value)}</Text>
+                <Text style={{ fontFamily: FONT.regular }}>{chipLabel(options, value)}</Text>
               </AssistChip.Label>
             </AssistChip>
           )}
@@ -55,7 +56,7 @@ const ComposeMenuChip = <T,>({ options, value, onChange, look = 'chip', testID }
                 onChange(option.value);
               }}>
               <DropdownMenuItem.Text>
-                <Text>{option.label}</Text>
+                <Text style={{ fontFamily: FONT.regular }}>{option.label}</Text>
               </DropdownMenuItem.Text>
             </DropdownMenuItem>
           ))}

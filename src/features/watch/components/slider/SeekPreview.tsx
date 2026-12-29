@@ -5,6 +5,7 @@ import { Image } from 'expo-image';
 import { formatTime } from '@/utils/format';
 import { useSeekPreviewStore, type SeekPreviewSource } from '@/features/watch/stores/useSeekPreviewStore';
 import { findCue, loadThumbnailVtt } from '@/utils/seekPreview';
+import { FONT } from '@/lib/fonts';
 
 const TILE_WIDTH = 160;
 
@@ -76,7 +77,7 @@ const styles = StyleSheet.create({
     marginTop: 4,
     color: 'white',
     fontSize: 13,
-    fontWeight: '600',
+    fontFamily: FONT.semibold,
     textShadowColor: 'black',
     textShadowRadius: 4,
   },

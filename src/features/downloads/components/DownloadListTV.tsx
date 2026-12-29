@@ -20,7 +20,7 @@ const TONES = { muted: 'text-muted', subtle: 'text-subtle', danger: 'text-danger
 
 const EndHint = ({ end }: { end: DownloadRowView['end'] }) => {
   if (end?.kind === 'done') return <IoniconsIcon name="checkmark" size={24} className="text-success" />;
-  if (end?.kind === 'retry') return <Text className="text-[15px] font-semibold text-foreground">Retry</Text>;
+  if (end?.kind === 'retry') return <Text className="text-[15px] font-urbanist-semibold text-foreground">Retry</Text>;
   return null;
 };
 
@@ -61,13 +61,13 @@ const Item = ({ id, focus, onRemoved }: { id: string; focus: boolean; onRemoved:
           />
         </View>
         <View className="flex-1 gap-1.5">
-          <Text className="text-lg font-semibold text-foreground" numberOfLines={1}>
+          <Text className="text-lg font-urbanist-semibold text-foreground" numberOfLines={1}>
             {row.title}
           </Text>
           {row.progress && (
             <Progress value={row.progress.indeterminate ? 0 : row.progress.value} className="max-w-[420px]" />
           )}
-          <Text className={`text-[15px] ${TONES[row.tone]}`} numberOfLines={1}>
+          <Text className={`font-urbanist text-[15px] ${TONES[row.tone]}`} numberOfLines={1}>
             {row.detail}
           </Text>
         </View>

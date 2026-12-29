@@ -2,48 +2,9 @@
 /// <reference types="uniwind/types" />
 
 declare module 'uniwind' {
-  export interface UniwindConfig {
-    themes: readonly [
-      'light',
-      'dark',
-      'cloudflare-light',
-      'cloudflare-dark',
-      'cotton-candy-light',
-      'cotton-candy-dark',
-      'default-light',
-      'default-dark',
-      'doom-light',
-      'doom-dark',
-      'green-apple-light',
-      'green-apple-dark',
-      'lavender-light',
-      'lavender-dark',
-      'matrix-light',
-      'matrix-dark',
-      'midnight-dusk-light',
-      'midnight-dusk-dark',
-      'mocha-light',
-      'mocha-dark',
-      'monochrome-light',
-      'monochrome-dark',
-      'nord-light',
-      'nord-dark',
-      'sapphire-light',
-      'sapphire-dark',
-      'strawberry-light',
-      'strawberry-dark',
-      'tako-light',
-      'tako-dark',
-      'teal-turquoise-light',
-      'teal-turquoise-dark',
-      'tidal-wave-light',
-      'tidal-wave-dark',
-      'yin-yang-light',
-      'yin-yang-dark',
-      'yotsuba-light',
-      'yotsuba-dark',
-    ];
-  }
+    export interface UniwindConfig {
+        themes: readonly ['light', 'dark', 'cloudflare-light', 'cloudflare-dark', 'cotton-candy-light', 'cotton-candy-dark', 'default-light', 'default-dark', 'doom-light', 'doom-dark', 'green-apple-light', 'green-apple-dark', 'lavender-light', 'lavender-dark', 'matrix-light', 'matrix-dark', 'midnight-dusk-light', 'midnight-dusk-dark', 'mocha-light', 'mocha-dark', 'monochrome-light', 'monochrome-dark', 'nord-light', 'nord-dark', 'sapphire-light', 'sapphire-dark', 'strawberry-light', 'strawberry-dark', 'tako-light', 'tako-dark', 'teal-turquoise-light', 'teal-turquoise-dark', 'tidal-wave-light', 'tidal-wave-dark', 'yin-yang-light', 'yin-yang-dark', 'yotsuba-light', 'yotsuba-dark']
+    }
 }
 
-export {};
+export {}

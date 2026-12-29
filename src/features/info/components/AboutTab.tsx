@@ -48,15 +48,15 @@ const RELATION_LABELS: Partial<Record<string, string>> = {
 
 const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (
   <HUYStack className="gap-3 pt-6">
-    <Text className="px-4 text-[17px] font-bold text-foreground">{title}</Text>
+    <Text className="px-4 text-[17px] font-urbanist-bold text-foreground">{title}</Text>
     {children}
   </HUYStack>
 );
 
 const DetailRow = ({ label, value, last }: { label: string; value: string; last?: boolean }) => (
   <HUXStack className={`gap-3 py-2.5 ${last ? '' : 'border-b border-border/50'}`}>
-    <Text className="w-[100px] text-sm text-subtle">{label}</Text>
-    <Text className="flex-1 text-sm text-foreground">{value}</Text>
+    <Text className="font-urbanist w-[100px] text-sm text-subtle">{label}</Text>
+    <Text className="font-urbanist flex-1 text-sm text-foreground">{value}</Text>
   </HUXStack>
 );
 
@@ -131,9 +131,11 @@ export const AboutTab = () => {
       {/* A film's page shows the story in its header already */}
       {!!description && !isMovie && (
         <Section title="Story">
-          <Text className="px-4 text-[15px] leading-[22px] text-muted">{description}</Text>
+          <Text className="font-urbanist px-4 text-[15px] leading-[22px] text-muted">{description}</Text>
           {!!info?.synonyms?.length && (
-            <Text className="px-4 text-xs text-subtle">Also known as {info.synonyms.slice(0, 4).join(' · ')}</Text>
+            <Text className="font-urbanist px-4 text-xs text-subtle">
+              Also known as {info.synonyms.slice(0, 4).join(' · ')}
+            </Text>
           )}
         </Section>
       )}
@@ -161,12 +163,14 @@ export const AboutTab = () => {
                     <Image source={character.image} style={{ width: '100%', height: '100%' }} />
                   </View>
                   <Text
-                    className={`text-[13px] font-semibold text-foreground ${isMovieCast ? 'text-center' : ''}`}
+                    className={`text-[13px] font-urbanist-semibold text-foreground ${isMovieCast ? 'text-center' : ''}`}
                     numberOfLines={2}>
                     {nameOf(character.name)}
                   </Text>
                   {!!(character.character || voice) && (
-                    <Text className={`text-xs text-subtle ${isMovieCast ? 'text-center' : ''}`} numberOfLines={2}>
+                    <Text
+                      className={`font-urbanist text-xs text-subtle ${isMovieCast ? 'text-center' : ''}`}
+                      numberOfLines={2}>
                       {character.character ?? nameOf(voice?.name)}
                     </Text>
                   )}
@@ -206,12 +210,12 @@ export const AboutTab = () => {
                   <Image source={relation.image} style={{ width: '100%', height: '100%' }} />
                 </View>
                 <HUYStack className="min-w-0 flex-1 gap-0.5">
-                  <Text className="text-[11px] font-semibold uppercase tracking-wider text-warning">
+                  <Text className="text-[11px] font-urbanist-semibold uppercase tracking-wider text-warning">
                     {[RELATION_LABELS[relation.relationType ?? ''] ?? relation.relationType, formatLabel(relation.type)]
                       .filter(Boolean)
                       .join(' · ')}
                   </Text>
-                  <Text className="text-[15px] font-medium text-foreground" numberOfLines={2}>
+                  <Text className="text-[15px] font-urbanist-medium text-foreground" numberOfLines={2}>
                     {infoTitle(relation, titleLanguage)}
                   </Text>
                 </HUYStack>

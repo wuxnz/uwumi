@@ -37,16 +37,16 @@ export const StorageBar = () => {
         <View className="bg-border" style={{ width: `${others * 100}%` }} />
       </View>
       <View className="flex-row justify-between">
-        <Text className={`${isTV ? 'text-[15px]' : 'text-[13px]'} text-muted`}>
+        <Text className={`font-urbanist ${isTV ? 'text-[15px]' : 'text-[13px]'} text-muted`}>
           {used !== undefined && (
             <>
-              <Text className="text-accent">● </Text>
+              <Text className="font-urbanist text-accent">● </Text>
               {`uwumi ${downloadSize(used)}`}
             </>
           )}
         </Text>
         <Text
-          className={`${isTV ? 'text-[15px]' : 'text-[13px]'} text-muted`}>{`${downloadSize(space.free)} free`}</Text>
+          className={`font-urbanist ${isTV ? 'text-[15px]' : 'text-[13px]'} text-muted`}>{`${downloadSize(space.free)} free`}</Text>
       </View>
     </View>
   );

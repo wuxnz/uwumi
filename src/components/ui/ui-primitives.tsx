@@ -121,5 +121,5 @@ export const HUYStack = ({ className, ...props }: StackProps) => (
 
 /** A settings section title, above a flat list */
 export const SectionTitle = ({ children }: { children: string }) => (
-  <Text className="px-4 pb-1 pt-5 text-sm font-semibold text-accent">{children}</Text>
+  <Text className="px-4 pb-1 pt-5 text-sm font-urbanist-semibold text-accent">{children}</Text>
 );

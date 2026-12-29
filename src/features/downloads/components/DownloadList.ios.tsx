@@ -47,6 +47,7 @@ import { useCurrentTheme } from '@/hooks/useCurrentTheme';
 import { infoHref } from '@/utils/routes';
 import { DownloadsEmpty } from './DownloadsEmpty';
 import { GROUP, ROW, type DownloadListProps } from './shared';
+import { FONT } from '@/lib/fonts';
 
 // Swipe buttons take a fill (`tint`, the theme's): their label is always white, so a destructive one keeps the
 // system red, which the theme's pale dark-mode danger would leave unreadable. Menu items stay UIKit's own
@@ -94,7 +95,7 @@ const End = ({ end }: { end: DownloadRowView['end'] }) => {
       modifiers={[buttonStyle('plain'), accessibilityLabel(end.label), accessibilityIdentifier('download-card-retry')]}>
       <Text
         modifiers={[
-          font({ size: 13, weight: 'semibold' }),
+          font({ size: 13, family: FONT.semibold }),
           foregroundStyle(theme.foreground),
           padding({ horizontal: 12 }),
           frame({ height: 32 }),
@@ -134,14 +135,16 @@ const Item = ({ id }: { id: string }) => {
         modifiers={[frame({ maxWidth: Infinity, alignment: 'leading' }), accessibilityIdentifier('download-card')]}>
         <Text
           modifiers={[
-            font({ size: ROW.titleSize, weight: 'semibold' }),
+            font({ size: ROW.titleSize, family: FONT.semibold }),
             foregroundStyle(theme.foreground),
             lineLimit(1),
           ]}>
           {row.title}
         </Text>
         {row.progress ? <ProgressLine value={row.progress.value} indeterminate={row.progress.indeterminate} /> : null}
-        <Text modifiers={[font({ size: ROW.detailSize }), foregroundStyle(tone), lineLimit(1)]}>{row.detail}</Text>
+        <Text modifiers={[font({ size: ROW.detailSize, family: FONT.regular }), foregroundStyle(tone), lineLimit(1)]}>
+          {row.detail}
+        </Text>
       </VStack>
       <End end={row.end} />
     </HStack>
@@ -192,13 +195,18 @@ const GroupHeader = ({ group }: { group: DownloadGroup }) => {
       <VStack alignment="leading" spacing={1}>
         <Text
           modifiers={[
-            font({ size: GROUP.titleSize, weight: 'bold' }),
+            font({ size: GROUP.titleSize, family: FONT.bold }),
             foregroundStyle(theme.foreground),
             lineLimit(1),
           ]}>
           {group.title}
         </Text>
-        <Text modifiers={[font({ size: GROUP.summarySize }), foregroundStyle(theme.subtle), lineLimit(1)]}>
+        <Text
+          modifiers={[
+            font({ size: GROUP.summarySize, family: FONT.regular }),
+            foregroundStyle(theme.subtle),
+            lineLimit(1),
+          ]}>
           {group.summary}
         </Text>
       </VStack>

@@ -38,7 +38,7 @@ export const ChoiceDialog = <T,>({ open, onOpenChange, title, options, value, on
         <DialogContent
           className="w-full max-w-[480px] self-center rounded-3xl bg-background px-2 py-4"
           testID="choice-dialog">
-          <Dialog.Title className="px-4 pb-2 text-lg font-semibold text-foreground">{title}</Dialog.Title>
+          <Dialog.Title className="px-4 pb-2 text-lg font-urbanist-semibold text-foreground">{title}</Dialog.Title>
           {/* Room for the focus ring, drawn outside its row, which the scroll view would clip; the rows stay in place */}
           <ScrollView className="-mx-1.5" contentContainerClassName="p-1.5" style={{ maxHeight: height * 0.6 }}>
             {options.map((option) => {
@@ -68,14 +68,14 @@ export const ChoiceDialog = <T,>({ open, onOpenChange, title, options, value, on
                   />
                   {option.description ? (
                     <View className="flex-1">
-                      <Text className="text-base text-foreground">{option.label}</Text>
+                      <Text className="font-urbanist text-base text-foreground">{option.label}</Text>
                       <Text
-                        className={`text-[13px] ${option.tone === 'success' ? 'text-success' : option.tone === 'danger' ? 'text-danger' : 'text-subtle'}`}>
+                        className={`font-urbanist text-[13px] ${option.tone === 'success' ? 'text-success' : option.tone === 'danger' ? 'text-danger' : 'text-subtle'}`}>
                         {option.description}
                       </Text>
                     </View>
                   ) : (
-                    <Text className="text-base text-foreground">{option.label}</Text>
+                    <Text className="font-urbanist text-base text-foreground">{option.label}</Text>
                   )}
                 </TVFocusWrapper>
               );

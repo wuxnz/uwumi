@@ -30,7 +30,9 @@ const TABS: { key: ExtensionTab; label: string }[] = [
 ];
 
 const SectionLabel = ({ children }: { children: string }) => (
-  <Text className="px-8 pb-2 pt-6 text-[13px] font-semibold uppercase tracking-wide text-subtle">{children}</Text>
+  <Text className="px-8 pb-2 pt-6 text-[13px] font-urbanist-semibold uppercase tracking-wide text-subtle">
+    {children}
+  </Text>
 );
 
 /** The built-in manga sources, which aren't extensions: a tap makes one the default */
@@ -114,7 +116,7 @@ export const ExtensionsScreen = () => {
               testID="extensions-refresh"
               hasTVPreferredFocus
               onPress={() => checkExtensionUpdates({ force: true })}>
-              <Button.Label>Try again</Button.Label>
+              <Button.Label className="font-urbanist-semibold">Try again</Button.Label>
             </Button>
           </ListEmptyState>
         )}
@@ -144,7 +146,7 @@ export const ExtensionsScreen = () => {
         </View>
         {/* A failed refresh keeps the last list, which still works */}
         {!!error && (
-          <Text testID="extensions-error" className="px-8 pt-3 text-[13px] text-subtle">
+          <Text testID="extensions-error" className="font-urbanist px-8 pt-3 text-[13px] text-subtle">
             Couldn&apos;t check for new versions. Pull to try again.
           </Text>
         )}

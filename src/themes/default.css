@@ -92,53 +92,55 @@
     }
 
     @variant default-dark {
+      /* The redesign concept's monochrome dark: a near-black canvas, graphite cards and white as the only accent.
+         Material roles as named below; values are the concept's, not the reference scheme's */
       /* Base */
       /* background */
-      --background: #1b1b1f;
+      --background: #050505;
       /* onBackground, the redesign's System board (the scheme's own is #e3e2e6) */
-      --foreground: #e9e8ee;
+      --foreground: #f5f5f5;
 
       /* surfaceContainer: nav bar, cards; the redesign's System board (the scheme's own is #211f26) */
-      --surface: #1c1b21;
+      --surface: #141414;
       /* onSurface, the redesign's System board (the scheme's own is #e3e2e6) */
-      --surface-foreground: #e9e8ee;
+      --surface-foreground: #f5f5f5;
 
       /* surfaceContainerLow */
-      --surface-secondary: #1e1c22;
+      --surface-secondary: #101010;
       /* onSurface */
-      --surface-secondary-foreground: #e9e8ee;
+      --surface-secondary-foreground: #f5f5f5;
 
       /* surfaceContainerLowest, the redesign's System board (the scheme's own is #1a181d) */
-      --surface-tertiary: #121115;
+      --surface-tertiary: #0b0b0b;
       /* onSurface */
-      --surface-tertiary-foreground: #e9e8ee;
+      --surface-tertiary-foreground: #f5f5f5;
 
       /* surfaceContainerHigh: dialogs, menus; the redesign's System board (the scheme's own is #292730) */
-      --overlay: #27262d;
+      --overlay: #1b1b1b;
       /* onSurface */
-      --overlay-foreground: #e9e8ee;
+      --overlay-foreground: #f5f5f5;
       /* scrim, which Material 3 dims to 32% behind sheets and dialogs */
       --backdrop: rgba(0, 0, 0, 0.32);
 
       /* onSurfaceVariant, the redesign's System board (the scheme's own is #c5c6d0) */
-      --muted: #b4b3bf;
+      --muted: #a3a3a3;
       /* Text 3 (design system, no Material role): dates, counts, captions; muted toward the background */
-      --subtle: #8a8995;
+      --subtle: #6e6e6e;
 
       /* secondaryContainer (the nav bar pill) */
-      --default: #00429b;
+      --default: #1f1f1f;
       /* onSecondaryContainer */
-      --default-foreground: #d9e2ff;
+      --default-foreground: #f5f5f5;
 
       /* surfaceContainerHigh (segmented controls), as overlay */
-      --segment: #27262d;
+      --segment: #161616;
       /* onSurface */
-      --segment-foreground: #e9e8ee;
+      --segment-foreground: #f5f5f5;
 
       /* primary */
-      --accent: #b0c6ff;
+      --accent: #ffffff;
       /* onPrimary */
-      --accent-foreground: #002d6e;
+      --accent-foreground: #0a0a0a;
 
       /* Status */
       /* tertiary (the Downloaded badge) */
@@ -157,21 +159,21 @@
 
       /* Fields */
       /* surfaceContainerHighest */
-      --field-background: #302e38;
+      --field-background: #141414;
       /* onSurface */
-      --field-foreground: #e9e8ee;
+      --field-foreground: #f5f5f5;
       /* onSurfaceVariant */
-      --field-placeholder: #b4b3bf;
+      --field-placeholder: #8a8a8a;
       /* outlineVariant */
-      --field-border: #44464f;
+      --field-border: #141414;
 
       /* Lines and links */
       /* outlineVariant */
-      --border: #44464f;
+      --border: #262626;
       /* outlineVariant, the redesign's System board (the scheme's own is #44464f): a quieter divider */
-      --separator: #2c2b33;
+      --separator: #1a1a1a;
       /* primary */
-      --link: #b0c6ff;
+      --link: #ffffff;
       --focus: var(--accent);
       /* Shadows */
       /* --surface-shadow: 0 0px 0px 0 rgba(24, 24, 27, 0.03), 0 2px 10px 0 rgba(24, 24, 27, 0.08); */

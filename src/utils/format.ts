@@ -49,3 +49,9 @@ export const descriptionText = (description: unknown): string => {
     .replace(/\n{3,}/g, '\n\n')
     .trim();
 };
+
+/** A section title's first word and the rest, for the rows' "**Continue** watching" heading */
+export const splitSectionTitle = (title: string): [string, string] => {
+  const [lead = '', ...rest] = title.trim().split(/\s+/);
+  return [lead, rest.length ? ` ${rest.join(' ')}` : ''];
+};

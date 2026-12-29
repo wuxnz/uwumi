@@ -127,3 +127,15 @@ export const subtitleStyleSummary = (style: SubtitleStyle) => {
     ? `${size} size, ${color}, no background`
     : `${size} size, ${color} on ${background.label.toLowerCase()}`;
 };
+
+// The share of the video's height the phone player's controls take at the foot (its frosted pill), with room to spare
+const CONTROLS_CLEARANCE = 0.2;
+
+/**
+ * The cue lifted above the player's controls while they show (Android, where `bottomPadding` adds space; on iOS it
+ * pins the cue instead). A padding that already clears them is kept; hidden, the style is as the viewer set it.
+ */
+export const liftedSubtitles = (style: PlayerSubtitleStyle, controlsVisible: boolean): PlayerSubtitleStyle =>
+  controlsVisible && (style.bottomPadding ?? 0) < CONTROLS_CLEARANCE
+    ? { ...style, bottomPadding: CONTROLS_CLEARANCE }
+    : style;

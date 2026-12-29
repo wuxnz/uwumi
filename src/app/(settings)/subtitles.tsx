@@ -70,8 +70,8 @@ const StepperRow = ({
       }}
       onPress={() => onStep(1)}
       className={`h-14 flex-row items-center justify-between rounded-[14px] px-5 ${focused ? 'bg-surface' : ''}`}>
-      <Text className="text-lg text-foreground">{title}</Text>
-      <Text className={`text-lg ${focused ? 'font-bold text-foreground' : 'text-muted'}`}>
+      <Text className="font-urbanist text-lg text-foreground">{title}</Text>
+      <Text className={`text-lg ${focused ? 'font-urbanist-bold text-foreground' : 'text-muted'}`}>
         {focused ? `‹  ${value}  ›` : value}
       </Text>
     </TVFocusWrapper>
@@ -117,7 +117,9 @@ const SubtitlesTV = () => {
               disabled={isDefault}
               onPress={resetSubtitleStyle}
               className="h-14 justify-center rounded-[14px] px-5">
-              <Text className={`text-lg ${isDefault ? 'text-subtle' : 'text-accent'}`}>Reset to default</Text>
+              <Text className={`font-urbanist text-lg ${isDefault ? 'text-subtle' : 'text-accent'}`}>
+                Reset to default
+              </Text>
             </TVFocusWrapper>
           </ScrollView>
         </TVFocusGuideView>

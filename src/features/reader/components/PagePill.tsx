@@ -12,7 +12,7 @@ export const PagePill = () => {
   return (
     <View pointerEvents="none" className="absolute inset-x-0 items-center" style={{ bottom: insets.bottom + 12 }}>
       <Text
-        className="rounded-full bg-black/60 px-3 py-1 text-xs font-semibold text-white"
+        className="rounded-full bg-black/60 px-3 py-1 text-xs font-urbanist-semibold text-white"
         style={{ fontVariant: ['tabular-nums'] }}>{`${page} / ${count}`}</Text>
     </View>
   );

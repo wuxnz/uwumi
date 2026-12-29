@@ -32,7 +32,7 @@ export const ConfirmDialog = ({
       <DialogContent className="rounded-3xl bg-background p-4" testID={testID}>
         <Dialog.Close className="absolute right-3 top-3" accessibilityLabel="Close" />
         <HUYStack className="gap-3">
-          <Dialog.Title className="text-lg font-semibold text-foreground">{title}</Dialog.Title>
+          <Dialog.Title className="text-lg font-urbanist-semibold text-foreground">{title}</Dialog.Title>
           <Dialog.Description className="text-base text-foreground/80">{description}</Dialog.Description>
           <HUXStack className="flex-row justify-end gap-3">
             <Button

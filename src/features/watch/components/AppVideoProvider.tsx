@@ -1,12 +1,19 @@
-import React, { useEffect, useMemo } from 'react';
-import { View } from 'react-native';
-import { VideoProvider, defaultTheme, usePlaybackRate, type SheetProps } from 'react-native-video-toolkit';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Platform, View } from 'react-native';
+import {
+  VideoProvider,
+  defaultTheme,
+  usePlaybackRate,
+  useVideoSelector,
+  type SheetProps,
+} from 'react-native-video-toolkit';
 import { useCurrentTheme } from '@/hooks/useCurrentTheme';
 import { PLAYBACK_RATES, usePlayerSettingsStore, useSubtitleStyle } from '@/stores/usePlayerSettingsStore';
 import { BottomSheet } from '@/components/native/sheet/BottomSheet';
 import { Slider } from '@/features/watch/components/slider/Slider';
 import { isTV } from '@/utils/tv';
-import { subtitlesTheme } from '@/utils/subtitleStyle';
+import { liftedSubtitles, subtitlesTheme } from '@/utils/subtitleStyle';
+import { FONT } from '@/lib/fonts';
 
 export const VIDEO_PORTAL_HOST = 'video-player';
 
@@ -28,6 +35,16 @@ const DefaultSpeed = () => {
   return null;
 };
 
+// Android phones: subtitles rise above the player's controls while they show (iOS's padding would pin the cue)
+const LIFTS_SUBTITLES = Platform.OS === 'android' && !isTV;
+
+/** Reports the player's controls showing and hiding, from inside the provider that knows */
+const ControlsVisibility = ({ onChange }: { onChange: (visible: boolean) => void }) => {
+  const visible = useVideoSelector((state) => state.controlsVisible);
+  useEffect(() => onChange(visible), [visible, onChange]);
+  return null;
+};
+
 export const AppVideoProvider = ({ children }: { children: React.ReactNode }) => {
   const theme = useCurrentTheme();
   const rotateToLandscape = usePlayerSettingsStore((state) => state.rotateToLandscape);
@@ -35,6 +52,7 @@ export const AppVideoProvider = ({ children }: { children: React.ReactNode }) =>
   const pipButton = usePlayerSettingsStore((state) => state.pipButton);
   const doubleTapSeek = usePlayerSettingsStore((state) => state.doubleTapSeek);
   const subtitleStyle = useSubtitleStyle();
+  const [controlsVisible, setControlsVisible] = useState(false);
   const config = useMemo(
     () => ({
       enableFullscreen: false,
@@ -50,9 +68,11 @@ export const AppVideoProvider = ({ children }: { children: React.ReactNode }) =>
     () => ({
       colors: {
         ...defaultTheme.colors,
-        sliderTrackActive: theme.accent,
-        sliderTrackInactive: theme.default,
-        sliderThumb: theme.accent,
+        // White on a see-through track, as the board's player draws it over any frame
+        sliderTrackActive: '#ffffff',
+        sliderTrackInactive: 'rgba(255, 255, 255, 0.28)',
+        sliderTrackCache: 'rgba(255, 255, 255, 0.5)',
+        sliderThumb: '#ffffff',
         spinner: theme.accent,
         menuBackground: theme.sheetBackground,
         menuBorder: theme.border,
@@ -60,15 +80,21 @@ export const AppVideoProvider = ({ children }: { children: React.ReactNode }) =>
         buttonPrimaryText: theme.accentForeground,
         buttonSecondaryBorder: theme.border,
         // Intro and outro marks on the seek bar, lighter than the unplayed track
-        sliderSegment: 'rgba(255, 255, 255, 0.55)',
+        sliderSegment: 'rgba(255, 255, 255, 0.6)',
+        scrim: 'rgba(0, 0, 0, 0.5)',
       },
-      subtitles: subtitlesTheme(subtitleStyle),
+      subtitles: LIFTS_SUBTITLES
+        ? liftedSubtitles(subtitlesTheme(subtitleStyle), controlsVisible)
+        : subtitlesTheme(subtitleStyle),
+      // The player's own text (times, the settings menu, Up next) in the app's face
+      fonts: { regular: FONT.regular, medium: FONT.medium, semibold: FONT.semibold, bold: FONT.bold },
     }),
-    [theme, subtitleStyle],
+    [theme, subtitleStyle, controlsVisible],
   );
   return (
     <VideoProvider theme={videoTheme} config={config} components={videoComponents} portalHost={VIDEO_PORTAL_HOST}>
       <DefaultSpeed />
+      {LIFTS_SUBTITLES && <ControlsVisibility onChange={setControlsVisible} />}
       {children}
     </VideoProvider>
   );

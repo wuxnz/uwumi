@@ -101,6 +101,10 @@ export const mediaDetails = (item: MediaItem, mediaType: MediaType) => {
   return [year, length].filter(Boolean).join(' · ');
 };
 
+/** A search result's details: "2026 · 12 eps | ★ 8.7", the year and length, then the score */
+export const resultDetails = (item: MediaItem, mediaType: MediaType) =>
+  [mediaDetails(item, mediaType), scoreLabel(item.rating as number | undefined)].filter(Boolean).join(' | ');
+
 const COUNTRIES: Partial<Record<string, string>> = { JP: 'Japan', KR: 'Korea', CN: 'China', TW: 'Taiwan' };
 /** AniList's country of origin, by name where it's one of the usual ones ("JP" is "Japan") */
 export const countryName = (code?: string) => (code ? (COUNTRIES[code] ?? code) : undefined);

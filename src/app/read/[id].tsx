@@ -406,7 +406,7 @@ const Read = () => {
         className="flex-1 items-center justify-center gap-3"
         style={{ paddingTop: topInset }}>
         <ActivityIndicator size="large" color={theme.muted} />
-        <Text className="text-sm text-muted">{`Loading pages from ${providerName}…`}</Text>
+        <Text className="font-urbanist text-sm text-muted">{`Loading pages from ${providerName}…`}</Text>
       </HUYStack>
     );
   } else if (!ready) {

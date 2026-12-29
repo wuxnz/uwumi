@@ -57,7 +57,7 @@ const IncognitoFrame = ({ children }: { children: (bannerShown: boolean) => Reac
           entering={FadeInUp.duration(400).easing(Easing.bezier(0.05, 0.7, 0.1, 1))}
           exiting={FadeOutUp.duration(200).easing(Easing.bezier(0.3, 0, 0.8, 0.15))}
           style={{ paddingTop: insets.top, backgroundColor: theme.accent }}>
-          <Text className="py-1 text-center text-xs font-semibold" style={{ color: theme.accentForeground }}>
+          <Text className="py-1 text-center text-xs font-urbanist-semibold" style={{ color: theme.accentForeground }}>
             Incognito mode
           </Text>
         </Animated.View>

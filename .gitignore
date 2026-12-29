@@ -50,3 +50,5 @@ android/app/src/main/res/raw/
 android/app/src/main/res/drawable*/node_modules_*
 # The Kotlin compiler's session cache, written by Android builds
 android/.kotlin/
+# Long-path-aware ninja copy prepared by withWindowsNinja
+android/.ninja/

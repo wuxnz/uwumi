@@ -10,6 +10,7 @@ import { useBackHandler } from '@/hooks/useBackHandler';
 import { useCurrentTheme } from '@/hooks/useCurrentTheme';
 import { hexToRGB } from '@/utils/format';
 import { TVRailContext } from '@/components/tv/TVRow';
+import { FONT } from '@/lib/fonts';
 
 const COLLAPSED_WIDTH = 88;
 const EXPANDED_WIDTH = 232;
@@ -68,7 +69,7 @@ const RailItem = ({ label, testID, icon, glyph, expanded, itemRef, isFocused: se
         <Image source={icon} style={{ width: 28, height: 28, tintColor: theme.foreground }} />
       )}
       {expanded && (
-        <Text numberOfLines={1} style={{ color: theme.foreground, fontSize: 16, fontWeight: '700' }}>
+        <Text numberOfLines={1} style={{ color: theme.foreground, fontSize: 16, fontFamily: FONT.bold }}>
           {label}
         </Text>
       )}

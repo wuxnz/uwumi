@@ -42,10 +42,13 @@ import { HostedIcon, INSET, listItems } from '@/components/native/card/card';
 import { HostedIconButton } from '@/components/native/card/HostedIconButton';
 import { NativeCard } from '@/components/native/card/NativeCard';
 import { createTrailing, FlatListContext, type ListItemProps, type ListProps } from './shared';
+import { FONT } from '@/lib/fonts';
 
 const Trailing = createTrailing({
   spinner: (color) => <ProgressView modifiers={[controlSize('small'), tint(color)]} />,
-  text: (text, color) => <Text modifiers={[font({ size: 14 }), foregroundStyle(color)]}>{text}</Text>,
+  text: (text, color) => (
+    <Text modifiers={[font({ size: 14, family: FONT.regular }), foregroundStyle(color)]}>{text}</Text>
+  ),
   chevron: (color) => <Image systemName="chevron.right" size={14} color={color} />,
 });
 
@@ -95,13 +98,17 @@ const Item = ({
       ]}>
       {icon ? <HostedIcon name={icon} size={flat ? 24 : 20} color={flat ? theme.accent : theme.foreground} /> : null}
       <VStack alignment="leading" spacing={2}>
-        <Text modifiers={[font({ size: 16, weight: 'medium' }), foregroundStyle(theme.foreground)]}>{title}</Text>
-        {description ? <Text modifiers={[font({ size: 14 }), foregroundStyle(theme.muted)]}>{description}</Text> : null}
+        <Text modifiers={[font({ size: 16, family: FONT.medium }), foregroundStyle(theme.foreground)]}>{title}</Text>
+        {description ? (
+          <Text modifiers={[font({ size: 14, family: FONT.regular }), foregroundStyle(theme.muted)]}>
+            {description}
+          </Text>
+        ) : null}
       </VStack>
       <Spacer />
       {choice ? (
         <HStack spacing={4}>
-          <Text modifiers={[font({ size: 15 }), foregroundStyle(theme.muted)]}>
+          <Text modifiers={[font({ size: 15, family: FONT.regular }), foregroundStyle(theme.muted)]}>
             {choice.options[chosen]?.label ?? ''}
           </Text>
           <Image systemName="chevron.up.chevron.down" size={12} color={theme.muted} />
@@ -120,7 +127,7 @@ const Item = ({
             // danger colours, a circle that widens into a capsule
             <Text
               modifiers={[
-                font({ size: 16 }),
+                font({ size: 16, family: FONT.regular }),
                 foregroundStyle(theme.dangerForeground),
                 padding({ horizontal: 7 }),
                 frame({ minWidth: 24, minHeight: 24 }),
@@ -215,10 +222,12 @@ const InfoButton = ({ title, text }: NonNullable<ListItemProps['info']>) => {
           alignment="leading"
           spacing={6}
           modifiers={[padding({ all: 16 }), frame({ width: 300 }), presentationBackground(theme.overlay)]}>
-          <Text modifiers={[font({ size: 16, weight: 'semibold' }), foregroundStyle(theme.foreground)]}>{title}</Text>
+          <Text modifiers={[font({ size: 16, family: FONT.semibold }), foregroundStyle(theme.foreground)]}>
+            {title}
+          </Text>
           <Text
             modifiers={[
-              font({ size: 14 }),
+              font({ size: 14, family: FONT.regular }),
               foregroundStyle(theme.muted),
               fixedSize({ horizontal: false, vertical: true }),
             ]}>

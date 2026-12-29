@@ -56,9 +56,9 @@ const Pick = ({
       accessibilityLabel={title}
       className="min-h-[52px] flex-row items-center gap-3 rounded-xl px-1 py-1.5">
       <HUYStack className="flex-1">
-        <Text className="text-[15px] text-foreground">{title}</Text>
+        <Text className="font-urbanist text-[15px] text-foreground">{title}</Text>
         {!!detail && (
-          <Text className="text-xs text-subtle" numberOfLines={1}>
+          <Text className="font-urbanist text-xs text-subtle" numberOfLines={1}>
             {detail}
           </Text>
         )}
@@ -73,7 +73,7 @@ const Pick = ({
 };
 
 const SectionLabel = ({ children }: { children: string }) => (
-  <Text className="pb-1 pt-3 text-xs font-semibold uppercase tracking-wider text-subtle">{children}</Text>
+  <Text className="pb-1 pt-3 text-xs font-urbanist-semibold uppercase tracking-wider text-subtle">{children}</Text>
 );
 
 /**
@@ -161,12 +161,12 @@ export const FirstRunSheet = () => {
   const content = (
     <HUYStack className="gap-1 px-4 pb-4">
       <HUXStack className="h-11 items-center justify-between">
-        <Text className="text-[17px] font-semibold text-foreground">Pick your extensions</Text>
+        <Text className="text-[17px] font-urbanist-semibold text-foreground">Pick your extensions</Text>
         <Button testID="first-run-later" variant="ghost" size="sm" onPress={close}>
-          <Button.Label className="text-accent">Later</Button.Label>
+          <Button.Label className="font-urbanist-semibold text-accent">Later</Button.Label>
         </Button>
       </HUXStack>
-      <Text className="text-sm leading-5 text-muted">
+      <Text className="font-urbanist text-sm leading-5 text-muted">
         uwumi plays episodes and films from extensions. These work best right now; change them any time in Settings ›
         Extensions.
       </Text>
@@ -195,7 +195,7 @@ export const FirstRunSheet = () => {
         ref={focusOnMount}
         isDisabled={installing}
         onPress={install}>
-        <Button.Label>
+        <Button.Label className="font-urbanist-semibold">
           {installing
             ? 'Installing…'
             : chosen.length

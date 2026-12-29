@@ -12,14 +12,14 @@ import { useCurrentTheme } from '@/hooks/useCurrentTheme';
 import { focusOnMount } from '@/utils/tv';
 
 const SectionLabel = ({ children }: { children: string }) => (
-  <Text className="pb-2 pt-4 text-xs font-semibold uppercase tracking-wider text-subtle">{children}</Text>
+  <Text className="pb-2 pt-4 text-xs font-urbanist-semibold uppercase tracking-wider text-subtle">{children}</Text>
 );
 
 const Fact = ({ label, value }: { label: string; value?: string }) =>
   value ? (
     <HUXStack className="items-center justify-between gap-4 py-1.5">
-      <Text className="text-[15px] text-muted">{label}</Text>
-      <Text className="flex-1 text-right text-[15px] text-foreground" numberOfLines={1}>
+      <Text className="font-urbanist text-[15px] text-muted">{label}</Text>
+      <Text className="font-urbanist flex-1 text-right text-[15px] text-foreground" numberOfLines={1}>
         {value}
       </Text>
     </HUXStack>
@@ -57,7 +57,9 @@ const Action = ({
       ) : (
         <IoniconsIcon name={icon} size={20} color={destructive ? theme.danger : theme.muted} />
       )}
-      <Text className={`flex-1 text-[15px] ${destructive ? 'text-danger' : 'text-foreground'}`}>{label}</Text>
+      <Text className={`font-urbanist flex-1 text-[15px] ${destructive ? 'text-danger' : 'text-foreground'}`}>
+        {label}
+      </Text>
     </TVFocusWrapper>
   );
 };
@@ -139,15 +141,17 @@ export const ExtensionDetailSheet = ({
             </Avatar.Fallback>
           </Avatar>
           <HUYStack className="min-w-0 flex-1">
-            <Text className="text-[17px] font-semibold text-foreground" numberOfLines={1}>
+            <Text className="text-[17px] font-urbanist-semibold text-foreground" numberOfLines={1}>
               {extension.name}
             </Text>
-            <Text className="text-[13px] text-subtle" numberOfLines={1}>
+            <Text className="font-urbanist text-[13px] text-subtle" numberOfLines={1}>
               {[versionLine(extension), isDefault ? 'default' : undefined].filter(Boolean).join(' · ')}
             </Text>
           </HUYStack>
         </HUXStack>
-        {!!extension.description && <Text className="pt-3 text-[15px] text-muted">{extension.description}</Text>}
+        {!!extension.description && (
+          <Text className="font-urbanist pt-3 text-[15px] text-muted">{extension.description}</Text>
+        )}
 
         {actions.length > 0 && (
           <>

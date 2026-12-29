@@ -216,8 +216,8 @@ export const ReaderMenuTV = ({
         <View testID="reader-menu" className="absolute inset-x-12 bottom-8 gap-5 rounded-[24px] bg-surface/95 p-6">
           <HUXStack className="items-center gap-4">
             <HUYStack className="flex-1 gap-0.5">
-              {!!series && <Text className="text-base text-muted">{series}</Text>}
-              <Text className="text-2xl font-bold text-foreground">{chapterLabel(chapter)}</Text>
+              {!!series && <Text className="font-urbanist text-base text-muted">{series}</Text>}
+              <Text className="text-2xl font-urbanist-bold text-foreground">{chapterLabel(chapter)}</Text>
             </HUYStack>
             <Button
               testID="reader-settings"
@@ -225,7 +225,7 @@ export const ReaderMenuTV = ({
               className="h-12 gap-2 rounded-xl bg-overlay px-4"
               onPress={() => store.getState().setSettingsOpen(true)}>
               <IoniconsIcon name="options-outline" size={18} color={theme.foreground} />
-              <Button.Label className="text-foreground">Reader settings</Button.Label>
+              <Button.Label className="font-urbanist-semibold text-foreground">Reader settings</Button.Label>
             </Button>
           </HUXStack>
           <TVFocusWrapper
@@ -245,8 +245,12 @@ export const ReaderMenuTV = ({
             className="gap-2 rounded-xl px-2 py-3">
             <Progress value={count ? (page / count) * 100 : 0} />
             <HUXStack className="justify-between">
-              <Text className="text-base text-muted" style={{ fontVariant: ['tabular-nums'] }}>{`Page ${page}`}</Text>
-              <Text className="text-base text-muted" style={{ fontVariant: ['tabular-nums'] }}>{`of ${count}`}</Text>
+              <Text
+                className="font-urbanist text-base text-muted"
+                style={{ fontVariant: ['tabular-nums'] }}>{`Page ${page}`}</Text>
+              <Text
+                className="font-urbanist text-base text-muted"
+                style={{ fontVariant: ['tabular-nums'] }}>{`of ${count}`}</Text>
             </HUXStack>
           </TVFocusWrapper>
           <HUXStack className="items-center gap-3">
@@ -257,7 +261,7 @@ export const ReaderMenuTV = ({
               isDisabled={!previous}
               onPress={() => previous && onOpenChapter(previous)}>
               <IoniconsIcon name="play-skip-back" size={18} color={theme.foreground} />
-              <Button.Label className="text-foreground">Previous chapter</Button.Label>
+              <Button.Label className="font-urbanist-semibold text-foreground">Previous chapter</Button.Label>
             </Button>
             <Button
               testID="reader-menu-next"
@@ -265,7 +269,7 @@ export const ReaderMenuTV = ({
               className="h-12 gap-2 rounded-xl bg-overlay px-4"
               isDisabled={!next}
               onPress={() => next && onOpenChapter(next)}>
-              <Button.Label className="text-foreground">Next chapter</Button.Label>
+              <Button.Label className="font-urbanist-semibold text-foreground">Next chapter</Button.Label>
               <IoniconsIcon name="play-skip-forward" size={18} color={theme.foreground} />
             </Button>
             <View className="flex-1">

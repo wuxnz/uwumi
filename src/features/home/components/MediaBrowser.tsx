@@ -1,32 +1,21 @@
-import React, { memo, useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
-import { infoHref, SETTINGS_SCREENS, searchHref } from '@/utils/routes';
-import { Platform, ScrollView, Text, View, type ScrollViewInstance } from 'react-native';
-import Animated, { css, useReducedMotion } from 'react-native-reanimated';
+import React, { memo, useCallback, useMemo, useState, type ReactNode } from 'react';
+import { SETTINGS_SCREENS, searchHref } from '@/utils/routes';
+import { View } from 'react-native';
+import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
 import { useIsFocused, useRouter } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { MediaStatus } from 'react-native-consumet';
-import { SearchField, SkeletonGroup } from '@/components/ui/heroui';
+import { SearchField } from '@/components/ui/heroui';
 import { MediaType } from '@/constants/types';
-import { mediaFeedKey, mediaFeeds, useMediaFeed } from '@/api/mediaQueries';
-import {
-  formatLabel,
-  infoTitle,
-  mediaDetails,
-  mediaTypeLabel,
-  scoreLabel,
-  scoreValue,
-  type MediaItem,
-} from '@/utils/media';
+import { mediaFeedKey, mediaFeeds } from '@/api/mediaQueries';
+import { formatLabel, infoTitle, mediaDetails, mediaTypeLabel, scoreLabel, type MediaItem } from '@/utils/media';
 import { descriptionText } from '@/utils/format';
 import { cachedMediaInfo } from '@/api/infoQueries';
 import { useUnwatchedCounts } from '@/api/favoriteQueries';
-import { useFavoriteStore, useFavoriteToggle } from '@/stores/useFavoriteStore';
+import { useFavoriteStore } from '@/stores/useFavoriteStore';
 import { isTV, tvFocusScrollProps, TV_SNAP_CENTER } from '@/utils/tv';
-import { CardChip, CardScrim, toCardItems } from '@/components/media/CardList';
 import { MediaCarousel } from '@/components/media/MediaCarousel';
-import { IoniconsIcon, MaterialIconsIcon } from '@/components/ui/Icons';
-import { Image } from '@/components/ui/Image';
-import { useShownWindowDimensions } from '@/hooks/useShownWindowDimensions';
+import { ScrollRevealContext } from '@/components/tv/TVRow';
 import {
   ContinueReadingRow,
   ContinueWatchingRow,
@@ -36,7 +25,7 @@ import {
 import { continueWatchingEpisodeLabel } from '@/features/history/hooks/useHistory';
 import { RippleButton, ThemedView } from '@/components/ui/ui-primitives';
 import { OfflineBanner } from '@/components/ui/OfflineBanner';
-import { HomeHero } from './HomeHero';
+import { HomeHero, TOP_TRENDING, TrendingSpotlight } from './HomeHero';
 import { useHomeHeroStore } from '@/features/home/stores/useHomeHeroStore';
 import { PerfProfiler } from '@/perf/perfHarness';
 import { useTitleLanguage } from '@/hooks/useTitleLanguage';
@@ -47,168 +36,6 @@ interface MediaBrowserProps {
 }
 
 const FEED_TITLES = { trending: 'Trending', popular: 'Popular' } as const;
-
-// The top of Trending: the phone's spotlight cards, and on TV the cards whose hero shows their rank
-const TOP_TRENDING = 5;
-const SPOTLIGHT_GAP = 12;
-const SPOTLIGHT_INSET = 16;
-const SPOTLIGHT_ASPECT = 0.56;
-const SPOTLIGHT_INTERVAL_MS = 5000;
-const DOT_FILL = css.keyframes({ from: { width: '0%' }, to: { width: '100%' } });
-
-const SpotlightCard = ({
-  item,
-  rank,
-  mediaType,
-  width,
-}: {
-  item: MediaItem;
-  rank: number;
-  mediaType: MediaType;
-  width: number;
-}) => {
-  const router = useRouter();
-  const title = infoTitle(item, useTitleLanguage()) ?? '';
-  const favorite = useFavoriteToggle({ id: item.id, type: item.type, mediaType, title, image: item.image });
-  const score = scoreValue(item.rating as number | undefined);
-  const format = formatLabel(item.type);
-  const details = mediaDetails(item, mediaType);
-  const meta = [scoreLabel(item.rating as number | undefined), format, details].filter(Boolean).join(' · ');
-  // AniList results carry the cover's main colour, shown while the picture loads
-  const tint = typeof item.color === 'string' ? item.color : undefined;
-
-  return (
-    <RippleButton
-      testID="home-spotlight-card"
-      accessibilityLabel={[`Number ${rank} in trending`, title, format, score && `rated ${score}`, details]
-        .filter(Boolean)
-        .join(', ')}
-      onPress={() => router.push(infoHref({ mediaType, id: item.id, type: item.type, image: item.image, title }))}
-      className="overflow-hidden rounded-[18px] bg-default p-0"
-      style={{ width, height: Math.round(width * SPOTLIGHT_ASPECT), backgroundColor: tint }}>
-      {/* The wide picture: AniList's banner or TMDB's backdrop, else the poster */}
-      <Image
-        source={(item.cover as string | undefined) || item.image}
-        style={{ width: '100%', height: '100%' }}
-        contentFit="cover"
-      />
-      <CardScrim />
-      <View className="absolute inset-x-3.5 bottom-3.5 flex-row items-end gap-3">
-        <View className="min-w-0 flex-1 gap-1">
-          <View className="flex-row">
-            <CardChip tone="rank" label={`#${rank} trending`} />
-          </View>
-          <Text className="text-[24px] font-extrabold leading-7 text-white" numberOfLines={2}>
-            {title}
-          </Text>
-          {!!meta && (
-            <Text className="text-xs text-white/80" numberOfLines={1}>
-              {meta}
-            </Text>
-          )}
-        </View>
-        <RippleButton
-          testID="home-spotlight-favorite"
-          accessibilityLabel={favorite.isFavorited ? `Remove ${title} from favorites` : `Add ${title} to favorites`}
-          onPress={favorite.toggle}
-          className="size-10 items-center justify-center rounded-full border border-white/20 bg-black/45 p-0">
-          {/* The info screen's heart: Material's glyph on Android, Ionicons' (iOS's own shape) on iOS */}
-          {Platform.OS === 'ios' ? (
-            <IoniconsIcon name={favorite.isFavorited ? 'heart' : 'heart-outline'} size={20} color="#ffffff" />
-          ) : (
-            <MaterialIconsIcon name={favorite.isFavorited ? 'favorite' : 'favorite-border'} size={22} color="#ffffff" />
-          )}
-        </RippleButton>
-      </View>
-    </RippleButton>
-  );
-};
-
-/**
- * Phone: the top of the tab's Trending feed as wide cards above the rows, which the Trending row then skips. They turn
- * by themselves, the first again after the last, and can be swiped. It reads the same query as the Trending row, so it
- * costs no request; if that feed fails, the row below says so and this shows nothing.
- */
-const TrendingSpotlight = memo(({ mediaType }: { mediaType: MediaType }) => {
-  const { width: screenWidth } = useShownWindowDimensions();
-  const width = screenWidth - SPOTLIGHT_INSET * 2;
-  const page = width + SPOTLIGHT_GAP;
-  const scrollRef = useRef<ScrollViewInstance>(null);
-  const [index, setIndex] = useState(0);
-  const [dragging, setDragging] = useState(false);
-  const feed = useMediaFeed<MediaItem>(mediaType, 'trending');
-  const items = useMemo(() => toCardItems(feed.data?.pages[0]?.results).slice(0, TOP_TRENDING), [feed.data]);
-  const focused = useIsFocused();
-  // The card on screen's dot fills over its time and turns to the next card as it ends: none with reduced motion, and
-  // held while a finger is on the cards or another tab or screen is shown
-  const turns = !useReducedMotion() && items.length > 1;
-  const held = dragging || !focused;
-
-  // The dots follow the scroll, so turning is only a scroll
-  const turn = () => scrollRef.current?.scrollTo({ x: ((index + 1) % items.length) * page, animated: true });
-
-  if (feed.isLoading && !feed.data) {
-    return (
-      <SkeletonGroup isLoading animation={false}>
-        <View style={{ paddingHorizontal: SPOTLIGHT_INSET }}>
-          <SkeletonGroup.Item className="rounded-[18px]" style={{ height: Math.round(width * SPOTLIGHT_ASPECT) }} />
-        </View>
-      </SkeletonGroup>
-    );
-  }
-  if (items.length === 0) return null;
-
-  return (
-    <View testID="home-spotlight" className="gap-2">
-      <ScrollView
-        ref={scrollRef}
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        decelerationRate="fast"
-        snapToInterval={page}
-        disableIntervalMomentum
-        contentContainerStyle={{ paddingHorizontal: SPOTLIGHT_INSET, gap: SPOTLIGHT_GAP }}
-        onScrollBeginDrag={() => setDragging(true)}
-        onScrollEndDrag={() => setDragging(false)}
-        // The card more than half in, so the dot moves during a swipe rather than once it has settled
-        scrollEventThrottle={16}
-        onScroll={({ nativeEvent }) =>
-          setIndex(Math.min(items.length - 1, Math.max(0, Math.round(nativeEvent.contentOffset.x / page))))
-        }>
-        {items.map((item, i) => (
-          <SpotlightCard key={item.id} item={item} rank={i + 1} mediaType={mediaType} width={width} />
-        ))}
-      </ScrollView>
-      <View
-        className="flex-row justify-center gap-1.5"
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants">
-        {items.map((item, i) => (
-          <Animated.View
-            key={item.id}
-            className={`h-1.5 overflow-hidden rounded-full ${i === index && !turns ? 'bg-foreground' : 'bg-muted/50'}`}
-            style={{ width: i === index ? 16 : 6, transitionProperty: 'width', transitionDuration: 200 }}>
-            {i === index && turns && (
-              <Animated.View
-                className="h-full rounded-full bg-foreground"
-                style={{
-                  animationName: DOT_FILL,
-                  animationDuration: SPOTLIGHT_INTERVAL_MS,
-                  animationTimingFunction: 'linear',
-                  // Repeating, so a turn cut short by a finger, landing back on this card, turns again later
-                  animationIterationCount: 'infinite',
-                  animationPlayState: held ? 'paused' : 'running',
-                }}
-                onCSSAnimationIteration={turn}
-              />
-            )}
-          </Animated.View>
-        ))}
-      </View>
-    </View>
-  );
-});
-TrendingSpotlight.displayName = 'TrendingSpotlight';
 
 /** Favorites with episodes out since the viewer last caught up, newest favorite first. Hidden when there are none. */
 const NewFromFavoritesRow = memo(
@@ -284,6 +111,14 @@ const MediaBrowserView: React.FC<MediaBrowserProps> = ({ mediaType }) => {
     });
   };
 
+  // The feed's scroll, which the hero's parallax and the rows' scroll-in read on the UI thread
+  const scrollY = useSharedValue(0);
+  const scrollHeight = useSharedValue(0);
+  const reveal = useMemo(() => ({ offset: scrollY, height: scrollHeight }), [scrollY, scrollHeight]);
+  const onScroll = useAnimatedScrollHandler((event) => {
+    scrollY.set(event.contentOffset.y);
+  });
+
   const openSearch = useCallback(() => {
     router.push(searchHref(mediaType));
   }, [router, mediaType]);
@@ -295,29 +130,42 @@ const MediaBrowserView: React.FC<MediaBrowserProps> = ({ mediaType }) => {
   }, [queryClient, rows, mediaType]);
 
   const feed = (
-    <ScrollView
+    <Animated.ScrollView
       testID="home-feed"
-      contentContainerClassName="gap-6 pb-32"
+      contentContainerClassName={isTV ? 'gap-6 pb-32' : 'gap-5 pb-32'}
       showsVerticalScrollIndicator={false}
+      onScroll={onScroll}
+      scrollEventThrottle={16}
+      onLayout={({ nativeEvent }) => scrollHeight.set(nativeEvent.layout.height)}
       {...tvFocusScrollProps(16)}
       refreshControl={isTV ? undefined : <ThemedRefreshControl refreshing={refreshing} onRefresh={handleRefresh} />}>
-      {/* Looks like the search field but only opens the search screen, so the keyboard never opens here */}
-      <View scrollSnapAlign={TV_SNAP_CENTER}>
-        <OfflineBanner />
-        {/* No focus scale: it spans the screen, so growing would push it past the edges */}
-        <RippleButton testID="home-search" onPress={openSearch} className="mx-3 mt-3 p-0 rounded-2xl" focusScale={1}>
-          <View pointerEvents="none">
-            <SearchField value="">
-              <SearchField.Group>
-                <SearchField.SearchIcon />
-                <SearchField.Input editable={false} focusable={false} placeholder={`Search ${label.toLowerCase()}`} />
-              </SearchField.Group>
-            </SearchField>
-          </View>
-        </RippleButton>
-      </View>
-
-      {!isTV && <TrendingSpotlight mediaType={mediaType} />}
+      {isTV ? (
+        // Looks like the search field but only opens the search screen, so the keyboard never opens here
+        <View scrollSnapAlign={TV_SNAP_CENTER}>
+          <OfflineBanner />
+          {/* No focus scale: it spans the screen, so growing would push it past the edges */}
+          <RippleButton testID="home-search" onPress={openSearch} className="mx-3 mt-3 p-0 rounded-2xl" focusScale={1}>
+            <View pointerEvents="none">
+              <SearchField value="">
+                <SearchField.Group>
+                  <SearchField.SearchIcon />
+                  <SearchField.Input editable={false} focusable={false} placeholder={`Search ${label.toLowerCase()}`} />
+                </SearchField.Group>
+              </SearchField>
+            </View>
+          </RippleButton>
+        </View>
+      ) : (
+        <View>
+          <TrendingSpotlight
+            mediaType={mediaType}
+            scrollY={scrollY}
+            onSearch={openSearch}
+            searchLabel={`Search ${label.toLowerCase()}`}
+          />
+          <OfflineBanner />
+        </View>
+      )}
 
       {mediaType === MediaType.MANGA ? (
         <ContinueReadingRow />
@@ -343,7 +191,7 @@ const MediaBrowserView: React.FC<MediaBrowserProps> = ({ mediaType }) => {
           skip={!isTV && feed === 'trending' ? TOP_TRENDING : undefined}
         />
       ))}
-    </ScrollView>
+    </Animated.ScrollView>
   );
 
   // TV: the focused card's details stay above the rows as they scroll
@@ -353,7 +201,7 @@ const MediaBrowserView: React.FC<MediaBrowserProps> = ({ mediaType }) => {
       {feed}
     </View>
   ) : (
-    feed
+    <ScrollRevealContext value={reveal}>{feed}</ScrollRevealContext>
   );
 };
 
@@ -371,7 +219,8 @@ const LazyTab = ({ children }: { children: ReactNode }) => {
 /** A home tab: its media type's rows, built the first time the tab opens */
 export const MediaTabScreen = ({ name, mediaType }: { name: string; mediaType: MediaType }) => (
   <PerfProfiler id={`${name} tab`}>
-    <ThemedView testID={`${name}-screen`}>
+    {/* Phones: the hero runs up under the status bar */}
+    <ThemedView testID={`${name}-screen`} useSafeArea={!isTV}>
       <LazyTab>
         <MediaBrowser mediaType={mediaType} />
       </LazyTab>

@@ -242,13 +242,15 @@ const DataAndStorage = () => {
               info={{ title: 'Automatic backups', text: AUTO_BACKUP_INFO }}
             />
           </NativeList>
-          <Text className="px-4 pt-1 text-sm text-foreground/60">Keep copies of your backups somewhere else too.</Text>
+          <Text className="font-urbanist px-4 pt-1 text-sm text-foreground/60">
+            Keep copies of your backups somewhere else too.
+          </Text>
 
           <SectionTitle>Storage usage</SectionTitle>
           <HUYStack className="gap-2.5 px-4 py-2">
-            <Text className="text-base font-medium text-foreground">Internal storage</Text>
+            <Text className="text-base font-urbanist-medium text-foreground">Internal storage</Text>
             <Progress value={storage ? (storage.appSize / storage.totalSpace) * 100 : 0} />
-            <Text className="text-sm text-foreground/60">
+            <Text className="font-urbanist text-sm text-foreground/60">
               {storage
                 ? `uwumi: ${formatBytes(storage.appSize)} · Available: ${formatBytes(storage.freeSpace)} / Total: ${formatBytes(storage.totalSpace)}`
                 : 'Checking…'}
@@ -317,7 +319,7 @@ const DataAndStorage = () => {
           <Dialog.Overlay className="bg-black/50" />
           <DialogContent className="rounded-3xl bg-background p-4" testID="data-backup-name-dialog">
             <HUYStack className="gap-3">
-              <Dialog.Title className="text-lg font-semibold text-foreground">Create backup</Dialog.Title>
+              <Dialog.Title className="text-lg font-urbanist-semibold text-foreground">Create backup</Dialog.Title>
               <Input
                 testID="data-backup-name-input"
                 value={backupName ?? ''}
@@ -330,7 +332,7 @@ const DataAndStorage = () => {
                 returnKeyType="done"
                 onSubmitEditing={() => backupName !== null && createBackup(backupName)}
               />
-              <Text className="text-sm text-foreground/60">Saved as a .json file</Text>
+              <Text className="font-urbanist text-sm text-foreground/60">Saved as a .json file</Text>
               <HUXStack className="flex-row justify-end gap-3">
                 <Button
                   testID="data-backup-name-dialog-cancel"

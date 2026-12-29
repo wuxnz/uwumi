@@ -39,7 +39,7 @@ const PadKey = ({
       {value === 'delete' ? (
         <IoniconsIcon name="backspace-outline" size={20} color={theme.muted} />
       ) : (
-        <Text className={`text-lg font-bold ${go ? 'text-accent-foreground' : 'text-foreground'}`}>
+        <Text className={`text-lg font-urbanist-bold ${go ? 'text-accent-foreground' : 'text-foreground'}`}>
           {go ? 'Go' : value}
         </Text>
       )}
@@ -64,8 +64,8 @@ const JumpTo = ({
     focusBorderRadius={12}
     onPress={onPress}
     className={`h-[42px] justify-center rounded-xl px-4 ${accent ? 'bg-accent/15' : 'bg-segment'}`}>
-    <Text className={`text-[13px] font-bold ${accent ? 'text-accent' : 'text-foreground'}`}>{label}</Text>
-    {!!detail && <Text className="text-[11px] text-subtle">{detail}</Text>}
+    <Text className={`text-[13px] font-urbanist-bold ${accent ? 'text-accent' : 'text-foreground'}`}>{label}</Text>
+    {!!detail && <Text className="font-urbanist text-[11px] text-subtle">{detail}</Text>}
   </TVFocusWrapper>
 );
 
@@ -115,15 +115,19 @@ export const GoToEpisodeTV = ({ open, initial, onClose, episodes, upNext, onGo }
         <Dialog.Overlay className="bg-black/60" />
         <DialogContent className="w-full max-w-[640px] self-center rounded-3xl bg-surface p-6" testID="tv-jump-pad">
           <HUYStack className="gap-4">
-            <Dialog.Title className="text-xl font-extrabold text-foreground">Go to episode</Dialog.Title>
+            <Dialog.Title className="text-xl font-urbanist-extrabold text-foreground">Go to episode</Dialog.Title>
             <HUXStack className="h-[52px] items-center gap-0.5 rounded-xl border-2 border-accent bg-segment px-4">
-              <Text className="text-[32px] font-bold text-foreground" style={{ fontVariant: ['tabular-nums'] }}>
+              <Text
+                className="text-[32px] font-urbanist-bold text-foreground"
+                style={{ fontVariant: ['tabular-nums'] }}>
                 {typed}
               </Text>
               <View className="h-[30px] w-0.5 bg-accent" />
-              <Text className="ml-auto text-[13px] text-subtle">of {episodes.length.toLocaleString()}</Text>
+              <Text className="font-urbanist ml-auto text-[13px] text-subtle">
+                of {episodes.length.toLocaleString()}
+              </Text>
             </HUXStack>
-            <Text className="text-[13px] leading-[18px] text-muted" numberOfLines={1}>
+            <Text className="font-urbanist text-[13px] leading-[18px] text-muted" numberOfLines={1}>
               {found
                 ? [
                     `Ep ${episodeNumber(found)}`,
@@ -149,7 +153,7 @@ export const GoToEpisodeTV = ({ open, initial, onClose, episodes, upNext, onGo }
                 ))}
               </View>
               <HUYStack className="flex-1 gap-2">
-                <Text className="text-[11px] font-bold uppercase tracking-widest text-subtle">Jump to</Text>
+                <Text className="text-[11px] font-urbanist-bold uppercase tracking-widest text-subtle">Jump to</Text>
                 {upNext && (
                   <JumpTo
                     accent
@@ -162,7 +166,7 @@ export const GoToEpisodeTV = ({ open, initial, onClose, episodes, upNext, onGo }
                 {episodes[0] && (
                   <JumpTo label={`First · ${episodeNumber(episodes[0])}`} onPress={() => onGo(episodes[0])} />
                 )}
-                <Text className="mt-auto text-xs leading-4 text-subtle" style={{ color: theme.subtle }}>
+                <Text className="font-urbanist mt-auto text-xs leading-4 text-subtle" style={{ color: theme.subtle }}>
                   Number keys on the remote type here too.
                 </Text>
               </HUYStack>

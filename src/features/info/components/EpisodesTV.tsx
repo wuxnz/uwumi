@@ -109,28 +109,30 @@ const TVEpisodeRow = memo(
           className={`min-h-[52px] flex-row items-center gap-4 rounded-[14px] px-3 py-2 ${isUpNext ? 'bg-surface' : ''}`}
           style={isCompleted ? { opacity: 0.55 } : undefined}>
           <Text
-            className={`w-16 text-lg font-bold ${isUpNext ? 'text-accent' : 'text-foreground'}`}
+            className={`w-16 text-lg font-urbanist-bold ${isUpNext ? 'text-accent' : 'text-foreground'}`}
             style={{ fontVariant: ['tabular-nums'] }}>
             {episodeNumber(episode) ?? ''}
           </Text>
           <HUYStack className="min-w-0 flex-1 gap-1">
-            <Text className="text-base font-semibold text-foreground" numberOfLines={1}>
+            <Text className="text-base font-urbanist-semibold text-foreground" numberOfLines={1}>
               {episode.title || `Episode ${episodeNumber(episode) ?? ''}`}
             </Text>
             {minutesLeft ? (
               <HUXStack className="items-center gap-3">
                 <Progress className="flex-1" value={progress} />
-                <Text className="text-[13px] text-muted">{minutesLeft} min left</Text>
+                <Text className="font-urbanist text-[13px] text-muted">{minutesLeft} min left</Text>
               </HUXStack>
             ) : isNew || status ? (
               <HUXStack className="items-center gap-2">
                 {isNew && (
                   <View className="rounded-md bg-success/15 px-1.5 py-px">
-                    <Text className="text-[11px] font-bold text-success">NEW</Text>
+                    <Text className="text-[11px] font-urbanist-bold text-success">NEW</Text>
                   </View>
                 )}
                 {!!status && (
-                  <Text className={`text-[13px] ${downloaded ? 'text-success' : 'text-subtle'}`}>{status}</Text>
+                  <Text className={`font-urbanist text-[13px] ${downloaded ? 'text-success' : 'text-subtle'}`}>
+                    {status}
+                  </Text>
                 )}
               </HUXStack>
             ) : null}
@@ -159,15 +161,15 @@ const Preview = ({ upNext }: { upNext?: EpisodeItem }) => {
           <Progress className="absolute inset-x-0 bottom-0" value={progress} overImage />
         )}
       </View>
-      <Text className="text-xs font-bold uppercase tracking-widest text-accent">
+      <Text className="text-xs font-urbanist-bold uppercase tracking-widest text-accent">
         {episode === upNext ? 'Up next · ' : ''}Episode {episodeNumber(episode)}
       </Text>
-      <Text className="text-xl font-bold text-foreground" numberOfLines={2}>
+      <Text className="text-xl font-urbanist-bold text-foreground" numberOfLines={2}>
         {episode.title}
       </Text>
-      {details.length > 0 && <Text className="text-sm text-muted">{details.join(' · ')}</Text>}
+      {details.length > 0 && <Text className="font-urbanist text-sm text-muted">{details.join(' · ')}</Text>}
       {!!episode.description && (
-        <Text className="text-sm leading-5 text-muted" numberOfLines={5}>
+        <Text className="font-urbanist text-sm leading-5 text-muted" numberOfLines={5}>
           {descriptionText(episode.description)}
         </Text>
       )}
@@ -320,22 +322,22 @@ export const EpisodesTV = ({ onClose }: { onClose: () => void }) => {
   return (
     <View testID="tv-episodes" className="flex-1 px-12 pt-8" style={{ backgroundColor: theme.screenBackground }}>
       <HUXStack className="items-center justify-between pb-5">
-        <Text className="text-[28px] font-extrabold text-foreground" numberOfLines={1}>
-          {title} <Text className="font-normal text-subtle">Episodes</Text>
+        <Text className="text-[28px] font-urbanist-extrabold text-foreground" numberOfLines={1}>
+          {title} <Text className="font-urbanist text-subtle">Episodes</Text>
         </Text>
         <Button
           testID="tv-episodes-go-to"
           variant="secondary"
           className="h-11 gap-2 rounded-xl bg-surface px-4"
           onPress={() => setPadOpen('')}>
-          <Text className="text-lg font-bold text-muted">#</Text>
-          <Button.Label className="text-foreground">Go to episode</Button.Label>
+          <Text className="text-lg font-urbanist-bold text-muted">#</Text>
+          <Button.Label className="font-urbanist-semibold text-foreground">Go to episode</Button.Label>
         </Button>
       </HUXStack>
       <HUXStack className="flex-1 gap-6">
         {sidePane.length > 0 && (
           <HUYStack className="w-[200px] gap-1.5">
-            <Text className="pb-1 text-xs font-bold uppercase tracking-widest text-subtle">
+            <Text className="pb-1 text-xs font-urbanist-bold uppercase tracking-widest text-subtle">
               {hasSeasons ? 'Seasons' : 'Ranges'}
             </Text>
             {/* Padded for the focus ring, drawn 6 pt outside each item; pulled out as far so the items line up */}
@@ -359,11 +361,11 @@ export const EpisodesTV = ({ onClose }: { onClose: () => void }) => {
                   className={`gap-1.5 rounded-xl px-3 py-2 ${item.selected ? 'bg-surface' : ''}`}>
                   <HUXStack className="items-baseline justify-between">
                     <Text
-                      className={`text-base ${item.selected ? 'font-bold text-accent' : 'font-semibold text-muted'}`}
+                      className={`text-base ${item.selected ? 'font-urbanist-bold text-accent' : 'font-urbanist-semibold text-muted'}`}
                       style={{ fontVariant: ['tabular-nums'] }}>
                       {item.label}
                     </Text>
-                    <Text className={`text-xs font-semibold ${item.selected ? 'text-accent' : 'text-subtle'}`}>
+                    <Text className={`text-xs font-urbanist-semibold ${item.selected ? 'text-accent' : 'text-subtle'}`}>
                       {item.detail}
                     </Text>
                   </HUXStack>

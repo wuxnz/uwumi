@@ -119,7 +119,7 @@ const SelectionHint = ({ top }: { top: number }) => {
       className="absolute inset-x-0 flex-row items-center gap-2 px-4 py-2"
       style={{ top, backgroundColor: theme.screenBackground, zIndex: 20, elevation: 20 }}>
       <IoniconsIcon name="information-circle-outline" size={16} color={theme.muted} />
-      <Text className="flex-1 text-[13px] leading-[18px] text-muted">
+      <Text className="font-urbanist flex-1 text-[13px] leading-[18px] text-muted">
         Long-press another episode to select everything between.
       </Text>
     </View>
@@ -166,8 +166,8 @@ const InfoPageView = ({ scroll }: { scroll: PageScroll }) => {
   const { headerHeight } = strip;
   const savedRowRef = useRef<number | null>(null);
 
-  // TV shows list their episodes with stills, as the board does; anime keep to compact numbered rows
-  const defaultRows = mediaType === MediaType.MOVIE ? 'thumbnails' : 'compact';
+  // Phones list every show's episodes with stills, as Netflix does; on TV, TV shows do and anime keep to numbered rows
+  const defaultRows = !isTV || mediaType === MediaType.MOVIE ? 'thumbnails' : 'compact';
   const thumbnails = (rowsSetting ?? defaultRows) === 'thumbnails';
   const showDuration = data?.duration ? Number(data.duration) : undefined;
   const hasSeasons = !!movieSeasons && !isMovie && movieSeasons.length > 1;
@@ -423,9 +423,11 @@ const InfoPageView = ({ scroll }: { scroll: PageScroll }) => {
         const next = (data?.nextAiringEpisode as { episode?: number } | undefined)?.episode;
         return (
           <HUXStack className="min-h-[72px] items-center gap-3 px-4 py-2.5">
-            <Text className="w-[52px] text-[15px] font-semibold text-subtle">{next ?? ''}</Text>
+            <Text className="w-[52px] text-[15px] font-urbanist-semibold text-subtle">{next ?? ''}</Text>
             <HUYStack className="flex-1 gap-[3px]">
-              <Text className="text-[15px] font-medium text-muted">Airs {airingFormat.format(nextAiring!)}</Text>
+              <Text className="text-[15px] font-urbanist-medium text-muted">
+                Airs {airingFormat.format(nextAiring!)}
+              </Text>
             </HUYStack>
           </HUXStack>
         );
@@ -434,7 +436,7 @@ const InfoPageView = ({ scroll }: { scroll: PageScroll }) => {
         return (
           <HUYStack className="items-center gap-3 py-10">
             <ActivityIndicator color={theme.muted} />
-            <Text className="text-sm text-muted">Fetching episodes…</Text>
+            <Text className="font-urbanist text-sm text-muted">Fetching episodes…</Text>
           </HUYStack>
         );
       case 'failed':
@@ -447,7 +449,7 @@ const InfoPageView = ({ scroll }: { scroll: PageScroll }) => {
             title={query ? `No episode matches “${query}”` : 'No episodes with these filters'}>
             {filtersActive && (
               <Button testID="episode-filter-clear" size="sm" variant="ghost" onPress={filters.reset}>
-                <Button.Label className="text-accent">Clear filters</Button.Label>
+                <Button.Label className="font-urbanist-semibold text-accent">Clear filters</Button.Label>
               </Button>
             )}
           </ListEmptyState>
@@ -459,7 +461,7 @@ const InfoPageView = ({ scroll }: { scroll: PageScroll }) => {
               <View className="px-4 pt-3">
                 <ErrorState variant="card" error={infoError} what={isMovie ? 'this movie' : 'this show'}>
                   <Button testID="info-retry" size="sm" hasTVPreferredFocus onPress={() => void info.refetch()}>
-                    <Button.Label>Try again</Button.Label>
+                    <Button.Label className="font-urbanist-semibold">Try again</Button.Label>
                   </Button>
                 </ErrorState>
               </View>
@@ -499,7 +501,7 @@ const InfoPageView = ({ scroll }: { scroll: PageScroll }) => {
                 isMovie && (
                   <HUXStack className="min-h-12 items-center gap-2 rounded-xl bg-surface-tertiary pl-3">
                     <View className="size-2 rounded-full bg-success" />
-                    <Text className="flex-1 text-[13px] text-muted">Plays from</Text>
+                    <Text className="font-urbanist flex-1 text-[13px] text-muted">Plays from</Text>
                     {source}
                   </HUXStack>
                 )
@@ -553,7 +555,7 @@ const InfoPageView = ({ scroll }: { scroll: PageScroll }) => {
             className="h-[52px] gap-2 rounded-2xl pl-4 pr-5 shadow-lg"
             onPress={() => router.push(episodeWatchHref(target.episode, nav))}>
             <IoniconsIcon name="play" size={16} color={theme.accentForeground} />
-            <Button.Label className="font-bold">
+            <Button.Label className="font-urbanist-bold">
               Continue {continueLabel(target, hasSeasons).replace('Ep ', '')}
             </Button.Label>
           </Button>

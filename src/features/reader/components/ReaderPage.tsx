@@ -45,8 +45,8 @@ export const ReaderPage = memo(
             gap: 8,
           }}>
           <IoniconsIcon name="refresh" size={28} color={theme.foreground} />
-          <Text className="text-base font-semibold text-foreground">{`Page ${page.page} couldn't load`}</Text>
-          <Text className="text-sm font-semibold text-accent">Tap to retry</Text>
+          <Text className="text-base font-urbanist-semibold text-foreground">{`Page ${page.page} couldn't load`}</Text>
+          <Text className="text-sm font-urbanist-semibold text-accent">Tap to retry</Text>
         </Pressable>
       );
     }

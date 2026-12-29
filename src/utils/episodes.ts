@@ -15,6 +15,22 @@ export const episodeLabel = (number?: string | number) => `EP ${number ?? ''}`.t
 export const seasonEpisodeLabel = (season: string | number | undefined, number?: string | number) =>
   season ? `S${season} · ${episodeLabel(number)}` : episodeLabel(number);
 
+/**
+ * An episode's heading in the list: "1. Pilot", as Netflix numbers them; a title that only repeats the number ("Episode
+ * 3", "EP 3") stays as it is, and an untitled episode is "Episode 7"
+ */
+export const episodeHeading = (number: string | number | undefined, title: string | undefined) => {
+  if (!title) return number === undefined ? 'Episode' : `Episode ${number}`;
+  if (number === undefined || /^(episode|ep\.?)\s*\d+$/i.test(title.trim())) return title;
+  return `${number}. ${title}`;
+};
+
+/** The player's heading: "Demon Slayer | Season 1 Episode 3", or the title alone for a movie */
+export const playerTitle = (show: string, season?: string | number, number?: string | number) => {
+  const episode = [season && `Season ${season}`, number !== undefined && `Episode ${number}`].filter(Boolean).join(' ');
+  return episode ? `${show} | ${episode}` : show;
+};
+
 /** The episode's title, or "Episode 5" when the provider gave none */
 export const episodeTitle = (episode: EpisodeItem, number: string | number | undefined = episodeNumber(episode)) =>
   episode.title || (number === undefined ? 'Episode' : `Episode ${number}`);
