@@ -13,6 +13,7 @@ import {
   useProviderStore,
 } from '@/stores/useProviderStore';
 import { MediaType } from '@/constants/types';
+import { focusOnMount } from '@/utils/tv';
 
 // Material 3 caps dialogs at 560dp
 const DIALOG_MAX_WIDTH = 560;
@@ -32,11 +33,14 @@ const ProviderSelection = ({
   mediaType,
   isDubbed,
   size,
+  tvFocus,
 }: {
   mediaType: MediaType;
   isDubbed?: string;
   /** `sm` beside the server panel's Try again */
   size?: 'sm' | 'md';
+  /** TV: take the focus as it mounts */
+  tvFocus?: boolean;
 }) => {
   const [open, setOpen] = useState(false);
   const setProvider = useProviderStore((state) => state.setProvider);
@@ -50,8 +54,13 @@ const ProviderSelection = ({
   const { width: windowWidth } = useWindowDimensions();
   return (
     <View>
-      <Button testID="provider-select-button" size={size} variant="outline" onPress={() => setOpen(true)}>
-        <Button.Label className="font-urbanist-semibold">Try another extension</Button.Label>
+      <Button
+        testID="provider-select-button"
+        ref={tvFocus ? focusOnMount : undefined}
+        size={size}
+        variant="outline"
+        onPress={() => setOpen(true)}>
+        <Button.Label className="font-urbanist">Try another extension</Button.Label>
       </Button>
       {/* The buttons' percent widths need a definite width; the dialog sizes itself to its content */}
       <Dialog

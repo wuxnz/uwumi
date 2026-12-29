@@ -1,8 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import Animated from 'react-native-reanimated';
-import { MediaStatus } from 'react-native-consumet';
 import { useMediaInfo, useShownTitle } from '@/api/infoQueries';
 import { MediaCarousel } from '@/components/media/MediaCarousel';
 import TVFocusWrapper from '@/components/tv/TVFocusWrapper';
@@ -11,22 +9,28 @@ import { IoniconsIcon } from '@/components/ui/Icons';
 import { AnimatedImage } from '@/components/ui/Image';
 import { ImagePreview } from '@/components/ui/ImagePreview';
 import { Progress } from '@/components/native/progress/Progress';
+import Animated from 'react-native-reanimated';
 import { LinearGradient } from '@/components/ui/LinearGradient';
 import { HUXStack, HUYStack } from '@/components/ui/ui-primitives';
 import { MediaType } from '@/constants/types';
-import {
-  continueLabel,
-  useContinueTarget,
-  useMinutesLeft,
-  useWatchedCount,
-} from '@/features/info/hooks/useContinueTarget';
+import { playLabel, useContinueTarget, useMinutesLeft, useWatchedCount } from '@/features/info/hooks/useContinueTarget';
 import { useCurrentTheme } from '@/hooks/useCurrentTheme';
 import { useEpisodeList } from '@/hooks/useEpisodeList';
 import { openBrowser } from '@/lib/share';
 import { useExtensionStore } from '@/stores/useExtensionStore';
 import { useActiveProvider } from '@/stores/useProviderStore';
 import { descriptionText, hexToRGB } from '@/utils/format';
-import { countryName, formatLabel, isMovieType, nextAiringTime, type MediaItem } from '@/utils/media';
+import {
+  countryName,
+  formatLabel,
+  isMovieType,
+  nextAiringTime,
+  releaseYear,
+  scoreValue,
+  statusLabel,
+  type MediaItem,
+} from '@/utils/media';
+import { posterFlight, titleToCard } from '@/utils/motion';
 import { episodeWatchHref, sharedTransitionTags, useInfoParams } from '@/utils/routes';
 import { isTV } from '@/utils/tv';
 import type { EpisodeItem } from '@/utils/episodes';
@@ -34,13 +38,6 @@ import type { EpisodeItem } from '@/utils/episodes';
 /** The key art at the top, with the title on its foot; the top bar fills in as it scrolls under */
 export const INFO_HERO_HEIGHT = 470;
 
-const STATUS_LABELS: Partial<Record<string, string>> = {
-  [MediaStatus.ONGOING]: 'Releasing',
-  [MediaStatus.COMPLETED]: 'Finished',
-  [MediaStatus.NOT_YET_AIRED]: 'Not yet released',
-  [MediaStatus.HIATUS]: 'On hiatus',
-  [MediaStatus.CANCELLED]: 'Cancelled',
-};
 /** "2 h 28 min", or "48 min" */
 const runtimeLabel = (minutes: number) =>
   minutes >= 60 ? `${Math.floor(minutes / 60)} h${minutes % 60 ? ` ${minutes % 60} min` : ''}` : `${minutes} min`;
@@ -118,10 +115,10 @@ export const InfoHeader = ({ onDownload, focusPlay, afterActions, play, afterSto
   const { data } = useMediaInfo();
   const { mediaType, id, sharedTag, type } = useInfoParams();
   const { title: shownTitle, image: poster } = useShownTitle();
-  const transitionTags = sharedTransitionTags(id, sharedTag);
+  const tags = sharedTransitionTags(mediaType, id, sharedTag);
   const theme = useCurrentTheme();
   const currentProvider = useActiveProvider(mediaType);
-  const { episodes, context, movieSeasons } = useEpisodeList();
+  const { episodes, context, movieSeasons, hasSeasons, notOut } = useEpisodeList();
   const { target } = useContinueTarget({ episodes, movieSeasons });
   const watched = useWatchedCount(episodes);
   const minutesLeft = useMinutesLeft(target?.episode.uniqueId as string | undefined);
@@ -130,14 +127,21 @@ export const InfoHeader = ({ onDownload, focusPlay, afterActions, play, afterSto
 
   const isMovie = isMovieType(type);
   const description = useMemo(() => descriptionText(data?.description), [data?.description]);
-  const info = data as (typeof data & { studios?: string[]; countryOfOrigin?: string; season?: string }) | undefined;
-  // A film's status says nothing a viewer needs
-  const status = info?.status && !isMovie ? STATUS_LABELS[info.status] : undefined;
-  const year = data?.releaseDate ? String(data.releaseDate).slice(0, 4) : undefined;
+  const info = data as
+    | (typeof data & {
+        studios?: string[];
+        countryOfOrigin?: string;
+        season?: string;
+        startDate?: { year?: number | null; month?: number | null; day?: number | null };
+      })
+    | undefined;
+  // A released film's status says nothing a viewer needs
+  const status = !isMovie || notOut ? statusLabel(info?.status) : undefined;
+  const year = releaseYear(data);
   const season = info?.season ? `${info.season[0]}${info.season.slice(1).toLowerCase()} ${year ?? ''}`.trim() : year;
   // A film reads as TMDB's own page does: "2010 · 2 h 28 min · Action, Science Fiction, Crime"
   const isManga = mediaType === MediaType.MANGA;
-  const score = data?.rating ? (data.rating > 10 ? data.rating / 10 : data.rating).toFixed(1) : undefined;
+  const score = scoreValue(data?.rating);
   const details =
     // A manga's score sits in its details line ("Manga · Japan · 1997 · 9.1 on AniList"), with no numbers card
     (
@@ -190,17 +194,10 @@ export const InfoHeader = ({ onDownload, focusPlay, afterActions, play, afterSto
 
   // Continue where it was left, else the first episode
   const playEpisode = target?.episode ?? episodes[0];
-  const playLabel = isMovie
-    ? minutesLeft
-      ? 'Resume'
-      : 'Play'
-    : target
-      ? `Continue ${continueLabel(target, !!movieSeasons)}`
-      : episodes.length
-        ? 'Start watching'
-        : 'Play';
+  const label = playLabel({ info, isMovie, minutesLeft, target, hasSeasons, hasEpisodes: episodes.length > 0 });
 
-  const webviewUrl = episodes[0]?.url || useExtensionStore.getState().getExtensionInfo(currentProvider)?.baseUrl;
+  const siteUrl = useExtensionStore((state) => state.getExtensionInfo(currentProvider)?.baseUrl);
+  const webviewUrl = episodes[0]?.url || siteUrl;
   const trailerId = data?.trailer?.id;
 
   return (
@@ -219,7 +216,9 @@ export const InfoHeader = ({ onDownload, focusPlay, afterActions, play, afterSto
         className="overflow-hidden bg-surface"
         focusable={isTV ? false : undefined}>
         <AnimatedImage
-          sharedTransitionTag={heroIsPoster ? transitionTags.image : undefined}
+          sharedTransitionTag={heroIsPoster ? tags.poster : undefined}
+          sharedTransitionStyle={heroIsPoster ? posterFlight : undefined}
+          allowDownscaling={false}
           source={{ uri: heroArt }}
           style={{ width: '100%', height: '100%' }}
           contentFit="cover"
@@ -235,12 +234,11 @@ export const InfoHeader = ({ onDownload, focusPlay, afterActions, play, afterSto
           {!!status && (
             <Text className="font-urbanist-semibold text-[11px] uppercase tracking-[2px] text-white/70">{status}</Text>
           )}
-          <Animated.Text
-            className="font-urbanist-extrabold text-[32px] uppercase leading-[35px] text-white"
-            numberOfLines={3}
-            sharedTransitionTag={transitionTags.title}>
-            {shownTitle}
-          </Animated.Text>
+          <Animated.View sharedTransitionTag={tags.title} sharedTransitionStyle={titleToCard}>
+            <Text className="font-urbanist-extrabold text-[32px] uppercase leading-[35px] text-white" numberOfLines={3}>
+              {shownTitle}
+            </Text>
+          </Animated.View>
           {!!details && (
             <Text className="font-urbanist-medium text-[13px] text-white/80" numberOfLines={2}>
               {details}
@@ -269,8 +267,12 @@ export const InfoHeader = ({ onDownload, focusPlay, afterActions, play, afterSto
               variant={playEpisode ? 'primary' : 'secondary'}
               className="h-14 justify-center gap-2.5 rounded-full px-6"
               onPress={() => playEpisode && router.push(episodeWatchHref(playEpisode, context))}>
-              <IoniconsIcon name="play" size={18} color={playEpisode ? theme.accentForeground : theme.muted} />
-              <Button.Label className="font-urbanist-bold text-base">{playLabel}</Button.Label>
+              <IoniconsIcon
+                name={notOut ? 'calendar-outline' : 'play'}
+                size={18}
+                color={playEpisode || notOut ? theme.accentForeground : theme.muted}
+              />
+              <Button.Label className="font-urbanist-bold text-base">{label}</Button.Label>
               {!!minutesLeft && (
                 <Text className="font-urbanist-semibold text-[13px] text-accent-foreground/60">
                   · {minutesLeft} min left
@@ -289,7 +291,7 @@ export const InfoHeader = ({ onDownload, focusPlay, afterActions, play, afterSto
         )}
 
         <HUXStack className="justify-center gap-6">
-          {!!onDownload && (
+          {!!onDownload && !notOut && (
             <Action
               testID="info-download"
               icon="download-outline"

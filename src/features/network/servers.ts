@@ -130,7 +130,7 @@ const dnsSummary = (settings: Pick<NetworkSettings, 'dns' | 'custom'>) => {
 };
 
 /** Settings' Network row: "System DNS", "Cloudflare", "Custom · dns.example.com", "Cloudflare · Tor", "Tor" */
-export const networkSummary = (settings: Pick<NetworkSettings, 'dns' | 'custom' | 'tor'>) => {
+export const networkSummary = (settings: Pick<NetworkSettings, 'dns' | 'custom'> & { tor?: boolean }) => {
   if (!settings.tor) return dnsSummary(settings);
   return settings.dns === 'system' ? 'Tor' : `${dnsSummary(settings)} · Tor`;
 };

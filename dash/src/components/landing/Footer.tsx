@@ -16,8 +16,10 @@ export default function Footer() {
     ],
     support: [
       { name: "Documentation", href: `${LINKS.github}#readme` },
+      { name: "Adding extensions", href: "/help/repositories" },
       { name: "Contact", href: LINKS.discord },
       { name: "Report Bug", href: `${LINKS.github}/issues/new` },
+      { name: "Privacy", href: "/privacy" },
     ],
   };
 

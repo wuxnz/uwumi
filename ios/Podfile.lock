@@ -1,7 +1,7 @@
 PODS:
   - boost (1.84.0):
     - ReactNativeDependencies
-  - Consumet (5.0.0):
+  - Consumet (5.3.0):
     - hermes-engine
     - RCTRequired
     - RCTTypeSafety
@@ -2704,7 +2704,7 @@ PODS:
   - SocketRocket (0.7.1):
     - ReactNativeDependencies
   - SSZipArchive (2.6.0)
-  - VideoToolkit (2.0.0):
+  - VideoToolkit (2.1.0):
     - hermes-engine
     - RCTRequired
     - RCTTypeSafety
@@ -3176,7 +3176,7 @@ EXTERNAL SOURCES:
 
 SPEC CHECKSUMS:
   boost: 013a93837a01f922ad1305e71f8c23b68277e656
-  Consumet: 1ab3e3cad4bde7d60abfda1a11a7276792a9e92a
+  Consumet: 199f99121d17a24acb651039254894abae9eb5f3
   DoubleConversion: 6c34961e46ea2895439ba98d0f48deda29577158
   EXConstants: aeda76f4be923fc719522ae162dd0b8c6483f9cc
   EXJSONUtils: d59bf6b18639752631a81818559b2675a46f99e2
@@ -3326,7 +3326,7 @@ SPEC CHECKSUMS:
   SDWebImageWebPCoder: e38c0a70396191361d60c092933e22c20d5b1380
   SocketRocket: 9c5c51020fcd1d1d9a4c6d626d5efef98e15425c
   SSZipArchive: 8a6ee5677c8e304bebc109e39cf0da91ccef22ea
-  VideoToolkit: 3b50f3e88bb87b685e00efa360b4325bb8376d39
+  VideoToolkit: 7167d104d7c9d491a90d0b8b13a25fcc3a89ec64
   Yoga: 506238f8e7575a3c20290b98402eabc8590f57cc
 
 PODFILE CHECKSUM: fdf269faa97b921cbfc29dc6fa374ac2de6bc177

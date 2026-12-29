@@ -6,6 +6,8 @@ import { List as NativeList } from '@/components/native/list/List';
 import { SectionTitle, ThemedView } from '@/components/ui/ui-primitives';
 import { SUBTITLE_LANGUAGES } from '@/constants/config';
 import { isTV } from '@/utils/tv';
+import { isLargeScreen } from '@/utils/layout';
+import { useShownWindowDimensions } from '@/hooks/useShownWindowDimensions';
 import { PLAYBACK_RATES, usePlayerSettingsStore, useSubtitleStyle } from '@/stores/usePlayerSettingsStore';
 import { useExternalSubtitleStore } from '@/stores/useExternalSubtitleStore';
 import { subtitleStyleSummary } from '@/utils/subtitleStyle';
@@ -25,12 +27,20 @@ const HIDE_OPTIONS = [2000, 3000, 4000, 5000, 7000, 10000].map((value) => ({
 }));
 const SPEED_OPTIONS = PLAYBACK_RATES.map((value) => ({ label: value === 1 ? 'Normal' : `${value}x`, value }));
 const SKIP_OPTIONS = [30, 60, 75, 85, 90, 120].map((value) => ({ label: `${value}s`, value }));
+const PREFETCH_OPTIONS: ChoiceOption<number>[] = [
+  { label: 'Off', value: 0 },
+  ...[1, 2, 5].map((minutes) => ({
+    label: `${minutes} minute${minutes > 1 ? 's' : ''} before the end`,
+    value: minutes * 60,
+  })),
+];
 
 const Player = () => {
   const watchedPercent = usePlayerSettingsStore((state) => state.watchedPercent);
   const defaultSpeed = usePlayerSettingsStore((state) => state.defaultSpeed);
   const rotateToLandscape = usePlayerSettingsStore((state) => state.rotateToLandscape);
   const controlsHideMs = usePlayerSettingsStore((state) => state.controlsHideMs);
+  const prefetchNextSeconds = usePlayerSettingsStore((state) => state.prefetchNextSeconds);
   const aniSkip = usePlayerSettingsStore((state) => state.aniSkip);
   const skipIntroSeconds = usePlayerSettingsStore((state) => state.skipIntroSeconds);
   const pipButton = usePlayerSettingsStore((state) => state.pipButton);
@@ -41,6 +51,8 @@ const Player = () => {
   const setLanguage = useExternalSubtitleStore((state) => state.setLanguage);
   const subtitleStyle = useSubtitleStyle();
   const router = useRouter();
+  // A large screen plays the way it's held (AppVideoProvider)
+  const { width, height } = useShownWindowDimensions();
 
   return (
     <ThemedView testID="player-settings-screen">
@@ -64,7 +76,7 @@ const Player = () => {
               onChange={(value) => update({ defaultSpeed: value })}
               description={choiceLabel(SPEED_OPTIONS, defaultSpeed) ?? `${defaultSpeed}x`}
             />
-            {!isTV && (
+            {!isTV && !isLargeScreen(width, height) && (
               <NativeList.Item
                 testID="player-settings-row-rotate-landscape"
                 title="Rotate to landscape"
@@ -79,6 +91,16 @@ const Player = () => {
               value={controlsHideMs}
               onChange={(value) => update({ controlsHideMs: value })}
               description={choiceLabel(HIDE_OPTIONS, controlsHideMs) ?? `${controlsHideMs} ms`}
+            />
+            <ChoiceRow
+              testID="player-settings-row-prefetch-next"
+              title="Get the next episode ready"
+              options={PREFETCH_OPTIONS}
+              value={prefetchNextSeconds}
+              onChange={(value) => update({ prefetchNextSeconds: value })}
+              description={
+                choiceLabel(PREFETCH_OPTIONS, prefetchNextSeconds) ?? `${prefetchNextSeconds}s before the end`
+              }
             />
           </NativeList>
 

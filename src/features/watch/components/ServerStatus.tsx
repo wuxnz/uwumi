@@ -1,7 +1,17 @@
-import React, { useEffect, useState, type ReactNode } from 'react';
+import React, { useEffect, useRef, useState, type ReactNode } from 'react';
 import { notOnProvider } from '@/utils/episodes';
 import { describeError } from '@/utils/errors';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { focusOnMount } from '@/utils/tv';
+import {
+  ActivityIndicator,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+  type LayoutRectangle,
+  type ScrollViewInstance,
+} from 'react-native';
 import { cn } from '@/components/ui/heroui';
 import { Image } from '@/components/ui/Image';
 import TVFocusWrapper from '@/components/tv/TVFocusWrapper';
@@ -26,19 +36,47 @@ const FAILURE_LABELS: Record<ServerFailure, string> = {
   'no-video': 'no video',
   unavailable: 'error',
   playback: 'didn’t play',
+  unsupported: 'can’t play on this device',
   timeout: 'no answer',
 };
 
-/** A server's readable name, and why it failed if it did, as the settings menu lists it */
-export const serverLabel = (label: string, failure?: ServerFailure) =>
-  failure ? `${label} · ${FAILURE_LABELS[failure]}` : label;
+// Past this, the card says some sites are slow, so a long wait reads as working rather than stuck
+const SLOW_SECONDS = 15;
+
+/** Whole seconds since `key` last changed, counting while `active` (the overlay stays mounted during playback) */
+const useElapsedSeconds = (key: string, active = true) => {
+  const [elapsed, setElapsed] = useState({ key, seconds: 0 });
+  useEffect(() => {
+    if (!active) return;
+    const timer = setInterval(
+      () => setElapsed((last) => ({ key, seconds: last.key === key ? last.seconds + 1 : 1 })),
+      1000,
+    );
+    return () => clearInterval(timer);
+  }, [key, active]);
+  return elapsed.key === key ? elapsed.seconds : 0;
+};
+
+/** What a server did this time, as the settings menu's server rows say it under its name */
+export const serverState = (failure: ServerFailure | undefined, current: boolean) =>
+  failure ? FAILURE_LABELS[failure] : current ? 'playing' : 'not tried';
 
 const NOTICE_MS = 2500;
 
 /** One server in the status card: its name and where it stands; tap to try it */
-const ServerRow = ({ chip, onPress }: { chip: ServerChip; onPress: () => void }) => {
+const ServerRow = ({
+  chip,
+  seconds,
+  onPress,
+  onLayout,
+}: {
+  chip: ServerChip;
+  seconds: number;
+  onPress: () => void;
+  onLayout: (frame: LayoutRectangle) => void;
+}) => {
   const current = chip.state === 'current';
-  const state = chip.reason ? FAILURE_LABELS[chip.reason] : current ? 'loading…' : 'next';
+  const state = chip.reason ? FAILURE_LABELS[chip.reason] : current ? `getting sources · ${seconds} s` : 'next';
   return (
     <TVFocusWrapper
       testID="server-chip"
@@ -48,8 +86,10 @@ const ServerRow = ({ chip, onPress }: { chip: ServerChip; onPress: () => void })
       onPress={onPress}
       focusScale={1}
       focusBorderRadius={12}
+      onLayout={(event) => onLayout(event.nativeEvent.layout)}
       className="flex-row items-center justify-between rounded-xl px-3 py-2.5">
-      <Text className={cn('text-sm', current ? 'font-urbanist-semibold text-foreground' : 'text-foreground')}>
+      <Text
+        className={cn('font-urbanist text-sm', current ? 'font-urbanist-semibold text-foreground' : 'text-foreground')}>
         {chip.label}
       </Text>
       <Text
@@ -71,6 +111,7 @@ const ServerRow = ({ chip, onPress }: { chip: ServerChip; onPress: () => void })
 export const ServerStatusScreen = ({
   phase,
   title,
+  episodeName,
   poster,
   providerName,
   chips,
@@ -78,10 +119,13 @@ export const ServerStatusScreen = ({
   onBack,
   onPick,
   onRetry,
+  onDetails,
   changeProvider,
 }: {
   phase: ServerPhase;
   title?: string;
+  /** "S1 · EP 2", or a film's title: what won't play */
+  episodeName?: string;
   poster?: string;
   providerName: string;
   chips: ServerChip[];
@@ -90,11 +134,26 @@ export const ServerStatusScreen = ({
   onBack: () => void;
   onPick: (name: string) => void;
   onRetry?: () => void;
-  changeProvider: ReactNode;
+  /** Opens the error log (Settings › Developer), where each server's own error is */
+  onDetails?: () => void;
+  /** Asked to take the TV focus when there's no Try again to take it */
+  changeProvider: (tvFocus: boolean) => ReactNode;
 }) => {
   const { accent } = useCurrentTheme();
   const current = chips.findIndex((chip) => chip.state === 'current');
   const lastFailed = [...chips].reverse().find((chip) => chip.reason);
+  const seconds = useElapsedSeconds(`${phase}|${chips[current]?.name ?? ''}`);
+  // The server being tried, or the last one tried once they've all failed, stays in view as the rotation moves down a
+  // list longer than the card
+  const followed = (chips[current] ?? lastFailed)?.name;
+  const listRef = useRef<ScrollViewInstance>(null);
+  const listHeight = useRef(0);
+  const rows = useRef(new Map<string, LayoutRectangle>());
+  const reveal = (name: string | undefined) => {
+    const row = name ? rows.current.get(name) : undefined;
+    if (row) listRef.current?.scrollTo({ y: Math.max(0, row.y + row.height / 2 - listHeight.current / 2) });
+  };
+  useEffect(() => reveal(followed), [followed]);
   const failure =
     phase === 'unavailable' ? describeError(error, { source: providerName, what: 'this episode' }) : undefined;
   const heading = {
@@ -103,14 +162,17 @@ export const ServerStatusScreen = ({
         ? 'Getting servers…'
         : lastFailed
           ? `${lastFailed.label} didn’t start, trying ${chips[current]!.label}`
-          : `Starting ${chips[current]!.label}…`,
-    exhausted: 'No server worked for this episode',
+          : `Getting sources from ${chips[current]!.label}`,
+    exhausted: `${episodeName ?? 'This episode'} won’t play on ${providerName}`,
     unavailable: failure?.title ?? '',
     missing: notOnProvider(providerName).title,
   }[phase];
   const detail = {
-    finding: current >= 0 ? `Server ${current + 1} of ${chips.length} · usually takes a few seconds` : undefined,
-    exhausted: 'Try them again, or another extension.',
+    finding:
+      current >= 0
+        ? `Server ${current + 1} of ${chips.length} · ${seconds >= SLOW_SECONDS ? 'some sites take up to a minute' : 'usually takes a few seconds'}`
+        : undefined,
+    exhausted: `All ${chips.length} servers were tried. Try them again, or another extension.`,
     unavailable: failure?.message,
     missing: notOnProvider(providerName).detail,
   }[phase];
@@ -133,10 +195,10 @@ export const ServerStatusScreen = ({
           </Text>
         ) : null}
       </HUXStack>
-      <View className="flex-1 items-center justify-center px-4">
+      <View className="flex-1 items-center justify-center px-4 pb-4">
         <HUYStack
           role={phase === 'finding' ? 'status' : 'alert'}
-          className="w-full max-w-md gap-3.5 rounded-[18px] bg-surface p-5">
+          className="max-h-full w-full max-w-md gap-3.5 rounded-[18px] bg-surface p-5">
           <HUXStack className="items-center gap-3">
             {phase === 'finding' && <ActivityIndicator size="small" color={accent} />}
             <HUYStack className="flex-1 gap-0.5">
@@ -145,19 +207,42 @@ export const ServerStatusScreen = ({
             </HUYStack>
           </HUXStack>
           {showServers && (
-            <HUYStack className="gap-0.5">
+            // A long list scrolls in the card, so the heading and the buttons stay on screen. Padded for the TV focus
+            // ring, which the scroll view clips at its edges
+            <ScrollView
+              ref={listRef}
+              onLayout={(event) => {
+                listHeight.current = event.nativeEvent.layout.height;
+              }}
+              className="-mx-1.5"
+              style={{ flexGrow: 0, flexShrink: 1 }}
+              contentContainerClassName="gap-0.5 p-1.5">
               {chips.map((chip) => (
-                <ServerRow key={chip.name} chip={chip} onPress={() => onPick(chip.name)} />
+                <ServerRow
+                  key={chip.name}
+                  chip={chip}
+                  seconds={seconds}
+                  onPress={() => onPick(chip.name)}
+                  onLayout={(frame) => {
+                    rows.current.set(chip.name, frame);
+                    if (chip.name === followed) reveal(chip.name);
+                  }}
+                />
               ))}
-            </HUYStack>
+            </ScrollView>
           )}
           <HUXStack className="flex-wrap items-center gap-2.5">
             {canRetry && (
-              <Button testID="server-status-retry" size="sm" variant="primary" hasTVPreferredFocus onPress={onRetry}>
-                <Button.Label className="font-urbanist-semibold">Try again</Button.Label>
+              <Button testID="server-status-retry" size="sm" variant="primary" ref={focusOnMount} onPress={onRetry}>
+                <Button.Label className="font-urbanist">Try again</Button.Label>
               </Button>
             )}
-            {changeProvider}
+            {changeProvider(!canRetry)}
+            {onDetails && (phase === 'exhausted' || phase === 'unavailable') && (
+              <Button testID="server-status-details" size="sm" variant="ghost" onPress={onDetails}>
+                <Button.Label className="font-urbanist">Details</Button.Label>
+              </Button>
+            )}
           </HUXStack>
         </HUYStack>
       </View>
@@ -182,6 +267,7 @@ export const ServerLoadingOverlay = ({
     return () => clearTimeout(timer);
   }, [notice]);
   const showNotice = !loading && !!notice && expiredNotice !== notice;
+  const seconds = useElapsedSeconds(label, loading);
   // Unmounted rather than faded out: Android picture-in-picture hides and restores the app's views, and an
   // opacity-hidden overlay comes back visible afterwards
   if (!loading && !showNotice) return null;
@@ -194,7 +280,9 @@ export const ServerLoadingOverlay = ({
         ) : (
           <IoniconsIcon name="checkmark-circle" size={16} color="white" />
         )}
-        <Text className="font-urbanist text-sm text-white">{loading ? label : notice}</Text>
+        <Text className="font-urbanist text-sm text-white" style={{ fontVariant: ['tabular-nums'] }}>
+          {loading ? (seconds > 0 ? `${label} · ${seconds} s` : label) : notice}
+        </Text>
       </HUXStack>
     </VideoPlayer.Overlay>
   );

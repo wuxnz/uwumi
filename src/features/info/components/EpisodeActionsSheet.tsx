@@ -1,6 +1,6 @@
 import React, { memo, useCallback, useMemo, useState } from 'react';
-import { ActivityIndicator, Linking, Platform, ScrollView, Text, View } from 'react-native';
-import { serverDisplayName, type IEpisodeServer } from 'react-native-consumet';
+import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
+import { serverDisplayName, type IEpisodeServer } from 'react-native-consumet/core';
 import { resumeAt, useWatchProgressStore } from '@/stores/useWatchProgressStore';
 import { episodeTarget, useEpisodeServers, useEpisodeSources } from '@/api/watchQueries';
 import { useLastServerStore, lastServerKey } from '@/stores/useLastServerStore';
@@ -16,9 +16,8 @@ import {
 } from '@/utils/episodes';
 import { useMediaInfo, useShownTitle } from '@/api/infoQueries';
 import { focusOnMount, isTV } from '@/utils/tv';
-import { openVideoInOtherApp, shareMedia } from '@/lib/share';
+import { openStreamInOtherApp, openVideoInOtherApp, shareMedia } from '@/lib/share';
 import { useProviderName, useProviderSelectionStore } from '@/stores/useProviderStore';
-import * as IntentLauncher from 'expo-intent-launcher';
 import { HUXStack, HUYStack, RippleButton } from '@/components/ui/ui-primitives';
 import { BottomSheet } from '@/components/native/sheet/BottomSheet';
 import { IoniconsIcon } from '@/components/ui/Icons';
@@ -126,8 +125,9 @@ const ListState = ({
 const EpisodeActionsSheet: React.FC<EpisodeActionsSheetProps> = memo(
   ({ open, onOpenChange, episode, context, startAt }) => {
     const { mediaType, provider, type } = context;
-    const episodeProgress = useWatchProgressStore((state) =>
-      episode?.uniqueId ? state.progresses[episode.uniqueId] : undefined,
+    // Only what it shows: the whole entry changes with every progress save while the episode plays
+    const isCompleted = useWatchProgressStore((state) =>
+      episode?.uniqueId ? (state.progresses[episode.uniqueId]?.isCompleted ?? false) : false,
     );
     const providerName = useProviderName(mediaType, provider);
     const rememberedServer = useLastServerStore((state) => state.servers[lastServerKey(mediaType, provider)]);
@@ -193,59 +193,28 @@ const EpisodeActionsSheet: React.FC<EpisodeActionsSheetProps> = memo(
 
     const handleOpenWithQuality = useCallback(
       async (videoUrl: string) => {
-        const subtitles = data?.subtitles ?? [];
-        const hasSubtitles = subtitles.length > 0;
-        const extras: Record<string, any> = {
-          title: episode ? episodeTitle(episode) : 'Episode',
-          position: episode?.uniqueId ? Math.floor(resumeAt(episode.uniqueId) * 1000) : 0,
-          return_result: true,
-          filename: episode?.title?.toLowerCase().replace(/\s/g, ' ') || episodeTitle,
-        };
-
-        if (hasSubtitles) {
-          const subtitleUrls = subtitles.map((sub) => sub.uri);
-          const subtitleNames = subtitles.map((sub) => sub.title);
-
-          if (subtitleUrls.length > 0) {
-            extras['subs'] = subtitleUrls;
-            extras['subs.enable'] = subtitleUrls;
-            extras['subs.name'] = subtitleNames;
-            extras['subs.filename'] = subtitleUrls;
-            extras['subtitle'] = subtitleUrls[0];
-            extras['subtitles_location'] = subtitleUrls[0];
-          }
-        }
-
         const uniqueId = episode?.uniqueId;
-
-        let result: IntentLauncher.IntentLauncherResult | null = null;
-        try {
-          if (Platform.OS === 'android') {
-            result = await IntentLauncher.startActivityAsync('android.intent.action.VIEW', {
-              data: videoUrl,
-              type: 'video/*',
-              flags: 1,
-              extra: extras,
-            });
-          } else if (Platform.OS === 'ios') {
-            await Linking.openURL(videoUrl);
-          }
-        } catch (e) {
+        // Worked out before the try: the React Compiler skips a component with a conditional inside one
+        const request = {
+          url: videoUrl,
+          title: episode ? episodeTitle(episode) : 'Episode',
+          subtitles: data?.subtitles,
+          startAt: uniqueId ? resumeAt(uniqueId) : 0,
+        };
+        const failed = (e: unknown) => {
           console.error('❌ Error opening external player:', e);
           const message = String((e as Error).message || 'Unknown error');
           toast.show({ variant: 'danger', label: 'Failed to open external player', description: message });
+        };
+        let played: Awaited<ReturnType<typeof openStreamInOtherApp>> = null;
+        try {
+          played = await openStreamInOtherApp(request);
+        } catch (e) {
+          failed(e);
           return;
         }
-
-        // VLC and MX Player report where playback stopped, in ms
-        const played = result?.extra as
-          | { extra_position?: number; position?: number; extra_duration?: number; duration?: number }
-          | undefined;
-        const position = played?.extra_position ?? played?.position;
-        const duration = played?.extra_duration ?? played?.duration;
-        if (position && duration && uniqueId) {
-          useWatchProgressStore.getState().savePlayback(uniqueId, position / 1000, duration / 1000);
-        }
+        if (played && uniqueId)
+          useWatchProgressStore.getState().savePlayback(uniqueId, played.position, played.duration);
         onOpenChange(false);
       },
       [onOpenChange, data, episode, toast],
@@ -307,9 +276,6 @@ const EpisodeActionsSheet: React.FC<EpisodeActionsSheetProps> = memo(
       if (!selectedServer) setShouldFetchSources(false);
       setSelectedServer(null);
     }, [selectedServer]);
-
-    const progress = episodeProgress ?? null;
-    const isCompleted = progress?.isCompleted ?? false;
 
     const videoSources = data?.sources ?? [];
 

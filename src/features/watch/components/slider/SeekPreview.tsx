@@ -6,6 +6,8 @@ import { formatTime } from '@/utils/format';
 import { useSeekPreviewStore, type SeekPreviewSource } from '@/features/watch/stores/useSeekPreviewStore';
 import { findCue, loadThumbnailVtt } from '@/utils/seekPreview';
 import { FONT } from '@/lib/fonts';
+import Animated from 'react-native-reanimated';
+import { fadeIn, fadeOut } from '@/utils/motion';
 
 const TILE_WIDTH = 160;
 
@@ -42,7 +44,7 @@ export const SeekPreview = ({ time, duration }: { time: number | null; duration:
       style={StyleSheet.absoluteFill}
       onLayout={(event) => setTrackWidth(event.nativeEvent.layout.width)}>
       {cue && (
-        <View style={[styles.bubble, { left }]}>
+        <Animated.View entering={fadeIn} exiting={fadeOut} style={[styles.bubble, { left }]}>
           <View style={[styles.tile, { height: cue.h * scale }]}>
             <Image
               source={{ uri: cue.uri, headers: source?.headers }}
@@ -57,7 +59,7 @@ export const SeekPreview = ({ time, duration }: { time: number | null; duration:
             />
           </View>
           <Text style={styles.time}>{formatTime(time!)}</Text>
-        </View>
+        </Animated.View>
       )}
     </View>
   );

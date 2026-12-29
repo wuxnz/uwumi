@@ -1,15 +1,18 @@
-import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
+import React, { useEffect, useEffectEvent, useMemo, useRef, useState, useCallback } from 'react';
 import { useWindowDimensions, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MediaType, SubtitleTrack } from '@/constants/types';
-import { IAnimeInfo, serverDisplayName } from 'react-native-consumet';
+import { IAnimeInfo, serverDisplayName } from 'react-native-consumet/core';
 import { queryError, WAITING_FOR_CONNECTION } from '@/utils/errors';
 import { useIsOnline } from '@/lib/network';
-import { HUXStack, ThemedView } from '@/components/ui/ui-primitives';
+import { ThemedView } from '@/components/ui/ui-primitives';
 import { IoniconsIcon, MaterialIconsIcon } from '@/components/ui/Icons';
-import { PlayerOverlay, SkipSlot, type UpNext } from '@/features/watch/components/PlayerOverlay';
+import { PlaybackInfo, PlayerOverlay, SkipSlot, type UpNext } from '@/features/watch/components/PlayerOverlay';
 import { PlayerControls } from '@/features/watch/components/PlayerControls';
 import { PlayerCastButton, useCastPlayback } from '@/features/watch/components/Cast';
 import { EpisodesPanel } from '@/features/watch/components/EpisodesPanel';
+import { usePlayerRotates } from '@/features/watch/components/AppVideoProvider';
+import { TVGoToEpisode } from '@/features/watch/components/TVGoToEpisode';
 import {
   AddSubtitlesItem,
   AddSubtitlesViews,
@@ -24,21 +27,29 @@ import {
   type ServerPhase,
 } from '@/features/watch/components/ServerStatus';
 import { ServerMenuItem, ServerMenuView } from '@/features/watch/components/ServerMenu';
-import { SubtitleStyleItem, SubtitleStyleViews } from '@/features/watch/components/SubtitleStyleMenu';
+import { MenuRow } from '@/features/watch/components/MenuRow';
+import { openStreamInOtherApp, openVideoInOtherApp } from '@/lib/share';
+import {
+  SubtitleStyleItem,
+  SubtitleStylePanel,
+  useSubtitleStylePanel,
+} from '@/features/watch/components/SubtitleStyleMenu';
 import { pickedSubtitleTrack } from '@/features/watch/subtitleFile';
 import ProviderSelection from '@/features/watch/components/ProviderSelection';
 import { useQueryClient } from '@tanstack/react-query';
-import { useFocusEffect, useIsFocused, useNavigation, useRouter } from 'expo-router';
+import { useFocusEffect, useIsFocused, useNavigation, useRouter, type NativeStackNavigationProp } from 'expo-router';
+import RNOrientationDirector, { Orientation } from 'react-native-orientation-director';
 import { useNowPlayingStore } from '@/stores/useEpisodesStore';
 import {
   episodeLabel,
   episodeNumber as numberOf,
   getAdjacentEpisodes,
   playerTitle,
+  seasonEpisodeLabel,
   type EpisodeContext,
   type EpisodeItem,
 } from '@/utils/episodes';
-import { episodeWatchHref, infoHref, useWatchParams, watchHref } from '@/utils/routes';
+import { episodeWatchHref, infoHref, SETTINGS_SCREENS, useWatchParams, watchHref } from '@/utils/routes';
 import { infoTitle, isMovieType } from '@/utils/media';
 import { useEpisodeList } from '@/hooks/useEpisodeList';
 import {
@@ -49,7 +60,8 @@ import {
   canSearchExternalSubtitles,
 } from '@/api/watchQueries';
 import { isWatchedPercent, resumeAt, useWatchProgressStore } from '@/stores/useWatchProgressStore';
-import { useServerPlayback } from '@/features/watch/hooks/useServerRotation';
+import { prefetchFirstAttempt, useServerPlayback, type ServerFailure } from '@/features/watch/hooks/useServerRotation';
+import { recordIssue } from '@/stores/useErrorLogStore';
 import { useBackHandler } from '@/hooks/useBackHandler';
 import { useMediaInfo } from '@/api/infoQueries';
 import { useContinueWatchingStore } from '@/stores/useContinueWatchingStore';
@@ -78,6 +90,13 @@ import {
 import { useTitleLanguage } from '@/hooks/useTitleLanguage';
 import { FONT } from '@/lib/fonts';
 
+// The player's errors for a video the device can't decode (Media3's decoder and container codes, its format check)
+// or open (AVFoundation's -11828 and -11829, as for an MKV on iOS): another try of the same file can't help
+const UNSUPPORTED_VIDEO =
+  /ERROR_CODE_DECOD|ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED|NO_EXCEEDS_CAPABILITIES|NO_UNSUPPORTED_TYPE|AVFoundationErrorDomain -1182[89]/;
+
+const failureOf = (message: string): ServerFailure => (UNSUPPORTED_VIDEO.test(message) ? 'unsupported' : 'playback');
+
 const Watch = () => {
   const router = useRouter();
   const params = useWatchParams();
@@ -105,8 +124,9 @@ const Watch = () => {
   const autoPip = usePlayerSettingsStore((state) => state.autoPip);
   const focused = useIsFocused();
   const { enterFullscreen, exitFullscreen } = useFullscreen();
-  const navigation = useNavigation();
+  const navigation = useNavigation<NativeStackNavigationProp<Record<string, object | undefined>>>();
   const [episodesOpen, setEpisodesOpen] = useState(false);
+  const stylePanel = useSubtitleStylePanel();
   const openEpisodes = useCallback(() => setEpisodesOpen(true), []);
   const closeEpisodes = useCallback(() => setEpisodesOpen(false), []);
 
@@ -199,22 +219,14 @@ const Watch = () => {
     if (hasNext) openEpisode(nextEpisode);
   }, [hasNext, nextEpisode, openEpisode]);
 
-  // The watch screen is always fullscreen. Changing episode replaces the route, so only leaving the screen exits
-  // fullscreen; otherwise every episode would rotate to portrait and back.
+  // The watch screen is fullscreen until it leaves. Changing episode replaces the route, so only leaving the screen
+  // exits fullscreen; otherwise every episode would rotate to portrait and back.
   const leavingRef = useRef(false);
-  const wasFullscreenRef = useRef(false);
-  useEffect(() => {
-    if (fullscreen) {
-      wasFullscreenRef.current = true;
-    } else if (!leavingRef.current) {
-      if (wasFullscreenRef.current) goBack();
-      else enterFullscreen();
-    }
-  }, [fullscreen, enterFullscreen, goBack]);
-  const exitFullscreenRef = useRef(exitFullscreen);
-  useEffect(() => {
-    exitFullscreenRef.current = exitFullscreen;
+  const keepFullscreen = useEffectEvent((isFullscreen: boolean) => {
+    if (!isFullscreen && !leavingRef.current) enterFullscreen();
   });
+  useEffect(() => keepFullscreen(fullscreen), [fullscreen]);
+  const leaveFullscreen = useEffectEvent(() => exitFullscreen());
   // expo-router 58 has no beforeRemove event. By unmount the state shows where we went: another watch route means
   // the episode was replaced (stay in fullscreen); this route on top is React's dev remount
   useEffect(
@@ -222,14 +234,74 @@ const Watch = () => {
       const state = navigation.getState();
       if (state?.routes[state.index]?.name === 'watch/[mediaType]') return;
       leavingRef.current = true;
-      exitFullscreenRef.current();
+      leaveFullscreen();
     },
     [navigation],
   );
 
+  // Details opens the error log upright, and the player turns back to landscape as it shows again
+  const rotates = usePlayerRotates();
+  const uprightRef = useRef(false);
+  const openDetails = () => {
+    if (rotates) {
+      uprightRef.current = true;
+      RNOrientationDirector.lockTo(Orientation.portrait);
+    }
+    router.push(SETTINGS_SCREENS.developer.href);
+  };
+
+  // Leaving turns a phone back to portrait. Turned as this screen closed, it drew the player for portrait (Android) or
+  // the screen below for landscape (iOS) during the turn, so the screen goes black and turns first, as other video apps
+  // do, then closes onto an upright screen. Back leaves this way too: the toolkit lets it through (`backExitsFullscreen`)
+  const [leaving, setLeaving] = useState<'cover' | 'turn' | null>(null);
+  const leave = () => {
+    if (leaving) return;
+    if (!rotates) {
+      goBack();
+      return;
+    }
+    setLeaving('cover');
+    // The cover is drawn a frame after React commits it
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        leavingRef.current = true;
+        exitFullscreen();
+        setLeaving('turn');
+      }),
+    );
+  };
+  // The screen below follows the window and the insets again once it's focused, so it shows once the window is upright
+  // and the status bar is back (Android reports the bar a few frames after the turn), or after a second
+  const { width: windowWidth, height: windowHeight } = useWindowDimensions();
+  const { top: topInset } = useSafeAreaInsets();
+  const settled = leaving === 'turn' && windowHeight >= windowWidth && topInset > 0;
+  const wentBackRef = useRef(false);
+  const goBackOnce = useEffectEvent(() => {
+    if (wentBackRef.current) return;
+    wentBackRef.current = true;
+    goBack();
+  });
+  useEffect(() => {
+    if (leaving !== 'turn') return;
+    if (settled) {
+      goBackOnce();
+      return;
+    }
+    const timer = setTimeout(goBackOnce, 1000);
+    return () => clearTimeout(timer);
+  }, [leaving, settled]);
+  useBackHandler(!isTV && focused, () => {
+    leave();
+    return true;
+  });
+  const leavingCover = leaving && <View className="absolute inset-0 bg-black" style={{ zIndex: 10001 }} />;
+
   useFocusEffect(
     useCallback(() => {
-      if (uniqueId) useNowPlayingStore.getState().setCurrentUniqueId(uniqueId);
+      if (uprightRef.current) {
+        uprightRef.current = false;
+        RNOrientationDirector.lockTo(Orientation.landscape);
+      }
       if (playingSeason >= 0) setSeason(playingSeason);
       return () => {
         // The next episode's screen may have taken over already, as replacing the route focuses it first
@@ -239,8 +311,16 @@ const Watch = () => {
       };
     }, [uniqueId, playingSeason, setSeason]),
   );
+  // The info page still shows while this screen comes in, so the episode is marked as playing only once it's covered:
+  // marked on focus, its row turned into the taller "playing" card mid-transition
+  useEffect(
+    () =>
+      navigation.addListener('transitionEnd', ({ data }) => {
+        if (!data.closing && uniqueId) useNowPlayingStore.getState().setCurrentUniqueId(uniqueId);
+      }),
+    [navigation, uniqueId],
+  );
 
-  const { width: windowWidth } = useWindowDimensions();
   const dub = useProviderSelectionStore((state) => state.dub);
   const target = useMemo(
     () =>
@@ -254,6 +334,20 @@ const Watch = () => {
     [mediaType, currentProvider, activeEpisodeId, dub, activeMediaId],
   );
   const playback = useServerPlayback(target, !waitingForList && !localUri);
+  const nextDownloaded = !!useDownloadedFileUri(nextEpisode?.uniqueId);
+  const nextTarget =
+    nextEpisode?.id && !nextDownloaded
+      ? episodeTarget({
+          mediaType,
+          provider: currentProvider,
+          episodeId: nextEpisode.id,
+          mediaId: activeMediaId,
+          dub,
+        })
+      : undefined;
+  // The next episode's stream is fetched this long before the end (Settings › Player), so it plays as it opens
+  const prefetchNextSeconds = usePlayerSettingsStore((state) => state.prefetchNextSeconds);
+  const prefetchedRef = useRef<string | null>(null);
   const { serversQuery, rotation } = playback;
   const serverNames = useMemo(() => playback.servers.map((server) => server.name), [playback.servers]);
   const serverLabels = useMemo(() => {
@@ -312,6 +406,11 @@ const Watch = () => {
   const [addedSubtitles, setAddedSubtitles] = useState<SubtitleTrack[]>([]);
   const pendingTrackUriRef = useRef<string | null>(null);
   const { textTracks: captionTracks, setTextTrack } = useSettings();
+  // Hard-subbed HLS still lists the unnamed, empty caption track ExoPlayer assumes, so only files and the stream's own
+  // tracks with a language count as subtitles to style (the list's Off entry is neither)
+  const hasSubtitles = captionTracks.some(
+    (track) => track.source === 'file' || (track.source === 'native' && !!track.language),
+  );
   const queryClient = useQueryClient();
 
   // The toolkit picks a track whenever it relists the subtitle files, so the added one goes on after that
@@ -376,6 +475,15 @@ const Watch = () => {
       if (!uniqueId || !(seekableDuration > 0) || savedBucketRef.current === bucket) return;
       savedBucketRef.current = bucket;
       savePlayback(uniqueId, currentTime, seekableDuration);
+      if (
+        nextTarget &&
+        prefetchNextSeconds > 0 &&
+        seekableDuration - currentTime <= prefetchNextSeconds &&
+        prefetchedRef.current !== uniqueId
+      ) {
+        prefetchedRef.current = uniqueId;
+        prefetchFirstAttempt(nextTarget);
+      }
       // Again on finishing, by when the episode list (and so whether there's a next one) has loaded
       const recordKey = `${uniqueId}:${isWatchedPercent((currentTime / seekableDuration) * 100)}`;
       if (recordedEpisodeRef.current !== recordKey) {
@@ -383,7 +491,7 @@ const Watch = () => {
         rememberEpisode();
       }
     },
-    [uniqueId, savePlayback, rememberEpisode],
+    [uniqueId, savePlayback, rememberEpisode, nextTarget, prefetchNextSeconds],
   );
 
   const videoTracks = useMemo(() => {
@@ -415,6 +523,8 @@ const Watch = () => {
     data?.sources?.find((s) => s.quality === 'auto' || s.quality === 'default')?.url ||
     '';
   const sourceHeaders = localUri ? undefined : data?.headers;
+  const sourceIsHls =
+    !localUri && (!!data?.sources?.find((s) => s.url === source)?.isM3U8 || /\.m3u8(\?|$)/i.test(source));
 
   const downloadedThumbnails = useDownloadedThumbnailsUri(localUri ? uniqueId : undefined);
   const providerThumbnails = data?.thumbnails;
@@ -433,7 +543,7 @@ const Watch = () => {
   useCastPlayback({
     url: source,
     headers: sourceHeaders,
-    hls: !localUri && (!!data?.sources?.find((s) => s.url === source)?.isM3U8 || /\.m3u8(\?|$)/i.test(source)),
+    hls: sourceIsHls,
     subtitles: subtitleTracks,
     title,
     subtitle: isMovieType(type) ? undefined : `Episode ${episodeNumber}`,
@@ -444,18 +554,22 @@ const Watch = () => {
 
   // react-native-video sends the source's headers with each file, so they have none of their own; a file without a
   // known format is read by its extension
+  // The extension's own tracks say where they come from ("English · AniKoto"); OpenSubtitles' and added files' titles
+  // already do
+  const providerTrackUris = useMemo(() => new Set(data?.subtitles?.map((track) => track.uri)), [data?.subtitles]);
+  const providerName = useProviderName(mediaType, currentProvider);
   const subtitleFiles = useMemo(
     () =>
       subtitleTracks.map(
         (track) =>
           ({
-            label: track.title,
+            label: providerTrackUris.has(track.uri) ? `${track.title} · ${providerName}` : track.title,
             language: track.language,
             type: track.format ?? 'auto',
             uri: track.uri,
           }) as SubtitleFile,
       ),
-    [subtitleTracks],
+    [subtitleTracks, providerTrackUris, providerName],
   );
 
   // Listed above "Off" in the Subtitles menu
@@ -509,6 +623,44 @@ const Watch = () => {
     [queryClient, subtitleSearch, addSubtitleTracks],
   );
 
+  // Another player takes over from here; VLC and MX Player report where they stopped, which is saved
+  const openInOtherApp = useCallback(async () => {
+    player?.pause();
+    const episodeName = seasonEpisodeLabel(seasonNumber, episodeNumber);
+    const name = isMovieType(type) ? (shownTitle ?? 'Video') : `${shownTitle ?? ''} · ${episodeName}`;
+    try {
+      if (localUri) {
+        await openVideoInOtherApp(localUri, name);
+        return;
+      }
+      const played = await openStreamInOtherApp({
+        url: source,
+        title: name,
+        subtitles: subtitleTracks,
+        startAt: playheadRef.current,
+      });
+      // Nested: the React Compiler skips a component with a logical expression inside a try block
+      if (played) {
+        if (uniqueId) savePlayback(uniqueId, played.position, played.duration);
+      }
+    } catch (error) {
+      console.warn("Couldn't open another player:", error);
+      toast.show({ variant: 'danger', label: 'No app could open this video' });
+    }
+  }, [
+    player,
+    type,
+    shownTitle,
+    seasonNumber,
+    episodeNumber,
+    localUri,
+    source,
+    subtitleTracks,
+    uniqueId,
+    savePlayback,
+    toast,
+  ]);
+
   // Why no server can be tried: the episode list or the server list failed, or there's no connection
   const online = useIsOnline();
   const statusError = missingOnProvider
@@ -530,7 +682,6 @@ const Watch = () => {
               ? 'playing'
               : 'loading';
 
-  const providerName = useProviderName(mediaType, currentProvider);
   const chips = useMemo<ServerChip[]>(
     () =>
       rotation.order.map((name) => ({
@@ -551,37 +702,57 @@ const Watch = () => {
         <ServerStatusScreen
           phase={phase}
           title={shownTitle}
+          episodeName={isMovieType(type) ? shownTitle : seasonEpisodeLabel(seasonNumber, episodeNumber)}
           poster={poster}
           error={statusError}
           providerName={providerName}
           chips={chips}
-          onBack={goBack}
+          onBack={leave}
           onPick={rotation.pick}
           onRetry={
             phase === 'unavailable'
               ? () => (missingOnProvider ? refetchList() : serversQuery.refetch())
               : rotation.retryAll
           }
-          changeProvider={<ProviderSelection mediaType={mediaType} isDubbed={params.isDubbed} size="sm" />}
+          onDetails={openDetails}
+          changeProvider={(tvFocus) => (
+            <ProviderSelection mediaType={mediaType} isDubbed={params.isDubbed} size="sm" tvFocus={tvFocus} />
+          )}
         />
+        {leavingCover}
       </ThemedView>
     );
   }
 
   // The player's pieces, shared by the phones' `PlayerControls` (the redesign) and TV's toolkit `DefaultLayout`
   const playerTitleText = isMovieType(type) ? shownTitle : playerTitle(shownTitle ?? '', seasonNumber, episodeNumber);
-  const playerSubtitle = [!isMovieType(type) && listedEpisode?.title, localUri && 'Downloaded']
+  // Phones name a download under the title; TV's controls show the source on their own line (`PlaybackInfo`)
+  const playerSubtitle = [!isMovieType(type) && listedEpisode?.title, !isTV && localUri && 'Downloaded']
     .filter(Boolean)
     .join(' · ');
+  const playbackSource = localUri
+    ? 'Downloaded · works offline'
+    : rotation.attempt
+      ? labelOf(rotation.attempt.server)
+      : undefined;
   const pinSubtitleTrack = (track: PlayerSubtitleTrack) =>
     typeof track.uri === 'string' && addedTrackUris.has(track.uri);
   const settingsSlots = {
     beforeSubtitleTracks: (
       <>
         {!isTV && <AddSubtitlesItem canSearch={canSearchSubtitles} onAddFile={addSubtitleFile} />}
-        <SubtitleStyleItem />
+        {hasSubtitles && <SubtitleStyleItem onOpen={stylePanel.show} />}
       </>
     ),
+    afterMenuItems: !isTV ? (
+      <MenuRow
+        testID="video-settings-open-in-other-app"
+        title="Open in another app"
+        value=""
+        icon="open-outline"
+        onPress={() => void openInOtherApp()}
+      />
+    ) : undefined,
     beforeMenuItems: serverNames.length ? (
       <ServerMenuItem current={rotation.attempt ? labelOf(rotation.attempt.server) : undefined} />
     ) : undefined,
@@ -595,7 +766,6 @@ const Watch = () => {
           onPick={pickServer}
         />
         {!isTV && canSearchSubtitles && <AddSubtitlesViews onAddFile={addSubtitleFile} onSearch={searchSubtitles} />}
-        <SubtitleStyleViews />
       </>
     ),
   };
@@ -603,22 +773,21 @@ const Watch = () => {
     <BaseIconButton
       testID="watch-back"
       accessibilityLabel="Back"
-      onTap={goBack}
+      onTap={leave}
       IconComponent={() => <IoniconsIcon name="chevron-back" size={26} color="white" />}
     />
   );
-  const playerActions = (
-    <>
-      <PlayerCastButton />
-      <BaseIconButton
-        testID="watch-episodes"
-        accessibilityLabel="Episodes"
-        onTap={openEpisodes}
-        IconComponent={() => <MaterialIconsIcon name="video-library" size={24} color="white" />}
-      />
-    </>
+  const episodesButton = (
+    <BaseIconButton
+      testID="watch-episodes"
+      accessibilityLabel="Episodes"
+      onTap={openEpisodes}
+      IconComponent={() => <MaterialIconsIcon name="video-library" size={24} color="white" />}
+    />
   );
-  const skipSlot = <SkipSlot skipTimes={skipTimes} skipForward={skipForward} />;
+  const skipSlot = (
+    <SkipSlot skipTimes={skipTimes} skipForward={skipForward} upNext={upNext} onNext={handleNextEpisode} />
+  );
   const previousButton = (
     <BaseIconButton
       testID="watch-previous"
@@ -650,18 +819,20 @@ const Watch = () => {
           poster: { source: { uri: poster }, resizeMode: 'contain' },
           autoEnterPictureInPicture: !isTV && focused && isPlaying && autoPip,
         }}
-        setup={(video) => {
-          video.mixAudioMode = 'mixWithOthers';
-        }}
         events={{
           onProgress: handleProgress,
-          onError: () => {
+          onError: (error) => {
+            recordIssue('error', 'player', [
+              `${providerName} · ${localUri ? 'downloaded file' : rotation.attempt ? labelOf(rotation.attempt.server) : 'no server'} failed (${error.code}):`,
+              error.message,
+            ]);
             if (localUri) {
               console.error('❌ The downloaded file would not play, streaming instead:', localUri);
+              toast.show({ label: 'This download won’t play', description: 'Streaming the episode instead' });
               setDownloadFailed(true);
               return;
             }
-            playback.onError(playheadRef.current);
+            playback.onError(playheadRef.current, failureOf(error.message));
           },
           onLoad: ({ duration }) => {
             const resume = playback.onLoad();
@@ -675,6 +846,7 @@ const Watch = () => {
         customVideoTracks={videoTracks}
         source={{
           uri: source,
+          type: sourceIsHls ? 'm3u8' : undefined,
           headers: sourceHeaders,
           externalSubtitles: subtitleFiles,
           // Progressive files (VegaMovies' MKVs) only: HLS and sources with subtitle files aren't cached
@@ -701,13 +873,10 @@ const Watch = () => {
             slots={{
               ...settingsSlots,
               beforeTitle: backButton,
-              beforeMuteButton: playerActions,
-              beforeProgressBar: (
-                <HUXStack>
-                  <View className="flex-1 w-full" />
-                  {skipSlot}
-                </HUXStack>
-              ),
+              beforeSubtitleToggleButton: <PlayerCastButton />,
+              afterTimeDisplay: <PlaybackInfo source={playbackSource} />,
+              beforeMuteButton: episodesButton,
+              beforeProgressBar: skipSlot,
               beforeCenterPlayButton: previousButton,
               afterCenterPlayButton: nextButton,
             }}
@@ -721,7 +890,12 @@ const Watch = () => {
             pinSubtitleTrack={pinSubtitleTrack}
             settings={settingsSlots}
             back={backButton}
-            actions={playerActions}
+            actions={
+              <>
+                <PlayerCastButton />
+                {episodesButton}
+              </>
+            }
             aboveBar={skipSlot}
             previous={previousButton}
             next={nextButton}
@@ -733,7 +907,9 @@ const Watch = () => {
           label={
             localUri
               ? 'Loading the download'
-              : `Loading ${rotation.attempt ? labelOf(rotation.attempt.server) : ''} · ${position} of ${rotation.order.length}`
+              : rotation.attempt?.reloads
+                ? `Reconnecting to ${labelOf(rotation.attempt.server)}`
+                : `Starting ${rotation.attempt ? labelOf(rotation.attempt.server) : ''} · ${position} of ${rotation.order.length}`
           }
           notice={rotation.switched && rotation.attempt ? switchNotice(rotation.attempt.server) : undefined}
         />
@@ -754,6 +930,16 @@ const Watch = () => {
           onSelect={openEpisode}
         />
       </PerfProfiler>
+      <SubtitleStylePanel panel={stylePanel} />
+      {isTV && (
+        <TVGoToEpisode
+          episodes={episodes}
+          currentUniqueId={uniqueId}
+          enabled={phase === 'playing' && !episodesOpen && !stylePanel.open}
+          onOpen={openEpisode}
+        />
+      )}
+      {leavingCover}
     </ThemedView>
   );
 };

@@ -1,10 +1,10 @@
 import { describe, expect, it, jest } from '@jest/globals';
-import { MediaStatus } from 'react-native-consumet';
+import { MediaStatus } from 'react-native-consumet/core';
 import { MediaType } from '@/constants/types';
 import { resultDetails } from './media';
 
 // babel-jest hoists this above the imports. The package loads its native module as it's imported; these tests need only its enums
-jest.mock('react-native-consumet', () => ({
+jest.mock('react-native-consumet/core', () => ({
   MediaStatus: { ONGOING: 'Ongoing', COMPLETED: 'Completed', NOT_YET_AIRED: 'Not yet aired' },
   MediaFormat: { TV: 'TV', MOVIE: 'MOVIE', ONA: 'ONA', OVA: 'OVA', SPECIAL: 'SPECIAL', MANGA: 'MANGA' },
   TvType: { TVSERIES: 'TV Series', MOVIE: 'Movie', ANIME: 'Anime' },

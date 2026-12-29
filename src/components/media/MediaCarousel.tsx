@@ -1,11 +1,11 @@
-import React, { memo, useCallback, useMemo } from 'react';
+import React, { memo, useCallback, useMemo, useState } from 'react';
 import { browseHref } from '@/utils/routes';
 import { Text, View } from 'react-native';
 import { useShownWindowDimensions } from '@/hooks/useShownWindowDimensions';
-import { CardRow, ROW, rowCardWidth } from '@/components/tv/TVRow';
+import { CardRow, cardsAcross, ROW, rowCardWidth } from '@/components/tv/TVRow';
 import { useRouter } from 'expo-router';
 import type { InfiniteData } from '@tanstack/react-query';
-import type { ISearch } from 'react-native-consumet';
+import type { ISearch } from 'react-native-consumet/core';
 import { SkeletonGroup } from '@/components/ui/heroui';
 import { Button } from '@/components/ui/Button';
 import { MediaFeedType, MediaType } from '@/constants/types';
@@ -75,6 +75,9 @@ export const MediaCarousel: React.FC<MediaCarouselProps> = memo(
       select: firstPage,
     });
     const isLoading = !isStatic && feedResult.isLoading && !feedResult.data;
+    // Only cards that replace the skeleton fade in, not a row that opens with cards (the feed cache, a tab opened later)
+    const [waited, setWaited] = useState(isLoading);
+    if (isLoading && !waited) setWaited(true);
     const error = isStatic ? null : feedResult.error;
     const items = useMemo(
       () =>
@@ -90,7 +93,7 @@ export const MediaCarousel: React.FC<MediaCarouselProps> = memo(
     const placeholder = isLoading ? (
       <SkeletonGroup isLoading animation={false}>
         <HUXStack className="overflow-hidden" style={{ paddingLeft: ROW.padding, gap: ROW.gap }}>
-          {Array.from({ length: Math.ceil(CARDS_PER_SCREEN) }).map((_, i) => (
+          {Array.from({ length: Math.ceil(cardsAcross(screenWidth, CARDS_PER_SCREEN)) }).map((_, i) => (
             <View key={i} style={{ width: cardWidth }} className={CARD_ASPECT_CLASS}>
               <SkeletonGroup.Item className="w-full h-full" style={{ borderRadius: CARD_RADIUS }} />
             </View>
@@ -127,6 +130,7 @@ export const MediaCarousel: React.FC<MediaCarouselProps> = memo(
           )
         }
         placeholder={placeholder}
+        fadeIn={waited}
         cardHeight={cardWidth * CARD_ASPECT + CARD_CAPTION_HEIGHT}
         items={items}
         keyExtractor={(item, index) => (item.id != null ? cardKey(item) : `fallback-${index}`)}

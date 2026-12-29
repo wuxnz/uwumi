@@ -1,4 +1,4 @@
-import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { memo, useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { FlashList, type FlashListRef, type ViewToken } from '@shopify/flash-list';
@@ -23,7 +23,7 @@ import { useDownloadStore } from '@/features/downloads/stores/useDownloadStore';
 import { continueLabel, useContinueTarget, useWatchedCount } from '@/features/info/hooks/useContinueTarget';
 import type { PageScroll } from '@/features/info/hooks/pageScroll';
 import { usePinnedStrip } from '@/features/info/hooks/usePinnedStrip';
-import { useEpisodeFilterStore, useShowFilters, type EpisodeFilters } from '@/stores/useEpisodeFilterStore';
+import { useEpisodeShowFilters, type EpisodeFilters } from '@/stores/useEpisodeFilterStore';
 import { useEpisodeSelectionStore, useIsSelecting } from '@/features/info/stores/useEpisodeSelectionStore';
 import { episodeKey } from '@/features/info/hooks/useSelectionActions';
 import { useCurrentTheme } from '@/hooks/useCurrentTheme';
@@ -31,9 +31,10 @@ import { useEpisodeList } from '@/hooks/useEpisodeList';
 import { useProviders, useProviderStore } from '@/stores/useProviderStore';
 import { useWatchProgressStore } from '@/stores/useWatchProgressStore';
 import { episodeNumber, type EpisodeItem } from '@/utils/episodes';
-import { isMovieType, nextAiringTime } from '@/utils/media';
+import { comingLabel, isMovieType, nextAiringTime } from '@/utils/media';
 import { episodeWatchHref, useInfoParams } from '@/utils/routes';
 import { isTV, tvFocusScrollProps } from '@/utils/tv';
+import { SIDE_PANE_WIDTH } from '@/utils/layout';
 import { AboutTab } from './AboutTab';
 import EpisodeActionsSheet from './EpisodeActionsSheet';
 import { EpisodeFilterSheet } from './EpisodeFilterSheet';
@@ -43,6 +44,8 @@ import { EpisodeStrip } from './EpisodeStrip';
 import { RANGE_SIZE, useEpisodeRanges, type EpisodeRange } from '@/features/info/hooks/useEpisodeRanges';
 import { GoToEpisodeSheet } from './GoToEpisodeSheet';
 import { InfoHeader } from './InfoHeader';
+import { HeaderFollowsScroll } from '@/modules/header-scroll/headerScroll';
+import { dropIn, liftOut, riseIn, sinkOut } from '@/utils/motion';
 
 type Tab = 'episodes' | 'about';
 type Row =
@@ -53,6 +56,7 @@ type Row =
   | { kind: 'failed' }
   | { kind: 'warning' }
   | { kind: 'no-match' }
+  | { kind: 'not-out' }
   | { kind: 'about' };
 
 // How long the info may load before the page suggests encrypted DNS
@@ -114,7 +118,9 @@ const SelectionHint = ({ top }: { top: number }) => {
   const selecting = useIsSelecting();
   if (!selecting) return null;
   return (
-    <View
+    <Animated.View
+      entering={dropIn}
+      exiting={liftOut}
       pointerEvents="none"
       className="absolute inset-x-0 flex-row items-center gap-2 px-4 py-2"
       style={{ top, backgroundColor: theme.screenBackground, zIndex: 20, elevation: 20 }}>
@@ -122,7 +128,7 @@ const SelectionHint = ({ top }: { top: number }) => {
       <Text className="font-urbanist flex-1 text-[13px] leading-[18px] text-muted">
         Long-press another episode to select everything between.
       </Text>
-    </View>
+    </Animated.View>
   );
 };
 
@@ -139,12 +145,23 @@ const InfoPageView = ({ scroll }: { scroll: PageScroll }) => {
   // A network that blocks TMDB makes the info wait for timeouts (a minute with the retry) before it fails
   const infoSlow = useTakingLong(!data && !infoError && info.isFetching, INFO_SLOW_MS);
   const canOfferDns = useCanOfferEncryptedDns();
-  const { episodes, context: nav, movieSeasons, activeSeason, setSeason, isLoading, error, refetch } = useEpisodeList();
+  const {
+    episodes,
+    context: nav,
+    movieSeasons,
+    hasSeasons,
+    activeSeason,
+    setSeason,
+    isLoading,
+    error,
+    refetch,
+    notOut,
+  } = useEpisodeList();
   const providers = useProviders();
   const setProvider = useProviderStore((state) => state.setProvider);
   const { target, sharedKey } = useContinueTarget({ episodes, movieSeasons });
   const watched = useWatchedCount(episodes);
-  const filters = useShowFilters(useEpisodeFilterStore, mediaType, nav.id);
+  const filters = useEpisodeShowFilters(mediaType, nav.id);
   const { active: filtersActive, rows: rowsSetting, order } = filters;
   const selecting = useIsSelecting();
 
@@ -154,6 +171,9 @@ const InfoPageView = ({ scroll }: { scroll: PageScroll }) => {
   const [rangeIndex, setRangeIndex] = useState(0);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [goToOpen, setGoToOpen] = useState(false);
+  // Mounted the first time it opens: it builds its content on every page render, and most visits never open it
+  const [goToMounted, setGoToMounted] = useState(false);
+  if (goToOpen && !goToMounted) setGoToMounted(true);
   const [sheet, setSheet] = useState<{ open: boolean; episode: EpisodeItem | null; startAt?: 'download' }>({
     open: false,
     episode: null,
@@ -170,7 +190,6 @@ const InfoPageView = ({ scroll }: { scroll: PageScroll }) => {
   const defaultRows = !isTV || mediaType === MediaType.MOVIE ? 'thumbnails' : 'compact';
   const thumbnails = (rowsSetting ?? defaultRows) === 'thumbnails';
   const showDuration = data?.duration ? Number(data.duration) : undefined;
-  const hasSeasons = !!movieSeasons && !isMovie && movieSeasons.length > 1;
   const shownEpisodes = useShownEpisodes(episodes, query, filters);
   // A show counts every season's episodes; its strip says when the season shown aired
   const totalEpisodes = hasSeasons
@@ -195,8 +214,10 @@ const InfoPageView = ({ scroll }: { scroll: PageScroll }) => {
   const rows = useMemo<Row[]>(() => {
     // A film has no episodes to list: the page is its header and its details
     if (isMovie) return [{ kind: 'about' }];
-    const list: Row[] = [{ kind: 'strip' }];
+    // Two panes show the strip above the list instead
+    const list: Row[] = strip.twoPanes ? [] : [{ kind: 'strip' }];
     if (tab === 'about') return [...list, { kind: 'about' }];
+    if (notOut) return [...list, { kind: 'not-out' }];
     if (error && episodes.length) list.push({ kind: 'warning' });
     if (isLoading) return [...list, { kind: 'loading' }];
     if (!episodes.length) return [...list, { kind: 'failed' }];
@@ -204,7 +225,7 @@ const InfoPageView = ({ scroll }: { scroll: PageScroll }) => {
     for (const item of shownEpisodes) list.push({ kind: 'episode', item });
     if (nextAiring && listsAll) list.push({ kind: 'upcoming' });
     return list;
-  }, [isMovie, tab, error, episodes.length, isLoading, shownEpisodes, nextAiring, listsAll]);
+  }, [isMovie, strip.twoPanes, tab, notOut, error, episodes.length, isLoading, shownEpisodes, nextAiring, listsAll]);
 
   // A long press starts a selection, or while selecting selects everything up to the row pressed
   const longPressRow = useCallback(
@@ -217,15 +238,17 @@ const InfoPageView = ({ scroll }: { scroll: PageScroll }) => {
     [shownEpisodes],
   );
   // "More" in the selection's toolbar (in the native header on iOS) opens that episode's actions
+  const openMore = useEffectEvent((moreKey: string) => {
+    useEpisodeSelectionStore.getState().clearMore();
+    const episode = episodes.find((item) => episodeKey(item) === moreKey);
+    if (episode) setSheet({ open: true, episode });
+  });
   useEffect(
     () =>
       useEpisodeSelectionStore.subscribe(({ moreKey }) => {
-        if (!moreKey) return;
-        useEpisodeSelectionStore.getState().clearMore();
-        const episode = episodes.find((item) => episodeKey(item) === moreKey);
-        if (episode) setSheet({ open: true, episode });
+        if (moreKey) openMore(moreKey);
       }),
-    [episodes],
+    [],
   );
   // The player turns the window to landscape over this page, which lays its rows out again and moves the list
   // without a scroll event: keep the row the viewer was at, and go back to it (which refreshes the page's scroll)
@@ -259,8 +282,7 @@ const InfoPageView = ({ scroll }: { scroll: PageScroll }) => {
       const index = rows.findIndex((row) => row.kind === 'episode' && row.item === episode);
       if (index < 0) return;
       // FlashList's viewOffset scrolls further when positive: negative leaves room for the bar and the strip
-      const scrollTo = () =>
-        listRef.current?.scrollToIndex({ index, animated: true, viewOffset: -(headerHeight + strip.stripHeight) });
+      const scrollTo = () => listRef.current?.scrollToIndex({ index, animated: true, viewOffset: -strip.coveredTop });
       scrollTo()
         ?.then(scrollTo)
         .then(() => {
@@ -270,7 +292,7 @@ const InfoPageView = ({ scroll }: { scroll: PageScroll }) => {
           pulseTimerRef.current = setTimeout(() => usePulseStore.setState({ key: null }), PULSE_MS * PULSE_TIMES);
         });
     },
-    [rows, headerHeight, strip.stripHeight],
+    [rows, strip.coveredTop],
   );
 
   const changeTab = (next: Tab) => {
@@ -321,10 +343,7 @@ const InfoPageView = ({ scroll }: { scroll: PageScroll }) => {
     const index = firstEpisodeRow + Math.round(fraction * (shownEpisodes.length - 1));
     const layout = listRef.current?.getLayout(index);
     if (!layout) return;
-    listRef.current?.scrollToOffset({
-      offset: Math.max(0, strip.pinnedAt.get() + layout.y - strip.stripHeight),
-      animated: false,
-    });
+    listRef.current?.scrollToOffset({ offset: strip.offsetOfRow(layout.y), animated: false });
   };
   const goTo = (episode: EpisodeItem) => {
     setQuery('');
@@ -442,6 +461,14 @@ const InfoPageView = ({ scroll }: { scroll: PageScroll }) => {
       case 'failed':
       case 'warning':
         return <View className="px-4 pt-3">{providerState}</View>;
+      case 'not-out':
+        return (
+          <ListEmptyState
+            icon="calendar-outline"
+            title={comingLabel(data)}
+            description="Its episodes show here once it starts"
+          />
+        );
       case 'no-match':
         return (
           <ListEmptyState
@@ -483,61 +510,65 @@ const InfoPageView = ({ scroll }: { scroll: PageScroll }) => {
     }
   };
 
-  return (
-    <>
-      <AnimatedFlashList
-        ref={listRef}
-        testID="info-page"
-        data={rows}
-        renderItem={renderItem}
-        keyExtractor={(row) => (row.kind === 'episode' ? episodeKey(row.item) : row.kind)}
-        getItemType={(row) => row.kind}
-        ListHeaderComponent={
-          <View onLayout={strip.onHeaderLayout}>
-            <InfoHeader
-              onDownload={openDownload}
-              focusPlay={drawn}
-              afterActions={
-                isMovie && (
-                  <HUXStack className="min-h-12 items-center gap-2 rounded-xl bg-surface-tertiary pl-3">
-                    <View className="size-2 rounded-full bg-success" />
-                    <Text className="font-urbanist flex-1 text-[13px] text-muted">Plays from</Text>
-                    {source}
-                  </HUXStack>
-                )
-              }
-            />
-          </View>
+  const header = (
+    <View onLayout={strip.onHeaderLayout}>
+      {/* iOS: the native header follows the list; two panes keep it see-through */}
+      {!strip.twoPanes && <HeaderFollowsScroll />}
+      <InfoHeader
+        onDownload={openDownload}
+        focusPlay={drawn}
+        afterActions={
+          // A film that isn't out yet plays from nowhere
+          isMovie &&
+          !notOut && (
+            <HUXStack className="min-h-12 items-center gap-2 rounded-xl bg-surface-tertiary pl-3">
+              {/* Whether the extension has the film: found, failed, or still looking */}
+              <View
+                className="size-2 rounded-full"
+                style={{
+                  backgroundColor: episodes.length ? theme.success : error ? theme.danger : theme.subtle,
+                }}
+              />
+              <Text className="font-urbanist flex-1 text-[13px] text-muted">Plays from</Text>
+              {source}
+            </HUXStack>
+          )
         }
-        ListFooterComponent={<View className="h-28" />}
-        onScroll={strip.onScroll}
-        onViewableItemsChanged={onViewableItemsChanged}
-        onCommitLayoutEffect={onListLayout}
-        onLoad={isTV ? () => setDrawn(true) : undefined}
-        // Its anchoring would hold a row in place as a tab or a season replaces them; the page scrolls itself instead
-        maintainVisibleContentPosition={{ disabled: true }}
-        showsVerticalScrollIndicator={false}
-        keyboardShouldPersistTaps="handled"
-        // Its scroll cancels the rows' swipe; with React Native's a flick drifting sideways woke the swipe
-        renderScrollComponent={GestureScrollView}
-        removeClippedSubviews={isTV ? false : undefined}
-        {...tvFocusScrollProps(16 + headerHeight + strip.stripHeight)}
       />
-      {/* FlashList's sticky headers also shift the row by their offset before it pins, so the strip pins by hand,
-          below the bar, which is solid by then on both platforms */}
-      {!isMovie && strip.everPinned && (
-        <Animated.View
-          pointerEvents={strip.pinned ? 'box-none' : 'none'}
-          accessibilityElementsHidden={!strip.pinned}
-          importantForAccessibility={strip.pinned ? 'auto' : 'no-hide-descendants'}
-          style={[{ position: 'absolute', left: 0, right: 0, top: headerHeight }, strip.stripStyle]}>
-          {stripRow}
-        </Animated.View>
-      )}
-      <SelectionHint top={headerHeight} />
+    </View>
+  );
+
+  const list = (
+    <AnimatedFlashList
+      ref={listRef}
+      testID="info-page"
+      data={rows}
+      renderItem={renderItem}
+      keyExtractor={(row) => (row.kind === 'episode' ? episodeKey(row.item) : row.kind)}
+      getItemType={(row) => row.kind}
+      ListHeaderComponent={strip.twoPanes ? undefined : header}
+      ListFooterComponent={<View className="h-28" />}
+      onScroll={strip.onScroll}
+      onViewableItemsChanged={onViewableItemsChanged}
+      onCommitLayoutEffect={onListLayout}
+      onLoad={isTV ? () => setDrawn(true) : undefined}
+      // Its anchoring would hold a row in place as a tab or a season replaces them; the page scrolls itself instead
+      maintainVisibleContentPosition={{ disabled: true }}
+      showsVerticalScrollIndicator={false}
+      keyboardShouldPersistTaps="handled"
+      // Its scroll cancels the rows' swipe; with React Native's a flick drifting sideways woke the swipe
+      renderScrollComponent={GestureScrollView}
+      removeClippedSubviews={isTV ? false : undefined}
+      {...tvFocusScrollProps(16 + headerHeight + strip.stripHeight)}
+    />
+  );
+
+  // Over the episodes, from the screen's top: in the list's pane with two panes
+  const overList = (
+    <>
       {tab === 'episodes' && strip.pinned && !selecting && !isTV && shownEpisodes.length >= SCRUBBER_MIN && (
         <EpisodeScrubber
-          scroll={scroll}
+          scroll={strip.listScroll}
           pinnedAt={strip.pinnedAt}
           top={headerHeight + strip.stripHeight + 8}
           // Clear of the floating "Continue"
@@ -549,7 +580,11 @@ const InfoPageView = ({ scroll }: { scroll: PageScroll }) => {
         />
       )}
       {tab === 'episodes' && target && strip.pinned && !selecting && !isTV && (
-        <View pointerEvents="box-none" className="absolute bottom-8 right-4">
+        <Animated.View
+          entering={riseIn}
+          exiting={sinkOut}
+          pointerEvents="box-none"
+          className="absolute bottom-8 right-4">
           <Button
             testID="episode-continue"
             className="h-[52px] gap-2 rounded-2xl pl-4 pr-5 shadow-lg"
@@ -559,16 +594,56 @@ const InfoPageView = ({ scroll }: { scroll: PageScroll }) => {
               Continue {continueLabel(target, hasSeasons).replace('Ep ', '')}
             </Button.Label>
           </Button>
-        </View>
+        </Animated.View>
       )}
-      <GoToEpisodeSheet
-        open={goToOpen}
-        onOpenChange={setGoToOpen}
-        episodes={episodes}
-        ranges={allRanges}
-        upNext={target && !hasSeasons ? target.episode : undefined}
-        onGo={goTo}
-      />
+    </>
+  );
+
+  return (
+    <>
+      {strip.twoPanes ? (
+        <View className="flex-1 flex-row">
+          <Animated.ScrollView
+            style={{ width: SIDE_PANE_WIDTH, flexGrow: 0 }}
+            onScroll={strip.onHeaderPaneScroll}
+            scrollEventThrottle={16}
+            showsVerticalScrollIndicator={false}>
+            {header}
+          </Animated.ScrollView>
+          <View className="flex-1" style={{ paddingTop: headerHeight }}>
+            {!isMovie && <View onLayout={strip.onStripLayout}>{stripRow}</View>}
+            {list}
+            {overList}
+          </View>
+        </View>
+      ) : (
+        <>
+          {list}
+          {/* FlashList's sticky headers also shift the row by their offset before it pins, so the strip pins by hand,
+              below the bar, which is solid by then on both platforms */}
+          {!isMovie && strip.showsPinnedCopy && (
+            <Animated.View
+              pointerEvents={strip.pinned ? 'box-none' : 'none'}
+              accessibilityElementsHidden={!strip.pinned}
+              importantForAccessibility={strip.pinned ? 'auto' : 'no-hide-descendants'}
+              style={[{ position: 'absolute', left: 0, right: 0, top: headerHeight }, strip.stripStyle]}>
+              {stripRow}
+            </Animated.View>
+          )}
+          {overList}
+        </>
+      )}
+      <SelectionHint top={headerHeight} />
+      {goToMounted && (
+        <GoToEpisodeSheet
+          open={goToOpen}
+          onOpenChange={setGoToOpen}
+          episodes={episodes}
+          ranges={allRanges}
+          upNext={target && !hasSeasons ? target.episode : undefined}
+          onGo={goTo}
+        />
+      )}
       <EpisodeFilterSheet
         open={filtersOpen}
         onOpenChange={setFiltersOpen}

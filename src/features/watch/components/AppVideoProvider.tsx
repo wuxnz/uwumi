@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Platform, View } from 'react-native';
+import { Platform, useWindowDimensions, View } from 'react-native';
 import {
   VideoProvider,
   defaultTheme,
@@ -12,6 +12,7 @@ import { PLAYBACK_RATES, usePlayerSettingsStore, useSubtitleStyle } from '@/stor
 import { BottomSheet } from '@/components/native/sheet/BottomSheet';
 import { Slider } from '@/features/watch/components/slider/Slider';
 import { isTV } from '@/utils/tv';
+import { isLargeScreen } from '@/utils/layout';
 import { liftedSubtitles, subtitlesTheme } from '@/utils/subtitleStyle';
 import { FONT } from '@/lib/fonts';
 
@@ -45,9 +46,20 @@ const ControlsVisibility = ({ onChange }: { onChange: (visible: boolean) => void
   return null;
 };
 
+/**
+ * Whether the player turns the screen to landscape. Not on TV, nor on a large screen, which turns the way it's held,
+ * so fullscreen fills it as it is: with rotation on, the toolkit sizes fullscreen for landscape (the window's shorter
+ * side), which on a portrait tablet left the video in the top part of the screen
+ */
+export const usePlayerRotates = () => {
+  const rotateToLandscape = usePlayerSettingsStore((state) => state.rotateToLandscape);
+  const { width, height } = useWindowDimensions();
+  return !isTV && rotateToLandscape && !isLargeScreen(width, height);
+};
+
 export const AppVideoProvider = ({ children }: { children: React.ReactNode }) => {
   const theme = useCurrentTheme();
-  const rotateToLandscape = usePlayerSettingsStore((state) => state.rotateToLandscape);
+  const rotates = usePlayerRotates();
   const controlsHideMs = usePlayerSettingsStore((state) => state.controlsHideMs);
   const pipButton = usePlayerSettingsStore((state) => state.pipButton);
   const doubleTapSeek = usePlayerSettingsStore((state) => state.doubleTapSeek);
@@ -57,12 +69,13 @@ export const AppVideoProvider = ({ children }: { children: React.ReactNode }) =>
     () => ({
       enableFullscreen: false,
       enablePictureInPicture: pipButton,
-      enableScreenRotation: rotateToLandscape,
+      enableScreenRotation: rotates,
+      backExitsFullscreen: false,
       autoHideDelay: controlsHideMs,
       enableDoubleTapGestures: doubleTapSeek,
       playbackRates: PLAYBACK_RATES,
     }),
-    [pipButton, rotateToLandscape, controlsHideMs, doubleTapSeek],
+    [pipButton, rotates, controlsHideMs, doubleTapSeek],
   );
   const videoTheme = useMemo(
     () => ({
@@ -74,13 +87,13 @@ export const AppVideoProvider = ({ children }: { children: React.ReactNode }) =>
         sliderTrackCache: 'rgba(255, 255, 255, 0.5)',
         sliderThumb: '#ffffff',
         spinner: theme.accent,
-        menuBackground: theme.sheetBackground,
+        // On phones the menu sits in the app's sheet, which has its own background (iOS's glass); TV uses the
+        // toolkit's panel
+        menuBackground: isTV ? theme.sheetBackground : 'transparent',
         menuBorder: theme.border,
         buttonPrimaryBackground: theme.accent,
         buttonPrimaryText: theme.accentForeground,
         buttonSecondaryBorder: theme.border,
-        // Intro and outro marks on the seek bar, lighter than the unplayed track
-        sliderSegment: 'rgba(255, 255, 255, 0.6)',
         scrim: 'rgba(0, 0, 0, 0.5)',
       },
       subtitles: LIFTS_SUBTITLES

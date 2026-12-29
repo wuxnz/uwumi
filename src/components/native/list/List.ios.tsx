@@ -23,7 +23,6 @@ import {
   foregroundStyle,
   frame,
   padding,
-  presentationBackground,
   shapes,
   tint,
   accessibilityAddTraits,
@@ -135,7 +134,7 @@ const Item = ({
                 // Drawn over the row's padding rather than making the row taller than its neighbours
                 padding({ vertical: -2 }),
               ]}>
-              {badge}
+              {String(badge)}
             </Text>
           ) : null}
           <Trailing
@@ -218,10 +217,7 @@ const InfoButton = ({ title, text }: NonNullable<ListItemProps['info']>) => {
         </Button>
       </Popover.Trigger>
       <Popover.Content>
-        <VStack
-          alignment="leading"
-          spacing={6}
-          modifiers={[padding({ all: 16 }), frame({ width: 300 }), presentationBackground(theme.overlay)]}>
+        <VStack alignment="leading" spacing={6} modifiers={[padding({ all: 16 }), frame({ width: 300 })]}>
           <Text modifiers={[font({ size: 16, family: FONT.semibold }), foregroundStyle(theme.foreground)]}>
             {title}
           </Text>

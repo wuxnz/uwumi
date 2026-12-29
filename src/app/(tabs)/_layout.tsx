@@ -6,6 +6,7 @@ import { isTV } from '@/utils/tv';
 import { TVTabs } from '@/components/navigation/TVTabs';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { BRAND_TAB_ICON, TABS } from '@/components/navigation/homeTabs';
+import { useMoreBadges } from '@/features/more/components/More';
 import { roundTabBar, tabBarShaped } from '@/modules/tab-bar-shape/tabBarShape';
 
 // The redesign's bar: graphite, its top corners rounded with the page showing past them
@@ -18,6 +19,8 @@ export const unstable_settings = {
 
 export default function TabLayout() {
   const currentTheme = useCurrentTheme();
+  const moreBadges = useMoreBadges();
+  const more = Object.values(moreBadges).reduce((sum, count) => sum + count, 0);
 
   const barColor = currentTheme.surface;
   // The module couldn't find the bar (a release build that renamed Material's classes): a solid bar, not an invisible one
@@ -34,7 +37,9 @@ export default function TabLayout() {
     return () => clearTimeout(retry);
   }, [barColor]);
 
-  if (isTV) return <TVTabs />;
+  // TV's rail has Settings of its own, so its count goes there rather than on More
+  if (isTV) return <TVTabs badges={{ more: more - moreBadges.settings }} settingsBadge={moreBadges.settings} />;
+  const badges: Partial<Record<string, number>> = { more };
 
   return (
     // The redesign's bar: icons only, the open tab's in the text colour and the rest dimmed, with no pill behind it.
@@ -46,6 +51,8 @@ export default function TabLayout() {
       disableIndicator
       rippleColor={hexToRGB(currentTheme.foreground, 0.12)}
       iconColor={{ default: hexToRGB(currentTheme.foreground, 0.38), selected: currentTheme.foreground }}
+      badgeBackgroundColor={currentTheme.danger}
+      badgeTextColor={currentTheme.dangerForeground}
       labelVisibilityMode="unlabeled">
       {TABS.map(({ name, label, phoneIcon, testID }) => (
         <NativeTabs.Trigger key={name} name={name} testID={testID} disableAutomaticContentInsets={tabBarShaped}>
@@ -70,6 +77,11 @@ export default function TabLayout() {
                 : BRAND_TAB_ICON
             }
           />
+          {/* Android draws a badge without text as a dot unless it's hidden, and doesn't hide one with text: a zero
+              needs both */}
+          <NativeTabs.Trigger.Badge hidden={!badges[name]}>
+            {badges[name] ? String(badges[name]) : undefined}
+          </NativeTabs.Trigger.Badge>
         </NativeTabs.Trigger>
       ))}
     </NativeTabs>

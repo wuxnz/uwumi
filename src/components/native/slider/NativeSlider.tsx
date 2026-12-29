@@ -1,5 +1,10 @@
 import type React from 'react';
 
+export interface SliderSegment {
+  start: number;
+  end: number;
+}
+
 export interface NativeSliderProps {
   value: number;
   min: number;
@@ -14,6 +19,8 @@ export interface NativeSliderProps {
   disabled?: boolean;
   /** `line`: the redesign's player bar, a thin line with a small round thumb (Android; iOS's slider already is) */
   look?: 'material' | 'line';
+  /** Parts to set apart, such as an intro, in `min...max` units: the track is cut where each begins and ends */
+  segments?: SliderSegment[];
   onValueChange: (value: number) => void;
   onSlidingStart?: () => void;
   onSlidingEnd: () => void;

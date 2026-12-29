@@ -1,8 +1,12 @@
-import React, { memo, useCallback, useRef } from 'react';
+import React, { memo, useCallback, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import ReanimatedSwipeable, { type SwipeableMethods } from 'react-native-gesture-handler/ReanimatedSwipeable';
-import Animated, { css, Extrapolation, interpolate, type SharedValue, useAnimatedStyle } from 'react-native-reanimated';
+// Swipe to mark watched is off for now: each row's ReanimatedSwipeable and action cost about 2.5 ms (dev) to mount, the
+// biggest part of a row (perf pass, 2026-12-13). To bring it back, uncomment the lines marked SWIPE.
+// SWIPE: import React, { memo, useCallback, useRef } from 'react';
+// SWIPE: import ReanimatedSwipeable, { type SwipeableMethods } from 'react-native-gesture-handler/ReanimatedSwipeable';
+// SWIPE: import { Extrapolation, interpolate, type SharedValue, useAnimatedStyle } from 'react-native-reanimated';
+import Animated, { css, useReducedMotion } from 'react-native-reanimated';
 import { create } from 'zustand';
 import TVFocusWrapper from '@/components/tv/TVFocusWrapper';
 import { IoniconsIcon } from '@/components/ui/Icons';
@@ -13,7 +17,11 @@ import { isActive } from '@/features/downloads/model';
 import { useDownloadStore } from '@/features/downloads/stores/useDownloadStore';
 import { useMinutesLeft } from '@/features/info/hooks/useContinueTarget';
 import { episodeKey } from '@/features/info/hooks/useSelectionActions';
-import { useEpisodeSelectionStore, useIsSelecting } from '@/features/info/stores/useEpisodeSelectionStore';
+import {
+  selectionJustChanged,
+  useEpisodeSelectionStore,
+  useIsSelecting,
+} from '@/features/info/stores/useEpisodeSelectionStore';
 import { useCurrentTheme } from '@/hooks/useCurrentTheme';
 import { haptics } from '@/lib/haptics';
 import { useNowPlayingStore } from '@/stores/useEpisodesStore';
@@ -21,6 +29,7 @@ import { useWatchProgressStore } from '@/stores/useWatchProgressStore';
 import { episodeHeading, episodeImage, episodeNumber, type EpisodeContext, type EpisodeItem } from '@/utils/episodes';
 import { episodeWatchHref } from '@/utils/routes';
 import { descriptionText } from '@/utils/format';
+import { motionStyles } from '@/utils/motion';
 import { isTV, TV_SNAP_CENTER } from '@/utils/tv';
 import { innerRadius } from '@/utils/layout';
 
@@ -131,32 +140,32 @@ const RowDetails = ({
   );
 };
 
-// Swiping a row left marks it watched (or unwatched again): the icon flips as the swipe passes its threshold
-const SWIPE_THRESHOLD = 100;
-const SwipeAction = memo(({ drag, isCompleted }: { drag: SharedValue<number>; isCompleted: boolean }) => {
-  const background = useCurrentTheme().default;
-  const style = useAnimatedStyle(() => {
-    const progress = Math.min(Math.abs(drag.value) / SWIPE_THRESHOLD, 1);
-    return { transform: [{ scale: 0.9 + progress * 0.1 }], opacity: progress > 0 ? 1 : 0 };
-  });
-  const before = useAnimatedStyle(() => ({
-    opacity: interpolate(Math.min(Math.abs(drag.value) / SWIPE_THRESHOLD, 1), [0, 0.5], [1, 0], Extrapolation.CLAMP),
-  }));
-  const after = useAnimatedStyle(() => ({
-    opacity: interpolate(Math.min(Math.abs(drag.value) / SWIPE_THRESHOLD, 1), [0.5, 1], [0, 1], Extrapolation.CLAMP),
-  }));
-  return (
-    <Animated.View style={[styles.swipe, { backgroundColor: background }, style]}>
-      <Animated.View style={[styles.swipeIcon, before]}>
-        <IoniconsIcon name={isCompleted ? 'eye-off-outline' : 'eye-outline'} color="white" size={24} />
-      </Animated.View>
-      <Animated.View style={[styles.swipeIcon, after]}>
-        <IoniconsIcon name={isCompleted ? 'eye-outline' : 'eye-off-outline'} color="white" size={24} />
-      </Animated.View>
-    </Animated.View>
-  );
-});
-SwipeAction.displayName = 'SwipeAction';
+// SWIPE: // Swiping a row left marks it watched (or unwatched again): the icon flips as the swipe passes its threshold
+// SWIPE: const SWIPE_THRESHOLD = 100;
+// SWIPE: const SwipeAction = memo(({ drag, isCompleted }: { drag: SharedValue<number>; isCompleted: boolean }) => {
+// SWIPE:   const background = useCurrentTheme().default;
+// SWIPE:   const style = useAnimatedStyle(() => {
+// SWIPE:     const progress = Math.min(Math.abs(drag.value) / SWIPE_THRESHOLD, 1);
+// SWIPE:     return { transform: [{ scale: 0.9 + progress * 0.1 }], opacity: progress > 0 ? 1 : 0 };
+// SWIPE:   });
+// SWIPE:   const before = useAnimatedStyle(() => ({
+// SWIPE:     opacity: interpolate(Math.min(Math.abs(drag.value) / SWIPE_THRESHOLD, 1), [0, 0.5], [1, 0], Extrapolation.CLAMP),
+// SWIPE:   }));
+// SWIPE:   const after = useAnimatedStyle(() => ({
+// SWIPE:     opacity: interpolate(Math.min(Math.abs(drag.value) / SWIPE_THRESHOLD, 1), [0.5, 1], [0, 1], Extrapolation.CLAMP),
+// SWIPE:   }));
+// SWIPE:   return (
+// SWIPE:     <Animated.View style={[styles.swipe, { backgroundColor: background }, style]}>
+// SWIPE:       <Animated.View style={[styles.swipeIcon, before]}>
+// SWIPE:         <IoniconsIcon name={isCompleted ? 'eye-off-outline' : 'eye-outline'} color="white" size={24} />
+// SWIPE:       </Animated.View>
+// SWIPE:       <Animated.View style={[styles.swipeIcon, after]}>
+// SWIPE:         <IoniconsIcon name={isCompleted ? 'eye-outline' : 'eye-off-outline'} color="white" size={24} />
+// SWIPE:       </Animated.View>
+// SWIPE:     </Animated.View>
+// SWIPE:   );
+// SWIPE: });
+// SWIPE: SwipeAction.displayName = 'SwipeAction';
 
 export interface EpisodeRowProps {
   item: EpisodeItem;
@@ -176,15 +185,32 @@ export interface EpisodeRowProps {
   onDownload?: (item: EpisodeItem) => void;
 }
 
-// The selection circle at the row's start
-const SelectMark = ({ selected }: { selected: boolean }) => {
+// The selection circle, in place of the number or over the thumbnail's corner, so nothing in the row moves as a
+// selection starts. It pops in with the selection, not on rows the list mounts later as it scrolls.
+const SelectMark = ({ selected, overImage }: { selected: boolean; overImage?: boolean }) => {
   const theme = useCurrentTheme();
-  return selected ? (
+  const [pop] = useState(selectionJustChanged);
+  const reducedMotion = useReducedMotion();
+  const mark = selected ? (
     <View className="size-6 items-center justify-center rounded-full bg-accent">
       <IoniconsIcon name="checkmark" size={15} color={theme.accentForeground} />
     </View>
   ) : (
-    <View className="size-6 rounded-full border-2 border-subtle" />
+    <View className={`size-6 rounded-full border-2 ${overImage ? 'border-white bg-black/30' : 'border-subtle'}`} />
+  );
+  return pop && !reducedMotion ? <Animated.View style={motionStyles.popIn}>{mark}</Animated.View> : mark;
+};
+
+// The row's end, which comes back as a selection ends: faded in on the rows on screen then
+const StatusSlot = ({ children }: { children: React.ReactNode }) => {
+  const [fade] = useState(selectionJustChanged);
+  const reducedMotion = useReducedMotion();
+  return fade && !reducedMotion ? (
+    <Animated.View className="w-10 items-center" style={motionStyles.fadeIn}>
+      {children}
+    </Animated.View>
+  ) : (
+    <View className="w-10 items-center">{children}</View>
   );
 };
 
@@ -192,6 +218,7 @@ const SelectMark = ({ selected }: { selected: boolean }) => {
 export const EpisodeRow = memo(
   ({ item, nav, thumbnails, isMovie, isUpNext, duration, now, onLongPress, onDownload }: EpisodeRowProps) => {
     const router = useRouter();
+    const theme = useCurrentTheme();
     const uniqueId = item.uniqueId as string | undefined;
     const isCompleted = useWatchProgressStore((state) => !!(uniqueId && state.progresses[uniqueId]?.isCompleted));
     const progress = useWatchProgressStore((state) =>
@@ -200,7 +227,7 @@ export const EpisodeRow = memo(
     const minutesLeft = useMinutesLeft(uniqueId);
     const isPlaying = useNowPlayingStore((state) => !!uniqueId && state.currentUniqueId === uniqueId);
     const pulse = usePulseStore((state) => (state.key === episodeKey(item) ? state.at : 0));
-    const swipeableRef = useRef<SwipeableMethods | null>(null);
+    // SWIPE: const swipeableRef = useRef<SwipeableMethods | null>(null);
     const key = episodeKey(item);
     const selecting = useIsSelecting();
     const selected = useEpisodeSelectionStore((state) => !!state.selected?.[key]);
@@ -208,8 +235,9 @@ export const EpisodeRow = memo(
     const number = episodeNumber(item);
     const aired = airedAt(item);
     const isNew = !isCompleted && !!aired && aired <= now && now - aired < NEW_FOR_MS;
-    // While selecting, the rows are all alike but for the selection
-    const highlighted = !selecting && (isUpNext || isPlaying);
+    // The next episode's card keeps its size while selecting, so a selection moves no row; only its tint and accent go
+    const card = isUpNext || isPlaying;
+    const highlighted = !selecting && card;
     const ownDuration = (item as { runtime?: number }).runtime ?? duration;
 
     const press = useCallback(() => {
@@ -222,11 +250,11 @@ export const EpisodeRow = memo(
       haptics.medium();
       onLongPress(item);
     }, [item, onLongPress]);
-    const toggleWatched = useCallback(() => {
-      if (!uniqueId) return;
-      useWatchProgressStore.getState().toggleWatched(uniqueId);
-      haptics.success();
-    }, [uniqueId]);
+    // SWIPE: const toggleWatched = useCallback(() => {
+    // SWIPE: if (!uniqueId) return;
+    // SWIPE: useWatchProgressStore.getState().toggleWatched(uniqueId);
+    // SWIPE: haptics.success();
+    // SWIPE: }, [uniqueId]);
 
     // Phones: Netflix's episode layout in the redesign's card, a large still with a play button, the title and time
     // beside it, and the synopsis under both
@@ -291,10 +319,13 @@ export const EpisodeRow = memo(
       </HUYStack>
     );
 
-    const status = !selecting && (
-      <View className="w-10 items-center">
+    // Its room stays while selecting, so the titles don't rewrap
+    const status = selecting ? (
+      <View className="w-10" />
+    ) : (
+      <StatusSlot>
         <RowStatus uniqueId={uniqueId} isCompleted={isCompleted} onDownload={onDownload && (() => onDownload(item))} />
-      </View>
+      </StatusSlot>
     );
 
     const row = (
@@ -388,23 +419,23 @@ export const EpisodeRow = memo(
         {pulse ? <PulseBorder key={pulse} /> : null}
       </View>
     );
-    if (isTV || selecting) return row;
-
-    return (
-      <ReanimatedSwipeable
-        ref={swipeableRef}
-        friction={2}
-        rightThreshold={40}
-        onSwipeableOpen={() => {
-          toggleWatched();
-          swipeableRef.current?.close();
-        }}
-        onSwipeableWillOpen={haptics.light}
-        onSwipeableWillClose={haptics.light}
-        renderRightActions={(_progress, drag) => <SwipeAction drag={drag} isCompleted={isCompleted} />}>
-        {row}
-      </ReanimatedSwipeable>
-    );
+    return row;
+    // SWIPE: if (isTV || selecting) return row;
+    // SWIPE: return (
+    // SWIPE: <ReanimatedSwipeable
+    // SWIPE: ref={swipeableRef}
+    // SWIPE: friction={2}
+    // SWIPE: rightThreshold={40}
+    // SWIPE: onSwipeableOpen={() => {
+    // SWIPE: toggleWatched();
+    // SWIPE: swipeableRef.current?.close();
+    // SWIPE: }}
+    // SWIPE: onSwipeableWillOpen={haptics.light}
+    // SWIPE: onSwipeableWillClose={haptics.light}
+    // SWIPE: renderRightActions={(_progress, drag) => <SwipeAction drag={drag} isCompleted={isCompleted} />}>
+    // SWIPE: {row}
+    // SWIPE: </ReanimatedSwipeable>
+    // SWIPE: );
   },
 );
 EpisodeRow.displayName = 'EpisodeRow';
@@ -432,15 +463,15 @@ const styles = StyleSheet.create({
   // The card stacks the still's line over the synopsis
   wide: { flexDirection: 'column', alignItems: 'stretch', gap: 10 },
   watched: { opacity: 0.5 },
-  swipe: {
-    width: 100,
-    marginVertical: isTV ? 0 : 4,
-    marginRight: isTV ? 0 : CARD_MARGIN,
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderRadius: isTV ? UP_NEXT_RADIUS : CARD_RADIUS,
-  },
-  swipeIcon: { ...StyleSheet.absoluteFill, justifyContent: 'center', alignItems: 'center' },
+  // SWIPE: swipe: {
+  // SWIPE:   width: 100,
+  // SWIPE:   marginVertical: isTV ? 0 : 4,
+  // SWIPE:   marginRight: isTV ? 0 : CARD_MARGIN,
+  // SWIPE:   justifyContent: 'center',
+  // SWIPE:   alignItems: 'center',
+  // SWIPE:   borderRadius: isTV ? UP_NEXT_RADIUS : CARD_RADIUS,
+  // SWIPE: },
+  // SWIPE: swipeIcon: { ...StyleSheet.absoluteFill, justifyContent: 'center', alignItems: 'center' },
 });
 
 const pulseStyles = css.create({

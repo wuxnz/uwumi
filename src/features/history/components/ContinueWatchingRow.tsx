@@ -1,7 +1,11 @@
 import {
   continueWatchingEpisodeLabel,
+  continueWatchingEpisodeTitle,
   continueWatchingHref,
   continueWatchingInfoHref,
+  continueWatchingStatus,
+  continueWatchingTitle,
+  leftToContinue,
   mangaInfoHref,
   mangaPageLabel,
   mangaProgressHref,
@@ -12,6 +16,7 @@ import {
 } from '@/features/history/hooks/useHistory';
 import React, { memo, useMemo, useState } from 'react';
 import { Text, View } from 'react-native';
+import Animated, { useReducedMotion } from 'react-native-reanimated';
 import { router } from 'expo-router';
 import { useShownWindowDimensions } from '@/hooks/useShownWindowDimensions';
 import { CardRow, ROW, rowCardWidth } from '@/components/tv/TVRow';
@@ -28,6 +33,7 @@ import { CardScrim } from '@/components/media/CardList';
 import { Progress } from '@/components/native/progress/Progress';
 import TVFocusWrapper from '@/components/tv/TVFocusWrapper';
 import { ContextMenu, type CardPressProps, type MenuAction } from '@/components/native/context-menu/ContextMenu';
+import { fadeOut, motionStyles } from '@/utils/motion';
 
 const CARDS_PER_SCREEN = isTV ? 3.5 : 1.8;
 // Phones: the redesign's wider-than-tall frames
@@ -114,14 +120,13 @@ const ContinueWatchingCard = memo(({ entry, width, preferredFocus, onFocus }: Co
   const restore = useContinueWatchingStore((state) => state.restore);
   const toggleWatched = useWatchProgressStore((state) => state.toggleWatched);
   const { toast } = useToast();
-  const { title: episodeTitle, poster } = entry.watchParams;
+  const { poster } = entry.watchParams;
   const episodeLabel = continueWatchingEpisodeLabel(entry);
-  const showTitle = entry.showTitle || episodeTitle || '';
+  const showTitle = continueWatchingTitle(entry);
 
   // "EP 3 · Black Guardian", or how long is left when the episode has no title of its own
-  const detail =
-    episodeTitle && episodeTitle !== entry.showTitle ? episodeTitle : minutesLeft ? `${minutesLeft}m left` : undefined;
-  const caption = isCompleted ? 'Watched · next episode' : [episodeLabel, detail].filter(Boolean).join(' · ');
+  const detail = continueWatchingEpisodeTitle(entry) ?? (minutesLeft ? `${minutesLeft}m left` : undefined);
+  const caption = [...continueWatchingStatus(entry, isCompleted), !isCompleted && detail].filter(Boolean).join(' · ');
 
   const actions: MenuAction[] = [
     ...(isCompleted
@@ -188,15 +193,9 @@ export const useContinueWatchingItems = (mediaType: MediaType) => {
       .map((entry) => entry.uniqueId)
       .join('|'),
   );
-  // Nothing left to continue after a finished movie or an anime's last episode
   return useMemo(() => {
     const finished = new Set(finishedKey.split('|'));
-    return history
-      .filter(
-        (entry) =>
-          !(finished.has(entry.uniqueId) && (isMovieType(entry.watchParams.type) || entry.hasNextEpisode === false)),
-      )
-      .slice(0, ROW.maxItems);
+    return history.filter((entry) => leftToContinue(entry, finished.has(entry.uniqueId))).slice(0, ROW.maxItems);
   }, [history, finishedKey]);
 };
 
@@ -208,25 +207,29 @@ export const ContinueWatchingRow = memo(
     const [drawn, setDrawn] = useState(false);
     const { width: screenWidth } = useShownWindowDimensions();
     const cardWidth = rowCardWidth(screenWidth, CARDS_PER_SCREEN);
+    const reducedMotion = useReducedMotion();
     if (items.length === 0) return null;
 
     return (
-      <CardRow<ContinueWatchingEntry>
-        testID="continue-watching-row"
-        title="Continue watching"
-        cardHeight={cardWidth * THUMBNAIL_ASPECT + CAPTION_HEIGHT}
-        items={items}
-        keyExtractor={(entry) => entry.key}
-        onLoad={isTV ? () => setDrawn(true) : undefined}
-        renderItem={(entry, index) => (
-          <ContinueWatchingCard
-            entry={entry}
-            width={cardWidth}
-            preferredFocus={drawn && index === 0}
-            onFocus={onItemFocus}
-          />
-        )}
-      />
+      <Animated.View style={reducedMotion ? undefined : motionStyles.fadeIn} exiting={fadeOut}>
+        <CardRow<ContinueWatchingEntry>
+          testID="continue-watching-row"
+          title="Continue watching"
+          animateChanges
+          cardHeight={cardWidth * THUMBNAIL_ASPECT + CAPTION_HEIGHT}
+          items={items}
+          keyExtractor={(entry) => entry.key}
+          onLoad={isTV ? () => setDrawn(true) : undefined}
+          renderItem={(entry, index) => (
+            <ContinueWatchingCard
+              entry={entry}
+              width={cardWidth}
+              preferredFocus={drawn && index === 0}
+              onFocus={onItemFocus}
+            />
+          )}
+        />
+      </Animated.View>
     );
   },
 );
@@ -285,18 +288,22 @@ export const ContinueReadingRow = memo(() => {
   const { width: screenWidth } = useShownWindowDimensions();
   const cardWidth = rowCardWidth(screenWidth, MANGA_CARDS_PER_SCREEN);
   const items = history.slice(0, ROW.maxItems);
+  const reducedMotion = useReducedMotion();
 
   if (items.length === 0) return null;
 
   return (
-    <CardRow<MangaHistoryEntry>
-      testID="continue-reading-row"
-      title="Continue reading"
-      cardHeight={cardWidth * COVER_ASPECT + CAPTION_HEIGHT}
-      items={items}
-      keyExtractor={(entry) => entry.key}
-      renderItem={(entry) => <ContinueReadingCard entry={entry} width={cardWidth} />}
-    />
+    <Animated.View style={reducedMotion ? undefined : motionStyles.fadeIn} exiting={fadeOut}>
+      <CardRow<MangaHistoryEntry>
+        testID="continue-reading-row"
+        title="Continue reading"
+        animateChanges
+        cardHeight={cardWidth * COVER_ASPECT + CAPTION_HEIGHT}
+        items={items}
+        keyExtractor={(entry) => entry.key}
+        renderItem={(entry) => <ContinueReadingCard entry={entry} width={cardWidth} />}
+      />
+    </Animated.View>
   );
 });
 ContinueReadingRow.displayName = 'ContinueReadingRow';

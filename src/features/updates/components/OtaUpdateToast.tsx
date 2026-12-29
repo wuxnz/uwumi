@@ -18,8 +18,8 @@ const OtaUpdateToastContent = (props: ToastComponentProps) => {
     <Toast {...props} testID="ota-toast">
       <HUXStack className="items-center justify-between gap-3">
         <HUYStack className="flex-1 gap-0.5">
-          <Toast.Title>{isReady ? 'Update ready' : 'Downloading update'}</Toast.Title>
-          <Toast.Description>
+          <Toast.Title className="font-urbanist">{isReady ? 'Update ready' : 'Downloading update'}</Toast.Title>
+          <Toast.Description className="font-urbanist">
             {!isReady
               ? percent === null
                 ? 'Starting…'
@@ -55,10 +55,12 @@ export const OtaUpdateToast = () => {
       toastId.current = null;
       return;
     }
-    toastId.current ??= toast.show({
-      duration: 'persistent',
-      component: (props) => <OtaUpdateToastContent {...props} />,
-    });
+    if (toastId.current === null) {
+      toastId.current = toast.show({
+        duration: 'persistent',
+        component: (props) => <OtaUpdateToastContent {...props} />,
+      });
+    }
     if (status !== 'ready') return;
     const id = toastId.current;
     const timer = setTimeout(() => {

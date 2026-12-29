@@ -1,13 +1,13 @@
-import { IEpisodeServer, ISource, PolyURL, StreamingServers, SubOrDub, TvType } from 'react-native-consumet';
+import { IEpisodeServer, ISource, PolyURL, StreamingServers, SubOrDub, TvType } from 'react-native-consumet/core';
 import { queryOptions, useQuery } from '@tanstack/react-query';
 import { fetchJson, HttpError } from '@/lib/http';
 import { ExternalSubtitleData, MediaType, type SubtitleTrack } from '@/constants/types';
 import { isThumbnailTrack, subtitleFormat, subtitleLanguageCode } from '@/utils/subtitles';
 import {
-  getExtensionManagers,
   loadAnimeProvider,
   loadMovieProvider,
   loadServerExtractor,
+  useExtensionStore,
 } from '@/stores/useExtensionStore';
 
 /**
@@ -76,7 +76,7 @@ const playable = ({ sources, subtitles = [], headers, intro, outro }: ISource): 
       .map((sub) => ({
         title: sub.lang,
         language: subtitleLanguageCode(sub.lang),
-        format: subtitleFormat(sub.url),
+        format: subtitleFormat(sub.url) ?? 'vtt',
         uri: sub.url,
         headers: requestHeaders,
       })),
@@ -100,11 +100,12 @@ export async function fetchServerSources(target: EpisodeTarget, server: IEpisode
           await loadMovieProvider(provider)
         ).fetchEpisodeSources(episodeId, mediaId ?? '', server.name as StreamingServers)) as ISource;
 
-  const metadata = getExtensionManagers().providerManager.getExtensionMetadata(provider);
+  const metadata = useExtensionStore.getState().getExtensionInfo(provider);
+  if (!metadata) throw new Error(`No repository lists the ${provider} extension`);
   let data: ISource | undefined;
   if (needsExtractor(metadata)) {
     try {
-      const extractor = await loadServerExtractor(server.name);
+      const extractor = await loadServerExtractor(server.name, provider);
       data = (await extractor.extract(new PolyURL(server.url), metadata.baseUrl)) as ISource;
     } catch (error) {
       // The provider resolves servers the registry has no extractor for (AniNeko's vivibebe and dood), and often
@@ -117,29 +118,33 @@ export async function fetchServerSources(target: EpisodeTarget, server: IEpisode
   return playable(data);
 }
 
-export function useEpisodeServers(target: EpisodeTarget, enabled = true) {
-  return useQuery<IEpisodeServer[]>({
+export const episodeServersQuery = (target: EpisodeTarget) =>
+  queryOptions({
     queryKey: ['watch', 'servers', target],
     queryFn: () => fetchEpisodeServers(target),
-    enabled: enabled && !!target.episodeId,
   });
+
+export function useEpisodeServers(target: EpisodeTarget, enabled = true) {
+  return useQuery({ ...episodeServersQuery(target), enabled: enabled && !!target.episodeId });
 }
 
 /**
  * One server's sources. The player's rotation gives each try its own `attempt`, so every try fetches fresh links
  * (they're often signed and expire) and a failed try never comes back from the cache.
  */
-export function useEpisodeSources(target: EpisodeTarget, server: IEpisodeServer | undefined, attempt: string) {
-  return useQuery<PlayableSource>({
+export const episodeSourcesQuery = (target: EpisodeTarget, server: IEpisodeServer | undefined, attempt: string) =>
+  queryOptions({
     queryKey: ['watch', 'sources', target, server?.name, attempt],
     queryFn: () => fetchServerSources(target, server!),
-    enabled: !!server && !!target.episodeId,
     // Rotation is the retry
     retry: false,
     staleTime: Infinity,
     gcTime: 30 * 1000,
     refetchOnReconnect: false,
   });
+
+export function useEpisodeSources(target: EpisodeTarget, server: IEpisodeServer | undefined, attempt: string) {
+  return useQuery({ ...episodeSourcesQuery(target, server, attempt), enabled: !!server && !!target.episodeId });
 }
 
 // OpenSubtitles returns every upload for the title; the most downloaded few are the likeliest to fit

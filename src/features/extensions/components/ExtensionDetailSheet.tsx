@@ -1,15 +1,19 @@
-import React from 'react';
-import { ActivityIndicator, Text, View } from 'react-native';
-import type { ExtensionManifest } from 'react-native-consumet';
+import React, { useState } from 'react';
+import { ActivityIndicator, Text } from 'react-native';
+import Animated, { useReducedMotion } from 'react-native-reanimated';
+import type { ExtensionManifest } from 'react-native-consumet/core';
 import { BottomSheet } from '@/components/native/sheet/BottomSheet';
 import TVFocusWrapper from '@/components/tv/TVFocusWrapper';
 import { Avatar } from '@/components/ui/heroui';
 import { IoniconsIcon, type IoniconProps } from '@/components/ui/Icons';
 import { Image } from '@/components/ui/Image';
 import { HUXStack, HUYStack } from '@/components/ui/ui-primitives';
-import { offerLine, versionLine } from '@/features/extensions/extensions';
+import { offerLine, untrustedBadge, versionLine } from '@/features/extensions/extensions';
 import { useCurrentTheme } from '@/hooks/useCurrentTheme';
+import type { Repository } from '@/stores/useExtensionStore';
+import { withoutScheme } from '@/utils/format';
 import { focusOnMount } from '@/utils/tv';
+import { motionStyles } from '@/utils/motion';
 
 const SectionLabel = ({ children }: { children: string }) => (
   <Text className="pb-2 pt-4 text-xs font-urbanist-semibold uppercase tracking-wider text-subtle">{children}</Text>
@@ -68,6 +72,8 @@ export interface ExtensionDetailSheetProps {
   extension: ExtensionManifest | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** The repository it comes from */
+  repository?: Repository;
   installed: boolean;
   isDefault: boolean;
   hasUpdate: boolean;
@@ -87,6 +93,7 @@ export const ExtensionDetailSheet = ({
   extension,
   open,
   onOpenChange,
+  repository,
   installed,
   isDefault,
   hasUpdate,
@@ -97,8 +104,15 @@ export const ExtensionDetailSheet = ({
   onUninstall,
 }: ExtensionDetailSheetProps) => {
   const theme = useCurrentTheme();
+  const reducedMotion = useReducedMotion();
+  // The actions fade in when an install or uninstall changes them under the open sheet, not as it opens on another
+  // extension
+  const [shown, setShown] = useState({ id: extension?.id, installed, fades: false });
+  if (shown.id !== extension?.id || shown.installed !== installed) {
+    setShown({ id: extension?.id, installed, fades: open && shown.id === extension?.id });
+  }
   if (!extension) return null;
-  const site = extension.baseUrl?.replace(/^https?:\/\//, '').replace(/\/$/, '');
+  const site = extension.baseUrl && withoutScheme(extension.baseUrl).replace(/\/$/, '');
   const status = extension.status ? extension.status.charAt(0).toUpperCase() + extension.status.slice(1) : undefined;
   const actions = [
     !installed && { key: 'install', icon: 'cloud-download-outline' as const, label: 'Install', onPress: onInstall },
@@ -156,7 +170,10 @@ export const ExtensionDetailSheet = ({
         {actions.length > 0 && (
           <>
             {/* Not clipped: a TV focus ring is drawn outside its row */}
-            <View className="mt-4 rounded-2xl bg-surface">
+            <Animated.View
+              key={String(installed)}
+              className="mt-4 rounded-2xl bg-surface"
+              style={shown.fades && !reducedMotion ? motionStyles.fadeIn : undefined}>
               {actions.map(({ key, ...action }, index) => (
                 <Action
                   key={key}
@@ -166,7 +183,7 @@ export const ExtensionDetailSheet = ({
                   {...action}
                 />
               ))}
-            </View>
+            </Animated.View>
           </>
         )}
         <SectionLabel>Details</SectionLabel>
@@ -175,6 +192,10 @@ export const ExtensionDetailSheet = ({
         <Fact label="Status" value={status} />
         <Fact label="Languages" value={extension.languages?.join(', ')} />
         <Fact label="Author" value={extension.author?.name} />
+        <Fact
+          label="Repository"
+          value={repository && [repository.repo.name, untrustedBadge(repository)].filter(Boolean).join(' · ')}
+        />
       </HUYStack>
     </BottomSheet>
   );

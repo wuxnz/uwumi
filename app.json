@@ -2,7 +2,7 @@
   "expo": {
     "name": "uwumi",
     "slug": "uwumi",
-    "version": "5.0.0-rc.1",
+    "version": "5.0.0-rc.3",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "uwumi",
@@ -10,7 +10,7 @@
     "ios": {
       "supportsTablet": true,
       "requireFullScreen": true,
-      "buildNumber": "49",
+      "buildNumber": "51",
       "bundleIdentifier": "com.x2004durgesh.uwumi",
       "infoPlist": {
         "UIFileSharingEnabled": true,
@@ -54,11 +54,12 @@
         "backgroundColor": "#000000"
       },
       "package": "com.x2004durgesh.uwumi",
-      "permissions": [
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW",
         "android.permission.USE_EXACT_ALARM",
         "android.permission.SCHEDULE_EXACT_ALARM"
       ],
-      "versionCode": 49,
+      "versionCode": 51,
       "intentFilters": [
         {
           "action": "VIEW",
@@ -68,6 +69,11 @@
               "scheme": "https",
               "host": "uwumi.vercel.app",
               "pathPrefix": "/info"
+            },
+            {
+              "scheme": "https",
+              "host": "uwumi.vercel.app",
+              "pathPrefix": "/send-to-tv"
             }
           ],
           "category": [
@@ -93,7 +99,8 @@
           "androidExtensions": {
             "useExoplayerHls": true,
             "useExoplayerDash": true
-          }
+          },
+          "enableAndroidPlaybackService": false
         }
       ],
       "./plugins/withBackgroundDownloads",
@@ -176,6 +183,8 @@
       "./plugins/withCastDialogTheme",
       "./plugins/withLaunchAnimation",
       "./plugins/withWindowsNinja",
+      "./plugins/withAppShortcuts",
+      "./plugins/withWatchNext",
       "./plugins/withNitroDns",
       "./plugins/withTor",
       "expo-document-picker",

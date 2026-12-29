@@ -1,7 +1,7 @@
 {
   "name": "uwumi",
   "main": "expo-router/entry",
-  "version": "5.0.0-rc.1",
+  "version": "5.0.0-rc.3",
   "scripts": {
     "start": "REACT_NATIVE_PACKAGER_HOSTNAME=127.0.0.1 expo start",
     "android:reverse": "adb reverse tcp:3000 tcp:3000 && adb reverse tcp:3001 tcp:3001 && node scripts/prepare-android-build.cjs && expo run:android",
@@ -19,6 +19,7 @@
     "release": "release-it",
     "sync-versions": "node ./scripts/sync-versions.js",
     "build-android": "bash scripts/build-android.sh",
+    "build-android:play": "bash scripts/build-android.sh --play",
     "build-ios": "bash scripts/build-ios.sh",
     "build-ios:tv": "bash scripts/build-ios.sh tvos",
     "ota": "bash scripts/publish-ota.sh",
@@ -45,6 +46,7 @@
       "after:bump": [
         "npm run sync-versions",
         "npm run build-android",
+        "npm run build-android:play",
         "npm run build-ios"
       ],
       "after:release": "echo Successfully released v${version}"
@@ -88,6 +90,7 @@
     "expo-document-picker": "~58.0.5",
     "expo-file-system": "~58.0.16",
     "expo-font": "~58.0.12",
+    "expo-glass-effect": "^58.0.6",
     "expo-haptics": "~58.0.8",
     "expo-image": "~58.0.19",
     "expo-intent-launcher": "~58.0.3",
@@ -102,11 +105,12 @@
     "expo-web-browser": "~58.1.0",
     "heroui-native": "1.0.11",
     "lottie-react-native": "^7.5.1",
+    "qrcode-generator": "2.0.4",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-native": "npm:react-native-tvos@0.88-stable",
     "react-native-background-actions": "^4.0.1",
-    "react-native-consumet": "^5.2.0",
+    "react-native-consumet": "^5.3.0",
     "react-native-edge-to-edge": "^1.7.0",
     "react-native-ffmpeg-kit": "7.0.0-beta.7",
     "react-native-gesture-handler": "~3.3.0",
@@ -124,7 +128,7 @@
     "react-native-screens": "~4.30.1",
     "react-native-svg": "15.16.0",
     "react-native-video": "^7.0.0-rc.0",
-    "react-native-video-toolkit": "^2.0.0",
+    "react-native-video-toolkit": "^2.2.0",
     "react-native-web": "^0.21.4",
     "react-native-webview": "14.0.1",
     "react-native-worklets": "0.14.0",

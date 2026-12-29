@@ -1,8 +1,8 @@
-import React, { memo, useCallback, useMemo } from 'react';
+import React, { memo, useCallback } from 'react';
 import { useRouter } from 'expo-router';
 import { AnimatedImage } from '@/components/ui/Image';
 import { MediaFeedType, MediaType } from '@/constants/types';
-import { ISearch, MediaStatus } from 'react-native-consumet';
+import { ISearch } from 'react-native-consumet/core';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { isTV } from '@/utils/tv';
 import { InfiniteData } from '@tanstack/react-query';
@@ -13,8 +13,9 @@ import { describeError, queryError } from '@/utils/errors';
 import { Button } from '@/components/ui/Button';
 import { useMediaFeed, useSearch } from '@/api/mediaQueries';
 import { useCardGridDimensions } from '@/hooks/useCardGridDimensions';
+import { CARD_TITLE_SIZE, posterFlight, titleToInfo } from '@/utils/motion';
 import { infoHref, sharedTransitionTags } from '@/utils/routes';
-import { formatLabel, infoTitle, mediaDetails, scoreValue, type MediaItem } from '@/utils/media';
+import { formatLabel, infoTitle, isNotOut, mediaDetails, scoreValue, type MediaItem } from '@/utils/media';
 import { List } from '@/components/ui/List';
 import { Card, cn, SkeletonGroup } from '@/components/ui/heroui';
 import TVFocusWrapper from '@/components/tv/TVFocusWrapper';
@@ -111,7 +112,6 @@ export interface MediaCardProps {
 // TMDB movie and TV ids share a numeric space, so the id alone isn't unique.
 export const cardKey = (item: MediaItem) => `${item.type}-${item.id}`;
 const AnimatedStyledCard = Animated.createAnimatedComponent(Card);
-const AnimatedStyledCardTitle = Animated.createAnimatedComponent(Card.Title);
 
 const isInfiniteData = (
   data: InfiniteData<ISearch<MediaItem>> | MediaItem[] | undefined,
@@ -165,11 +165,11 @@ export const MediaCard: React.FC<MediaCardProps> = memo(
   ({ item, index, mediaType, isSearch, preferredFocus, animateEntry = true, sharedTag, onPress, onFocus, badge }) => {
     const router = useRouter();
     const title = infoTitle(item, useTitleLanguage());
-    const transitionTags = isSearch ? undefined : sharedTransitionTags(item.id, sharedTag);
+    const tags = isSearch ? undefined : sharedTransitionTags(mediaType, item.id, sharedTag);
     const score = scoreValue(item.rating as number | undefined);
     const details = mediaDetails(item, mediaType);
     const format = formatLabel(item.type);
-    const soon = item.status === MediaStatus.NOT_YET_AIRED;
+    const soon = isNotOut(item);
     // The chips sit above the title on the picture; read the title first
     const label = [title, format, badge && `${badge} new`, soon ? 'coming soon' : score && `rated ${score}`, details]
       .filter(Boolean)
@@ -210,7 +210,9 @@ export const MediaCard: React.FC<MediaCardProps> = memo(
               style={{ borderRadius: CARD_RADIUS, zIndex: 0 }}
               width="100%"
               height="100%"
-              sharedTransitionTag={transitionTags?.image}
+              sharedTransitionTag={tags?.poster}
+              sharedTransitionStyle={tags ? posterFlight : undefined}
+              allowDownscaling={!tags}
               className="absolute inset-0"
             />
             {isTV && <CardScrim />}
@@ -223,12 +225,13 @@ export const MediaCard: React.FC<MediaCardProps> = memo(
             )}
             {isTV && (
               <View className="absolute gap-0.5 inset-x-2.5 bottom-2.5">
-                <AnimatedStyledCardTitle
-                  className="m-0 p-0 font-urbanist-bold text-white text-[15px] leading-[19px]"
-                  numberOfLines={2}
-                  sharedTransitionTag={transitionTags?.title}>
-                  {title}
-                </AnimatedStyledCardTitle>
+                <Animated.View sharedTransitionTag={tags?.title} sharedTransitionStyle={tags ? titleToInfo : undefined}>
+                  <Card.Title
+                    className="m-0 p-0 font-urbanist-bold text-white text-[15px] leading-[19px]"
+                    numberOfLines={2}>
+                    {title}
+                  </Card.Title>
+                </Animated.View>
                 {!!(details || (badge && score)) && (
                   <Text className="font-urbanist text-white/75 text-[12px] leading-4" numberOfLines={1}>
                     {[badge && score && `★ ${score}`, details].filter(Boolean).join(' · ')}
@@ -241,12 +244,14 @@ export const MediaCard: React.FC<MediaCardProps> = memo(
         {/* Phones: the title under the poster, centred */}
         {!isTV && (
           <View className="items-center justify-center px-1" style={{ height: CARD_CAPTION_HEIGHT }}>
-            <AnimatedStyledCardTitle
-              className="m-0 p-0 text-center font-urbanist-semibold text-[13px] leading-4 text-foreground"
-              numberOfLines={1}
-              sharedTransitionTag={transitionTags?.title}>
-              {title}
-            </AnimatedStyledCardTitle>
+            <Animated.View sharedTransitionTag={tags?.title} sharedTransitionStyle={tags ? titleToInfo : undefined}>
+              <Card.Title
+                className="m-0 p-0 text-center font-urbanist-semibold leading-4 text-foreground"
+                style={{ fontSize: CARD_TITLE_SIZE }}
+                numberOfLines={1}>
+                {title}
+              </Card.Title>
+            </Animated.View>
           </View>
         )}
       </TVFocusWrapper>
@@ -290,7 +295,7 @@ const CardListView: React.FC<CardListProps> = ({
   const error = queryError(activeResult);
 
   const data = staticData || dynamicData;
-  const filteredItems = useMemo(() => toCardItems(data), [data]);
+  const filteredItems = toCardItems(data);
 
   /*
   this is used in key to force re-render of flashlist when screen width changes,

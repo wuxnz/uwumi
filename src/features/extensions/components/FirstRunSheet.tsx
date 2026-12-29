@@ -1,47 +1,46 @@
 import React, { useState } from 'react';
-import { Platform, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { create } from 'zustand';
-import { isCompatibleEntry, type ExtensionManifest } from 'react-native-consumet';
+import { isCompatibleEntry, type ExtensionManifest } from 'react-native-consumet/core';
 import { BottomSheet } from '@/components/native/sheet/BottomSheet';
 import TVFocusWrapper from '@/components/tv/TVFocusWrapper';
 import { Button } from '@/components/ui/Button';
 import { useToast } from '@/components/ui/heroui';
 import { IoniconsIcon } from '@/components/ui/Icons';
 import { HUXStack, HUYStack } from '@/components/ui/ui-primitives';
-import { MediaType } from '@/constants/types';
-import { isRecommended, offerLine } from '@/features/extensions/extensions';
+import {
+  EXTENSION_KINDS,
+  installExtensions,
+  installFailure,
+  isRecommended,
+  offerLine,
+  offeredExtensions,
+  untrustedLabel,
+} from '@/features/extensions/extensions';
 import { useCurrentTheme } from '@/hooks/useCurrentTheme';
-import { storage } from '@/lib/MMKV';
+import { useFadingEdge } from '@/hooks/useFadingEdge';
 import { useExtensionStore } from '@/stores/useExtensionStore';
-import { useProviders, useProviderStore } from '@/stores/useProviderStore';
-import { focusOnMount } from '@/utils/tv';
-
-// Asked once per device: set by Install or Later, so the sheet never comes back
-const HANDLED_KEY = 'sourcesPicked';
-const FULL_HEIGHT = ['100%'];
-const DEFAULT_MANGA = 'mangapill';
-// The sheet offers a short list, so Install stays on screen; the rest are in Settings › Extensions
-const MANGA_CHOICES: Record<string, string> = {
-  mangapill: 'Most popular series',
-  mangadex: 'Official uploads; some series missing',
-};
+import { useOnboardingStore } from '@/stores/useOnboardingStore';
+import { countOf } from '@/utils/format';
+import { focusOnMount, isTV, TV_RING_ROOM } from '@/utils/tv';
+import { TALL_SHEET } from '@/components/native/sheet/sheetPlatform';
 
 /** Whether the sheet is up; opened by itself on a first run, and in development with `useFirstRunStore.setState` */
 export const useFirstRunStore = create<{ open: boolean }>(() => ({ open: false }));
 
-const Pick = ({
+const TEXT_COLUMN = { flexGrow: 1, flexShrink: 1, flexBasis: 0 };
+
+export const ExtensionPick = ({
   testID,
   title,
   detail,
   on,
-  radio,
   onPress,
 }: {
   testID: string;
   title: string;
   detail?: string;
   on: boolean;
-  radio?: boolean;
   onPress: () => void;
 }) => {
   const theme = useCurrentTheme();
@@ -51,11 +50,12 @@ const Pick = ({
       onPress={onPress}
       focusScale={1}
       focusBorderRadius={12}
-      accessibilityRole={radio ? 'radio' : 'checkbox'}
+      accessibilityRole="checkbox"
       accessibilityState={{ checked: on }}
       accessibilityLabel={title}
       className="min-h-[52px] flex-row items-center gap-3 rounded-xl px-1 py-1.5">
-      <HUYStack className="flex-1">
+      {/* A definite basis: in an iOS sheet flex-1's percentage one let a long line widen the row past the sheet's edge */}
+      <HUYStack style={TEXT_COLUMN}>
         <Text className="font-urbanist text-[15px] text-foreground">{title}</Text>
         {!!detail && (
           <Text className="font-urbanist text-xs text-subtle" numberOfLines={1}>
@@ -72,94 +72,81 @@ const Pick = ({
   );
 };
 
-const SectionLabel = ({ children }: { children: string }) => (
-  <Text className="pb-1 pt-3 text-xs font-urbanist-semibold uppercase tracking-wider text-subtle">{children}</Text>
-);
+/** What setup and this sheet offer to install, and which are ticked (the recommended ones, until changed) */
+export const useExtensionPicks = () => {
+  const registry = useExtensionStore((state) => state.registry);
+  const [ticked, setTicked] = useState<Record<string, boolean>>({});
+  const extensions = registry.extensions.filter(isCompatibleEntry);
+  const groups = EXTENSION_KINDS.map(({ label, category }) => ({
+    label,
+    extensions: offeredExtensions(extensions, category),
+  })).filter((group) => group.extensions.length > 0);
+  const isTicked = (extension: ExtensionManifest) => ticked[extension.id] ?? isRecommended(extension);
+  const chosen = groups.flatMap((group) => group.extensions).filter(isTicked);
+  const toggle = (extension: ExtensionManifest) =>
+    setTicked((state) => ({ ...state, [extension.id]: !(state[extension.id] ?? isRecommended(extension)) }));
+  return { listed: groups.length > 0, groups, isTicked, toggle, chosen };
+};
+
+export type ExtensionPicks = ReturnType<typeof useExtensionPicks>;
+
+/** The extensions on offer by kind, each with its version, what it plays and whether its repository is trusted */
+export const ExtensionPickList = ({ picks, testID }: { picks: ExtensionPicks; testID: string }) =>
+  picks.groups.map(({ label, extensions }) => (
+    <View key={label}>
+      <Text className="pb-1 pt-3 text-xs font-urbanist-semibold uppercase tracking-wider text-subtle">{label}</Text>
+      {extensions.map((extension) => (
+        <ExtensionPick
+          key={extension.id}
+          testID={testID}
+          title={extension.name}
+          detail={[extension.version, offerLine(extension), untrustedLabel(extension.id)].filter(Boolean).join(' · ')}
+          on={picks.isTicked(extension)}
+          onPress={() => picks.toggle(extension)}
+        />
+      ))}
+    </View>
+  ));
 
 /**
- * First launch: one sheet to install the recommended extensions (ticked) and pick the built-in manga source, instead
- * of finding out a play needs one. Shown once, when none are installed; Later leaves Settings › Extensions for it.
+ * One sheet to install the recommended extensions (ticked), instead of finding out a play needs one. Shown once, when
+ * a repository lists some and none are installed: for people who added their first repository after setup, which
+ * asks the same itself (the sheet waits while setup is up). Later leaves Settings › Extensions for it.
  */
 export const FirstRunSheet = () => {
   const { toast } = useToast();
-  const registry = useExtensionStore((state) => state.registry);
+  const picks = useExtensionPicks();
+  const { listed, chosen } = picks;
   const noneInstalled = useExtensionStore((state) => Object.keys(state.installed).length === 0);
-  const mangaSources = useProviders()[MediaType.MANGA];
-  const setProvider = useProviderStore((state) => state.setProvider);
   const open = useFirstRunStore((state) => state.open);
-  const [handled, setHandled] = useState(() => storage.getBoolean(HANDLED_KEY) ?? false);
-  const [ticked, setTicked] = useState<Record<string, boolean> | null>(null);
-  const [manga, setManga] = useState(DEFAULT_MANGA);
+  const handled = useOnboardingStore((state) => state.sourcesPicked);
+  const inSetup = useOnboardingStore((state) => state.shown);
   const [installing, setInstalling] = useState(false);
+  const [offered, setOffered] = useState(false);
+  const fadingEdge = useFadingEdge(TV_RING_ROOM * 2);
 
-  const extensions = registry.extensions.filter(isCompatibleEntry);
-  // Opened while rendering once the list has arrived, so the first frame with it already shows the sheet
-  if (!handled && !open && noneInstalled && extensions.length > 0) useFirstRunStore.setState({ open: true });
-
-  const isTicked = (extension: ExtensionManifest) => ticked?.[extension.id] ?? isRecommended(extension);
-  const toggle = (extension: ExtensionManifest) =>
-    setTicked((state) => ({ ...state, [extension.id]: !isTicked(extension) }));
-  const chosen = extensions.filter(isTicked);
+  // Opened while rendering once the list has arrived, so the first frame with it already shows the sheet. Own state:
+  // React re-renders before committing, while setting a store here is an update during render (a dev error)
+  if (!handled && !inSetup && !offered && noneInstalled && listed) setOffered(true);
+  const shown = open || (offered && !handled);
 
   const close = () => {
-    storage.set(HANDLED_KEY, true);
-    setHandled(true);
+    useOnboardingStore.getState().markSourcesPicked();
     useFirstRunStore.setState({ open: false });
   };
 
   const install = async () => {
     setInstalling(true);
-    const results: [ExtensionManifest, boolean][] = [];
-    for (const extension of chosen) {
-      results.push([extension, await useExtensionStore.getState().installExtension(extension.id)]);
-    }
-    const first = (category: ExtensionManifest['category']) =>
-      results.find(([extension, done]) => done && extension.category === category)?.[0];
-    const anime = first('anime');
-    const movie = first('movies');
-    if (anime) setProvider(MediaType.ANIME, anime.id);
-    if (movie) setProvider(MediaType.MOVIE, movie.id);
-    setProvider(MediaType.MANGA, manga);
+    const failed = await installExtensions(chosen);
     setInstalling(false);
     close();
-    const failed = results.filter(([, done]) => !done).map(([extension]) => extension.name);
-    toast.show(
-      failed.length
-        ? {
-            variant: 'danger',
-            label: `Couldn't install ${failed.join(', ')}`,
-            description: 'Try again from Settings › Extensions.',
-          }
-        : { label: results.length === 1 ? 'Extension installed' : `${results.length} extensions installed` },
-    );
+    toast.show(failed.length ? installFailure(failed) : { label: `${countOf(chosen.length, 'extension')} installed` });
   };
 
   if (handled && !open) return null;
 
-  const group = (label: string, category: ExtensionManifest['category']) => {
-    const all = extensions.filter((extension) => extension.category === category);
-    const recommended = all.filter(isRecommended);
-    const ofType = recommended.length ? recommended : all.slice(0, 2);
-    if (!ofType.length) return null;
-    return (
-      <View>
-        <SectionLabel>{label}</SectionLabel>
-        {ofType.map((extension) => (
-          <Pick
-            key={extension.id}
-            testID="first-run-extension"
-            title={extension.name}
-            detail={offerLine(extension) ?? extension.description}
-            on={isTicked(extension)}
-            onPress={() => toggle(extension)}
-          />
-        ))}
-      </View>
-    );
-  };
-
-  const content = (
-    <HUYStack className="gap-1 px-4 pb-4">
+  const header = (
+    <>
       <HUXStack className="h-11 items-center justify-between">
         <Text className="text-[17px] font-urbanist-semibold text-foreground">Pick your extensions</Text>
         <Button testID="first-run-later" variant="ghost" size="sm" onPress={close}>
@@ -167,53 +154,63 @@ export const FirstRunSheet = () => {
         </Button>
       </HUXStack>
       <Text className="font-urbanist text-sm leading-5 text-muted">
-        uwumi plays episodes and films from extensions. These work best right now; change them any time in Settings ›
-        Extensions.
+        uwumi plays episodes, chapters and films from extensions. Your repository recommends these; change them any time
+        in Settings › Extensions.
       </Text>
-      {group('Anime', 'anime')}
-      <View>
-        <SectionLabel>Manga</SectionLabel>
-        {mangaSources
-          .filter(({ value }) => value in MANGA_CHOICES)
-          .map(({ name, value }) => (
-            <Pick
-              key={value}
-              testID="first-run-manga"
-              title={name}
-              detail={MANGA_CHOICES[value]}
-              on={manga === value}
-              radio
-              onPress={() => setManga(value)}
-            />
-          ))}
-      </View>
-      {group('Movies and TV', 'movies')}
-      <Button
-        testID="first-run-install"
-        size="lg"
-        className="mt-4"
-        ref={focusOnMount}
-        isDisabled={installing}
-        onPress={install}>
-        <Button.Label className="font-urbanist-semibold">
-          {installing
-            ? 'Installing…'
-            : chosen.length
-              ? `Install ${chosen.length} extension${chosen.length === 1 ? '' : 's'}`
-              : 'Continue'}
-        </Button.Label>
-      </Button>
-    </HUYStack>
+    </>
   );
+  const list = <ExtensionPickList picks={picks} testID="first-run-extension" />;
+  const installButton = (
+    <Button
+      testID="first-run-install"
+      size="lg"
+      className={isTV ? undefined : 'mt-4'}
+      ref={focusOnMount}
+      isDisabled={installing}
+      onPress={install}>
+      <Button.Label className="font-urbanist">
+        {installing ? 'Installing…' : chosen.length ? `Install ${countOf(chosen.length, 'extension')}` : 'Continue'}
+      </Button.Label>
+    </Button>
+  );
+
+  if (isTV) {
+    // The side panel: the list scrolls between the words and Install, which stay in view, so focusing Install as the
+    // panel opens doesn't scroll the words away or cut its ring at the panel's edge
+    return (
+      <BottomSheet
+        open={shown}
+        onOpenChange={(isOpen) => !isOpen && close()}
+        scrollable={false}
+        contentContainerProps={{ style: { flex: 1 } }}
+        testID="first-run-sheet">
+        <HUYStack className="flex-1 gap-1 px-4">
+          {header}
+          <ScrollView
+            style={{ flex: 1, marginHorizontal: -TV_RING_ROOM }}
+            contentContainerStyle={{ paddingHorizontal: TV_RING_ROOM, paddingBottom: TV_RING_ROOM }}
+            showsVerticalScrollIndicator={false}
+            {...fadingEdge}>
+            {list}
+          </ScrollView>
+          <View className="pt-3">{installButton}</View>
+        </HUYStack>
+      </BottomSheet>
+    );
+  }
 
   return (
     <BottomSheet
-      open={open}
+      open={shown}
       onOpenChange={(isOpen) => !isOpen && close()}
       // Compose's sheet opens half-expanded, which would leave Install below the screen's edge
-      snapPoints={Platform.OS === 'android' ? FULL_HEIGHT : undefined}
+      snapPoints={TALL_SHEET}
       testID="first-run-sheet">
-      {content}
+      <HUYStack className="gap-1 px-4 pb-4">
+        {header}
+        {list}
+        {installButton}
+      </HUYStack>
     </BottomSheet>
   );
 };

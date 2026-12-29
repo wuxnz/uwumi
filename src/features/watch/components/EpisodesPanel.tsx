@@ -185,7 +185,15 @@ const EpisodesStrip = memo(
     onFocusInside: () => void;
   }) => {
     const { mediaType, isDubbed } = useWatchParams();
-    const { episodes } = useEpisodeList();
+    const { episodes, movieSeasons, activeSeason, setSeason } = useEpisodeList();
+    // A show's seasons, as the info page's chips: picking one lists its episodes here and there
+    const seasons =
+      movieSeasons && movieSeasons.length > 1
+        ? movieSeasons.map((season, index) => ({
+            name: `Season ${index + 1}${season.episodes?.length ? ` · ${season.episodes.length}` : ''}`,
+            value: String(index),
+          }))
+        : [];
     const listRef = useRef<FlashListRef<EpisodeItem>>(null);
     // TV: the row the remote lands on as the panel opens. Cleared once focus is in, so a recycled row
     // showing the current episode again doesn't pull the focus back to it
@@ -206,6 +214,16 @@ const EpisodesStrip = memo(
     const pickers = (
       <>
         <ProviderSelection mediaType={mediaType} isDubbed={isDubbed} />
+        {seasons.length > 0 && (
+          <Select
+            testID="episodes-panel-season-select"
+            size="sm"
+            SelectItem={seasons}
+            SelectLabel="Season"
+            value={String(activeSeason)}
+            onValueChange={(value) => setSeason(Number(value))}
+          />
+        )}
         {ranges.length > 0 && (
           <Select
             testID="episodes-panel-range-select"
@@ -231,6 +249,8 @@ const EpisodesStrip = memo(
         )}
         <View style={isTV ? styles.tvList : styles.list}>
           <List<EpisodeItem>
+            // A new season is a new list: FlashList would otherwise open it scrolled to where the last one was
+            key={activeSeason}
             ref={listRef}
             horizontal={!isTV}
             data={episodes}
@@ -311,11 +331,11 @@ export const EpisodesPanel = ({ currentUniqueId, open, onOpenChange, onSelect }:
   }, [open, hideControls, shown, drag]);
 
   const panelStyle = useAnimatedStyle(() => {
-    const offset = (1 - shown.value) * size.value + drag.value;
+    const offset = (1 - shown.get()) * size.get() + drag.get();
     return { transform: [isTV ? { translateX: offset } : { translateY: offset }] };
   });
   const scrimStyle = useAnimatedStyle(() => ({
-    opacity: Math.min(1, Math.max(0, shown.value - drag.value / size.value)),
+    opacity: Math.min(1, Math.max(0, shown.get() - drag.get() / size.get())),
   }));
 
   const dragToClose = useMemo(
@@ -328,7 +348,7 @@ export const EpisodesPanel = ({ currentUniqueId, open, onOpenChange, onSelect }:
           drag.set(Math.max(0, event.translationY));
         })
         .onEnd((event) => {
-          if (event.translationY > size.value * CLOSE_DISTANCE_RATIO || event.velocityY > CLOSE_VELOCITY) {
+          if (event.translationY > size.get() * CLOSE_DISTANCE_RATIO || event.velocityY > CLOSE_VELOCITY) {
             scheduleOnRN(onOpenChange, false);
           } else {
             drag.set(withTiming(0, SLIDE));

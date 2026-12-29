@@ -16,8 +16,9 @@ import {
 import { useProviders, useProviderStore } from '@/stores/useProviderStore';
 import type { EpisodeContext } from '@/utils/episodes';
 import { isTV } from '@/utils/tv';
-import { useExtensionStatuses } from '@/features/info/hooks/useExtensionStatus';
+import { useExtensionStatuses, type ExtensionStatus } from '@/features/info/hooks/useExtensionStatus';
 import { MediaType } from '@/constants/types';
+import { TALL_SHEET } from '@/components/native/sheet/sheetPlatform';
 
 const SectionLabel = ({ children }: { children: string }) => (
   <Text className="pb-2 pt-4 text-xs font-urbanist-semibold uppercase tracking-wider text-subtle">{children}</Text>
@@ -61,7 +62,6 @@ interface EpisodeFilterSheetProps {
 }
 
 /** The episode list's filters, order, row style and source, in one sheet */
-const FULL_HEIGHT = ['100%'];
 
 export const EpisodeFilterSheet = ({
   open,
@@ -75,10 +75,8 @@ export const EpisodeFilterSheet = ({
   const theme = useCurrentTheme();
   const providers = useProviders()[context.mediaType];
   const setProvider = useProviderStore((state) => state.setProvider);
-  const statuses = useExtensionStatuses(
-    context,
-    providers.map(({ value }) => value),
-  );
+  // Only while open: closed, it would keep a query observer per extension, re-rendering with each
+  const statuses = useExtensionStatuses(context, open ? providers.map(({ value }) => value) : []);
   const rows = filters.rows ?? defaultRows;
 
   return (
@@ -86,7 +84,7 @@ export const EpisodeFilterSheet = ({
       open={open}
       onOpenChange={onOpenChange}
       // Compose's sheet opens half-expanded, which leaves the Rows choice under the navigation bar
-      snapPoints={Platform.OS === 'android' ? FULL_HEIGHT : undefined}
+      snapPoints={TALL_SHEET}
       testID="episode-filter-sheet">
       <HUYStack className="px-4 pb-4">
         <HUXStack className="items-center justify-between pt-1">
@@ -196,7 +194,7 @@ export const EpisodeFilterSheet = ({
             <SectionLabel>{context.mediaType === MediaType.MANGA ? 'Source' : 'Extension'}</SectionLabel>
             {providers.map(({ name, value }) => {
               const selected = value === context.provider;
-              const status = statuses[value];
+              const status = statuses[value] as ExtensionStatus | undefined;
               return (
                 <TVFocusWrapper
                   key={value}
@@ -213,10 +211,13 @@ export const EpisodeFilterSheet = ({
                   </View>
                   <HUYStack className="flex-1">
                     <Text className="font-urbanist text-base text-foreground">{name}</Text>
-                    <Text
-                      className={`font-urbanist text-[13px] ${status.tone === 'found' ? 'text-success' : status.tone === 'failed' ? 'text-danger' : 'text-subtle'}`}>
-                      {status.text}
-                    </Text>
+                    {/* Statuses are read only while the sheet is open */}
+                    {status && (
+                      <Text
+                        className={`font-urbanist text-[13px] ${status.tone === 'found' ? 'text-success' : status.tone === 'failed' ? 'text-danger' : 'text-subtle'}`}>
+                        {status.text}
+                      </Text>
+                    )}
                   </HUYStack>
                 </TVFocusWrapper>
               );

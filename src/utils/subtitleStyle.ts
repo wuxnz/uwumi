@@ -2,6 +2,8 @@ import type { SubtitleStyle as PlayerSubtitleStyle } from 'react-native-video';
 
 interface StyleOption {
   label: string;
+  /** For a narrow control (the player panel's pills) */
+  short?: string;
   value: string;
   theme: PlayerSubtitleStyle;
 }
@@ -28,7 +30,7 @@ const SUBTITLE_CHOICES = {
       { label: 'Small', value: 'small', theme: { fontScale: 0.8 } },
       { label: 'Medium', value: 'medium', theme: { fontScale: 1 } },
       { label: 'Large', value: 'large', theme: { fontScale: 1.25 } },
-      { label: 'Extra large', value: 'xlarge', theme: { fontScale: 1.5 } },
+      { label: 'Extra large', short: 'XL', value: 'xlarge', theme: { fontScale: 1.5 } },
     ],
   },
   subtitleColor: {
@@ -59,9 +61,19 @@ const SUBTITLE_CHOICES = {
       { label: 'None', value: 'none', theme: { edgeType: 'none' } },
       // The edge colour is Android's only; iOS draws its own
       { label: 'Outline', value: 'outline', theme: { edgeType: 'outline', edgeColor: '#FF000000' } },
-      { label: 'Drop shadow', value: 'shadow', theme: { edgeType: 'dropShadow', edgeColor: '#E6000000' } },
+      {
+        label: 'Drop shadow',
+        short: 'Shadow',
+        value: 'shadow',
+        theme: { edgeType: 'dropShadow', edgeColor: '#E6000000' },
+      },
       { label: 'Raised', value: 'raised', theme: { edgeType: 'raised', edgeColor: '#FF000000' } },
-      { label: 'Depressed', value: 'depressed', theme: { edgeType: 'depressed', edgeColor: '#FF000000' } },
+      {
+        label: 'Depressed',
+        short: 'Sunken',
+        value: 'depressed',
+        theme: { edgeType: 'depressed', edgeColor: '#FF000000' },
+      },
     ],
   },
   subtitleMargin: {

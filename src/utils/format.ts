@@ -55,3 +55,34 @@ export const splitSectionTitle = (title: string): [string, string] => {
   const [lead = '', ...rest] = title.trim().split(/\s+/);
   return [lead, rest.length ? ` ${rest.join(' ')}` : ''];
 };
+
+const monthFormat = new Intl.DateTimeFormat(undefined, { year: 'numeric', month: 'short' });
+const dayFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' });
+
+/** A date with only the parts that are known, as AniList gives them: "Mar 4, 2028", "Mar 2028" or "2028" */
+export const partialDate = (date?: { year?: number | null; month?: number | null; day?: number | null } | null) => {
+  if (!date?.year) return undefined;
+  if (!date.month) return String(date.year);
+  return (date.day ? dayFormat : monthFormat).format(new Date(date.year, date.month - 1, date.day ?? 1));
+};
+
+/** A full date as TMDB gives it ("2026-07-17"), on that day wherever the device is; nothing for a bare year */
+export const calendarDate = (value: unknown) => {
+  const [, year, month, day] = String(value ?? '').match(/^(\d{4})-(\d{2})-(\d{2})/) ?? [];
+  return year ? partialDate({ year: Number(year), month: Number(month), day: Number(day) }) : undefined;
+};
+
+const pad = (value: number) => String(value).padStart(2, '0');
+
+/** `2026-12-26` on this device's clock */
+export const localDay = (date: Date) => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+
+/** `14:05:09`, its parts joined by `separator` */
+export const localClock = (date: Date, separator: string) =>
+  [date.getHours(), date.getMinutes(), date.getSeconds()].map(pad).join(separator);
+
+/** "1 extension", "3 extensions": a count with its noun */
+export const countOf = (count: number, one: string, many = `${one}s`) =>
+  `${count.toLocaleString()} ${count === 1 ? one : many}`;
+
+export const withoutScheme = (url: string) => url.replace(/^https?:\/\//, '');

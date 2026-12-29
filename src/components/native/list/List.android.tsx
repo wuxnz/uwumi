@@ -80,6 +80,9 @@ const Item = ({
 
   const item = (
     <ComposeListItem
+      // @expo/ui's ListItem takes its slots as it's first drawn and doesn't draw one added later (a badge that comes
+      // once a count loads), so a row whose slots change is drawn afresh
+      key={`${!!description}${!!icon}${hasTrailing}`}
       colors={{ containerColor: 'transparent' }}
       modifiers={[action || info ? weight(1) : fillMaxWidth(), ...press, ...(testID ? [testTag(testID)] : [])]}>
       <ComposeListItem.HeadlineContent>
@@ -109,7 +112,7 @@ const Item = ({
             // Material's own count badge, in the error colours it uses by default
             <Row verticalAlignment="center" horizontalArrangement={{ spacedBy: 8 }}>
               <Badge containerColor={theme.danger} contentColor={theme.dangerForeground}>
-                <Text style={{ fontFamily: FONT.regular }}>{badge}</Text>
+                <Text style={{ fontFamily: FONT.regular }}>{String(badge)}</Text>
               </Badge>
               <Trailing
                 text={trailing}

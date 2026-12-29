@@ -2,7 +2,13 @@ import { Platform, Share } from 'react-native';
 import * as Application from 'expo-application';
 import { Directory, File } from 'expo-file-system';
 import { useContinueWatchingStore } from '@/stores/useContinueWatchingStore';
-import { useExtensionStore } from '@/stores/useExtensionStore';
+import {
+  isSavedRepository,
+  missingRepositories,
+  savedRepositories,
+  useExtensionStore,
+  type SavedRepository,
+} from '@/stores/useExtensionStore';
 import { useExternalSubtitleStore } from '@/stores/useExternalSubtitleStore';
 import { useFavoriteStore } from '@/stores/useFavoriteStore';
 import { useLastServerStore } from '@/stores/useLastServerStore';
@@ -19,6 +25,8 @@ import { UWUMI_DIR, ensureDirectory } from '@/lib/files';
 import { MediaType } from '@/constants/types';
 import type { ThemeName } from '@/themes/theme';
 import { backupFolderModule } from '@/modules/backup-folder/backupFolder';
+import { localClock, localDay } from '@/utils/format';
+import { isTV } from '@/utils/tv';
 import { useChapterFilterStore, useEpisodeFilterStore, type FilterStore } from '@/stores/useEpisodeFilterStore';
 
 const FORMAT = 1;
@@ -26,6 +34,16 @@ export const AUTO_PREFIX = 'uwumi_auto_';
 // Only backups uwumi named itself are pruned, never one the user named alike
 const AUTO_BACKUP_NAME = /^uwumi_auto_\d{4}-\d{2}-\d{2}_\d{2}-\d{2}(-\d{2})?\.json$/;
 export const KEEP_AUTO_BACKUPS = 5;
+
+/** How often automatic backups run, in days; 0 is off */
+export const AUTO_BACKUP_OPTIONS = [
+  { label: 'Off', value: 0 },
+  { label: 'Daily', value: 1 },
+  { label: 'Every 2 days', value: 2 },
+  { label: 'Weekly', value: 7 },
+];
+export const RECOMMENDED_BACKUP_DAYS = 7;
+
 const DAY_MS = 24 * 60 * 60 * 1000;
 // Far more than any uwumi backup; a bigger pick is some other file, not worth reading into memory
 const MAX_BACKUP_BYTES = 20 * 1024 * 1024;
@@ -221,6 +239,7 @@ export interface Backup {
   library?: Values<typeof LIBRARY>;
   settings?: Values<typeof SETTINGS> & { preferences?: Values<typeof PREFERENCES> };
   extensions?: string[];
+  repositories?: SavedRepository[];
 }
 
 interface RestoreResult {
@@ -244,6 +263,7 @@ export const createBackup = (): Backup => ({
   library: readAll(LIBRARY),
   settings: { ...readAll(SETTINGS), preferences: readAll(PREFERENCES) },
   extensions: Object.keys(useExtensionStore.getState().installed),
+  repositories: savedRepositories(),
 });
 
 /** A backup read from a file, checked; throws a message fit to show when it isn't one uwumi can restore */
@@ -269,6 +289,7 @@ const parseBackup = (text: string): Backup => {
     library: checkAll(LIBRARY, raw.library),
     settings: { ...checkAll(SETTINGS, settings), preferences: checkAll(PREFERENCES, settings.preferences) },
     extensions: Array.isArray(raw.extensions) ? raw.extensions.filter((id) => typeof id === 'string') : undefined,
+    repositories: Array.isArray(raw.repositories) ? raw.repositories.filter(isSavedRepository) : undefined,
   };
 };
 
@@ -283,8 +304,17 @@ export const restoreBackup = async (
   const missing = missingExtensions(backup);
   const failedExtensions: string[] = [];
   if (missing.length) {
-    // Offline, the bundled registry is all there is; what it can't install is reported, and the rest still restores
-    await useExtensionStore.getState().updateRegistry();
+    // The backup's repositories first, trusted with the keys it pinned; offline, the ones here are all there is, and
+    // what they can't install is reported while the rest still restores
+    const { previewRepository, addRepository, refreshRepositories } = useExtensionStore.getState();
+    for (const { url, keys } of missingRepositories(backup.repositories)) {
+      try {
+        addRepository(await previewRepository(url, keys));
+      } catch (error) {
+        console.warn(`⚠️ Couldn't add the backup's repository ${url}:`, error);
+      }
+    }
+    await refreshRepositories();
     for (const [index, id] of missing.entries()) {
       onProgress?.(index, missing.length);
       if (!(await useExtensionStore.getState().installExtension(id))) failedExtensions.push(id);
@@ -304,28 +334,25 @@ export const restoreBackup = async (
   };
 };
 
-const pad = (value: number) => String(value).padStart(2, '0');
-
 /** `uwumi_2026-11-02_14-30-05.json`, or `uwumi_auto_…` for an automatic one */
 export const backupFileName = (date: Date, auto = false) =>
-  `${auto ? AUTO_PREFIX : 'uwumi_'}${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}_${pad(
-    date.getHours(),
-  )}-${pad(date.getMinutes())}-${pad(date.getSeconds())}.json`;
+  `${auto ? AUTO_PREFIX : 'uwumi_'}${localDay(date)}_${localClock(date, '-')}.json`;
 
-/** uwumi's own folder, for iOS and for an Android device with no folder picker (Android TV) */
+/** uwumi's own folder, where there's no folder to choose (Android TV, older iOS builds) */
 const appBackupFolder = () => ensureDirectory(`${UWUMI_DIR}/backups`);
 
 /**
- * Whether backups can go to a folder chosen outside uwumi, which stays when uwumi is deleted: Android, and iOS builds
- * with the folder module (older ones can only share each backup out)
+ * Whether backups can go to a folder chosen outside uwumi, which stays when uwumi is deleted: Android phones (Android
+ * TV has no folder picker), and iOS builds with the folder module (older ones can only share each backup out)
  */
-export const supportsBackupFolder = () => Platform.OS === 'android' || (Platform.OS === 'ios' && !!backupFolderModule);
+export const supportsBackupFolder = () =>
+  (Platform.OS === 'android' && !isTV) || (Platform.OS === 'ios' && !!backupFolderModule);
 
 /**
  * Lets the user choose where backups go, outside uwumi's storage. Android keeps the folder's URI; iOS a bookmark of
  * it, as its access ends when the app closes. Throws when cancelled.
  */
-export const pickBackupFolder = async () => {
+const pickBackupFolder = async () => {
   if (!supportsBackupFolder()) throw new Error('Update uwumi to choose a backup location');
   const folder = await Directory.pickDirectoryAsync();
   const saved =
@@ -356,6 +383,17 @@ export const needsBackupFolder = (
     backupFolderUri,
   }: { autoBackupDays: number; backupFolderUri: string | null } = usePreferencesStore.getState(),
 ) => supportsBackupFolder() && autoBackupDays > 0 && !backupFolderUri;
+
+export const chooseBackupFolder = async (): Promise<'picked' | 'cancelled' | 'failed'> => {
+  try {
+    await pickBackupFolder();
+    return 'picked';
+  } catch (error) {
+    if (isPickerCancelled(error)) return 'cancelled';
+    console.warn('Backup folder picker failed:', error);
+    return 'failed';
+  }
+};
 
 /** A name the user typed, as a file name: characters file systems refuse dropped, `.json` added */
 export const cleanBackupName = (name: string) => {
@@ -413,33 +451,26 @@ const backupTarget = (): BackupTarget => {
   return directoryTarget(appBackupFolder());
 };
 
-/** The system picker was closed without choosing, rather than missing (Android TV) */
-export const isPickerCancelled = (error: unknown) =>
+const isPickerCancelled = (error: unknown) =>
   (error as { code?: string })?.code === 'ERR_PICKER_CANCELLED' || /cancel/i.test(String((error as Error)?.message));
 
 /**
- * Writes a backup and says where it went: the chosen folder, or only uwumi's own folder, which goes with the app (no
- * folder picker, as on Android TV). Asks for a folder the first time; null when that picker is cancelled, with nothing
- * written. iOS builds without the folder module share the backup out instead (`shared`, or `app` when not).
+ * Writes a backup and says where it went: the chosen folder, or only uwumi's own folder, which goes with the app. Asks
+ * for a folder the first time; null when that picker is cancelled, with nothing written. iOS builds without the folder
+ * module share the backup out (`shared`, or `app` when not).
  */
 export const saveBackup = async (
   name = backupFileName(new Date()),
 ): Promise<{ name: string; where: 'folder' | 'shared' | 'app' } | null> => {
   const json = JSON.stringify(createBackup());
   if (supportsBackupFolder()) {
-    let inAppFolder = false;
-    if (!usePreferencesStore.getState().backupFolderUri) {
-      try {
-        await pickBackupFolder();
-      } catch (error) {
-        if (isPickerCancelled(error)) return null;
-        inAppFolder = true;
-      }
-    }
-    const target = inAppFolder ? directoryTarget(appBackupFolder()) : backupTarget();
-    return { name: await target.write(name, json), where: inAppFolder ? 'app' : 'folder' };
+    const chosen = usePreferencesStore.getState().backupFolderUri ? 'picked' : await chooseBackupFolder();
+    if (chosen === 'cancelled') return null;
+    const target = chosen === 'picked' ? backupTarget() : directoryTarget(appBackupFolder());
+    return { name: await target.write(name, json), where: chosen === 'picked' ? 'folder' : 'app' };
   }
   const written = await directoryTarget(appBackupFolder()).write(name, json);
+  if (Platform.OS !== 'ios') return { name: written, where: 'app' };
   const { action } = await Share.share({ url: new File(appBackupFolder(), written).uri });
   return { name: written, where: action === Share.sharedAction ? 'shared' : 'app' };
 };

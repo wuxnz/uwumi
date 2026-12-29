@@ -1,12 +1,6 @@
 import React from 'react';
 import { StyleSheet, View, type ImageSourcePropType } from 'react-native';
-import Animated, {
-  Easing,
-  useAnimatedReaction,
-  useAnimatedStyle,
-  useSharedValue,
-  withTiming,
-} from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useReducedMotion } from 'react-native-reanimated';
 import { Stack, useRouter } from 'expo-router';
 import { HeaderHeightContext } from 'expo-router/react-navigation';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -30,19 +24,20 @@ import { useCurrentTheme } from '@/hooks/useCurrentTheme';
 import { useShownTitle } from '@/api/infoQueries';
 import { hexToRGB } from '@/utils/format';
 import { isTV } from '@/utils/tv';
-import { INFO_HERO_HEIGHT } from './InfoHeader';
+import { showsTwoPanes, SIDE_PANE_WIDTH } from '@/utils/layout';
+import { useShownWindowDimensions } from '@/hooks/useShownWindowDimensions';
 import { useInfoActions } from '@/features/info/hooks/useInfoActions';
 import { useSelectionActions } from '@/features/info/hooks/useSelectionActions';
 import { useIsSelecting } from '@/features/info/stores/useEpisodeSelectionStore';
 import { useBackHandler } from '@/hooks/useBackHandler';
 import type { InfoTopBarProps } from './InfoTopBar';
+import { useBarReveal, useBarTitleStyle } from '@/features/info/hooks/pageScroll';
 import { useMaterialHost } from '@/components/native/materialHost';
 import { FONT } from '@/lib/fonts';
+import { motionStyles, QUICK_MS, riseIn, sinkOut } from '@/utils/motion';
 
 // Material 3's small top app bar, below the status bar
 const BAR_HEIGHT = 64;
-const FILL_AT = 4;
-const FADE = { duration: 300, easing: Easing.out(Easing.cubic) };
 
 const BAR_ICONS = [
   'arrow-back',
@@ -111,21 +106,17 @@ const BarButton = ({ icon, label, testID, onPress, tint }: BarButtonProps) => {
   );
 };
 
-const useFadeWhen = (isPast: () => boolean) => {
-  const shown = useSharedValue(0);
-  useAnimatedReaction(isPast, (past, wasPast) => {
-    if (past !== wasPast) shown.set(withTiming(past ? 1 : 0, FADE));
-  });
-  return shown;
-};
-
 /** While episodes are selected: Material's floating toolbar of what to do with them, over the list's bottom */
 const SelectionToolbar = ({ actions }: { actions: ReturnType<typeof useSelectionActions> }) => {
   const theme = useCurrentTheme();
   const materialHost = useMaterialHost();
   const { bottom } = useSafeAreaInsets();
   return (
-    <View pointerEvents="box-none" style={[styles.toolbar, { bottom: bottom + 16 }]}>
+    <Animated.View
+      entering={riseIn}
+      exiting={sinkOut}
+      pointerEvents="box-none"
+      style={[styles.toolbar, { bottom: bottom + 16 }]}>
       <Host {...materialHost} matchContents>
         <HorizontalFloatingToolbar
           colors={{ toolbarContainerColor: theme.surface, toolbarContentColor: theme.foreground }}>
@@ -141,7 +132,7 @@ const SelectionToolbar = ({ actions }: { actions: ReturnType<typeof useSelection
           <BarButton icon="more-horiz" label="More" testID="selection-more" onPress={actions.more} />
         </HorizontalFloatingToolbar>
       </Host>
-    </View>
+    </Animated.View>
   );
 };
 
@@ -165,31 +156,24 @@ export const InfoTopBar = ({ scroll, children }: InfoTopBarProps) => {
     return true;
   });
 
-  const filled = useFadeWhen(() => {
-    'worklet';
-    return scroll.y.get() > FILL_AT;
-  });
-  // Once the hero has scrolled under the bar, or halfway down a page too short to scroll that far (a movie with few
-  // episodes). Never before the fill, so the title never shows on a see-through bar.
-  const titleAt = INFO_HERO_HEIGHT - height;
-  const titled = useFadeWhen(() => {
-    'worklet';
-    return scroll.y.get() > Math.max(FILL_AT, Math.min(titleAt, scroll.max.get() / 2));
-  });
-  const fillStyle = useAnimatedStyle(() => ({ opacity: filled.get() }));
-  const scrimStyle = useAnimatedStyle(() => ({ opacity: 1 - filled.get() }));
-  const titleStyle = useAnimatedStyle(() => ({
-    opacity: titled.get(),
-    transform: [{ translateY: (1 - titled.get()) * 8 }],
-  }));
+  // With two panes the list's pane starts below the bar, so the scrim covers only the details' pane
+  const twoPanes = showsTwoPanes(useShownWindowDimensions().width);
+  const { fill, title: titleShown } = useBarReveal(scroll);
+  const fillStyle = useAnimatedStyle(() => ({ opacity: fill.get() }));
+  const scrimStyle = useAnimatedStyle(() => ({ opacity: 1 - fill.get() }));
+  const titleStyle = useBarTitleStyle(titleShown);
+  const reducedMotion = useReducedMotion();
 
   return (
     // The page lays out below the bar as it would below a native header
     <HeaderHeightContext.Provider value={height}>
       <Stack.Screen options={{ headerShown: false }} />
       {children}
-      {/* Runs on past the bar and fades out gradually, even where the bar is short (TV has no status bar above it) */}
-      <Animated.View pointerEvents="none" style={[styles.top, { height: height * 1.7 }, scrimStyle]}>
+      {/* Runs on past the bar and fades out gradually, even where the bar is short (TV has no status bar above it). Only
+          over the artwork: with two panes, the list's tabs sit right below the bar */}
+      <Animated.View
+        pointerEvents="none"
+        style={[styles.top, { height: height * 1.7 }, twoPanes && styles.besideList, scrimStyle]}>
         <LinearGradient
           colors={[
             hexToRGB(theme.screenBackground, 0.95),
@@ -201,8 +185,18 @@ export const InfoTopBar = ({ scroll, children }: InfoTopBarProps) => {
         />
       </Animated.View>
       <View style={[styles.top, { height }]}>
+        <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: theme.barBackground }, fillStyle]} />
+        {/* A selection's bar is solid whatever the scroll: faded in over the scroll's fill rather than jumping to it */}
         <Animated.View
-          style={[StyleSheet.absoluteFill, { backgroundColor: theme.barBackground }, selecting ? undefined : fillStyle]}
+          style={[
+            StyleSheet.absoluteFill,
+            {
+              backgroundColor: theme.barBackground,
+              opacity: selecting ? 1 : 0,
+              transitionProperty: 'opacity',
+              transitionDuration: QUICK_MS,
+            },
+          ]}
         />
         <Host {...materialHost} style={StyleSheet.absoluteFill}>
           <TopAppBar windowInsets={{ top }} colors={{ containerColor: 'transparent' }}>
@@ -217,9 +211,14 @@ export const InfoTopBar = ({ scroll, children }: InfoTopBarProps) => {
               {/* React Native text, so it can follow the same animated values as the fill */}
               <RNHostView matchContents={{ vertical: true }}>
                 <Animated.Text
+                  // Mounted afresh as a selection starts, so its count fades in
+                  key={selecting ? 'selection' : 'title'}
                   className="text-foreground text-xl font-urbanist-medium"
                   numberOfLines={1}
-                  style={[{ fontFamily: FONT.medium }, selecting ? undefined : titleStyle]}>
+                  style={[
+                    { fontFamily: FONT.medium },
+                    selecting ? (reducedMotion ? undefined : motionStyles.fadeIn) : titleStyle,
+                  ]}>
                   {selecting ? `${selection.count.toLocaleString()} selected` : title}
                 </Animated.Text>
               </RNHostView>
@@ -252,5 +251,6 @@ export const InfoTopBar = ({ scroll, children }: InfoTopBarProps) => {
 
 const styles = StyleSheet.create({
   top: { position: 'absolute', top: 0, left: 0, right: 0 },
+  besideList: { right: undefined, width: SIDE_PANE_WIDTH },
   toolbar: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
 });

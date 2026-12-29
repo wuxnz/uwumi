@@ -1,10 +1,10 @@
 import React, { memo, useCallback, useMemo, useState, type ReactNode } from 'react';
 import { SETTINGS_SCREENS, searchHref } from '@/utils/routes';
 import { View } from 'react-native';
-import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
+import Animated, { useAnimatedScrollHandler, useReducedMotion, useSharedValue } from 'react-native-reanimated';
 import { useIsFocused, useRouter } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
-import { MediaStatus } from 'react-native-consumet';
+import { MediaStatus } from 'react-native-consumet/core';
 import { SearchField } from '@/components/ui/heroui';
 import { MediaType } from '@/constants/types';
 import { mediaFeedKey, mediaFeeds } from '@/api/mediaQueries';
@@ -22,14 +22,17 @@ import {
   useContinueWatchingItems,
   type ContinueWatchingFocus,
 } from '@/features/history/components/ContinueWatchingRow';
-import { continueWatchingEpisodeLabel } from '@/features/history/hooks/useHistory';
+import { continueWatchingStatus, continueWatchingTitle } from '@/features/history/hooks/useHistory';
 import { RippleButton, ThemedView } from '@/components/ui/ui-primitives';
 import { OfflineBanner } from '@/components/ui/OfflineBanner';
 import { HomeHero, TOP_TRENDING, TrendingSpotlight } from './HomeHero';
+import { HomeAnnouncement } from '@/features/announcements/components/AnnouncementCard';
+import { AutoBackupCard } from '@/features/data/components/AutoBackupCard';
 import { useHomeHeroStore } from '@/features/home/stores/useHomeHeroStore';
 import { PerfProfiler } from '@/perf/perfHarness';
 import { useTitleLanguage } from '@/hooks/useTitleLanguage';
 import { ThemedRefreshControl } from '@/components/ui/ThemedRefreshControl';
+import { motionStyles, closeGap } from '@/utils/motion';
 
 interface MediaBrowserProps {
   mediaType: MediaType;
@@ -49,17 +52,20 @@ const NewFromFavoritesRow = memo(
     const unwatched = useUnwatchedCounts(favorites, { startedOnly: true });
     const items = useMemo(() => favorites.filter((item) => unwatched.has(item)), [favorites, unwatched]);
     const openFavorites = useCallback(() => router.push(SETTINGS_SCREENS.favorites.href), [router]);
+    const reducedMotion = useReducedMotion();
 
     if (items.length === 0) return null;
     return (
-      <MediaCarousel
-        title="New from your favorites"
-        items={items}
-        mediaType={mediaType}
-        badges={unwatched}
-        onAll={openFavorites}
-        onItemFocus={onItemFocus}
-      />
+      <Animated.View style={reducedMotion ? undefined : motionStyles.fadeIn}>
+        <MediaCarousel
+          title="New from your favorites"
+          items={items}
+          mediaType={mediaType}
+          badges={unwatched}
+          onAll={openFavorites}
+          onItemFocus={onItemFocus}
+        />
+      </Animated.View>
     );
   },
 );
@@ -99,12 +105,8 @@ const MediaBrowserView: React.FC<MediaBrowserProps> = ({ mediaType }) => {
     const info = cachedMediaInfo(queryClient, { ...entry.infoParams, mediaType: entry.mediaType });
     showHero(mediaType, {
       kicker: 'Continue watching',
-      title: entry.showTitle,
-      meta: isCompleted
-        ? ['Watched', 'next episode']
-        : [continueWatchingEpisodeLabel(entry), minutesLeft ? `${minutesLeft} min left` : undefined].filter(
-            (part): part is string => !!part,
-          ),
+      title: continueWatchingTitle(entry),
+      meta: [...continueWatchingStatus(entry, isCompleted), ...(minutesLeft ? [`${minutesLeft} min left`] : [])],
       description: info ? descriptionText(info.description) : entry.watchParams.title,
       image: info?.cover || entry.watchParams.poster || entry.showImage,
       holdHint: 'Go to show, mark watched, remove',
@@ -167,30 +169,39 @@ const MediaBrowserView: React.FC<MediaBrowserProps> = ({ mediaType }) => {
         </View>
       )}
 
-      {mediaType === MediaType.MANGA ? (
-        <ContinueReadingRow />
-      ) : (
-        <>
-          <ContinueWatchingRow mediaType={mediaType} onItemFocus={isTV ? heroFromHistory : undefined} />
-          <NewFromFavoritesRow
-            mediaType={mediaType}
-            onItemFocus={isTV ? heroFromCard('New from your favorites') : undefined}
-          />
-        </>
-      )}
+      <HomeAnnouncement />
+      {!isTV && <AutoBackupCard />}
 
-      {rows.map(({ feed, title }, index) => (
-        <MediaCarousel
-          key={feed}
-          title={title}
-          browseTitle={`${title} ${label}`}
-          feed={feed}
-          mediaType={mediaType}
-          isFirstRow={index === 0 && !hasContinueRow}
-          onItemFocus={isTV ? heroFromCard(title, feed === 'trending') : undefined}
-          skip={!isTV && feed === 'trending' ? TOP_TRENDING : undefined}
-        />
-      ))}
+      {/* Moves up into the room the cards above leave as they go */}
+      <Animated.View className="gap-6" layout={closeGap}>
+        {mediaType === MediaType.MANGA ? (
+          <ContinueReadingRow />
+        ) : (
+          <ContinueWatchingRow mediaType={mediaType} onItemFocus={isTV ? heroFromHistory : undefined} />
+        )}
+
+        {/* Moves up into the room the Continue row leaves when its last card is removed */}
+        <Animated.View className="gap-6" layout={closeGap}>
+          {mediaType !== MediaType.MANGA && (
+            <NewFromFavoritesRow
+              mediaType={mediaType}
+              onItemFocus={isTV ? heroFromCard('New from your favorites') : undefined}
+            />
+          )}
+          {rows.map(({ feed, title }, index) => (
+            <MediaCarousel
+              key={feed}
+              title={title}
+              browseTitle={`${title} ${label}`}
+              feed={feed}
+              mediaType={mediaType}
+              isFirstRow={index === 0 && !hasContinueRow}
+              onItemFocus={isTV ? heroFromCard(title, feed === 'trending') : undefined}
+              skip={!isTV && feed === 'trending' ? TOP_TRENDING : undefined}
+            />
+          ))}
+        </Animated.View>
+      </Animated.View>
     </Animated.ScrollView>
   );
 

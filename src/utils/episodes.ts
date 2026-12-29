@@ -1,4 +1,4 @@
-import type { IAnimeEpisode, IMovieEpisode, MediaFormat, TvType } from 'react-native-consumet';
+import type { IAnimeEpisode, IMovieEpisode, MediaFormat, TvType } from 'react-native-consumet/core';
 import { MediaType } from '@/constants/types';
 
 export type EpisodeItem = IAnimeEpisode | IMovieEpisode;
@@ -38,7 +38,7 @@ export const episodeTitle = (episode: EpisodeItem, number: string | number | und
 /** The episode list has the episode, but the provider found no match for it */
 export const notOnProvider = (providerName: string) => ({
   title: `Not on ${providerName}`,
-  detail: 'This episode isn’t available there. Try another provider.',
+  detail: 'This episode isn’t available there. Try another extension.',
 });
 
 /** An episode's number, or its place in the list when the provider gave none */
