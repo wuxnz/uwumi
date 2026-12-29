@@ -11,7 +11,7 @@ import { useOtaUpdateStore } from '@/features/updates/stores/useOtaUpdateStore';
  * JS bundle only reaches the native code it was built against; `scripts/publish-ota.sh` uploads them.
  */
 const otaAssetUrl = (appVersion: string, name: string) =>
-  `${EXTERNAL_LINKS.GITHUB_REPOSITORY}/releases/download/v${appVersion}/${name}`;
+  `${EXTERNAL_LINKS.RELEASES_REPOSITORY}/releases/download/v${appVersion}/${name}`;
 
 /**
  * The OTA bundle this session is running, or null for the built-in one. Read as the root layout loads this module:

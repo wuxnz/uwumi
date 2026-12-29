@@ -114,8 +114,8 @@ android {
         applicationId 'com.x2004durgesh.uwumi'
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 51
-        versionName "5.0.0-rc.3"
+        versionCode 52
+        versionName "5.0.0-rc.4"
 
         buildConfigField "String", "REACT_NATIVE_RELEASE_LEVEL", "\"${findProperty('reactNativeReleaseLevel') ?: 'stable'}\""
     }
@@ -169,6 +169,13 @@ android {
     }
 }
 
+// @generated begin uwumi-release-application-id - expo prebuild (DO NOT MODIFY) sync-4217f66e6d90885dea00117afa65c997435b0db6
+androidComponents {
+  onVariants(selector().withBuildType('release')) { variant ->
+    variant.applicationId.set('com.wuxnz.uwumi')
+  }
+}
+// @generated end uwumi-release-application-id
 // Apply static values from `gradle.properties` to the `android.packagingOptions`
 // Accepts values in comma delimited lists, example:
 // android.packagingOptions.pickFirsts=/LICENSE,**/picasa.ini

@@ -17,6 +17,10 @@ export const OFFICIAL_REPOSITORY_URL =
 
 const GITHUB_REPO = 'uwumilabs/uwumi';
 const GITHUB_REPOSITORY = `https://github.com/${GITHUB_REPO}`;
+// This build's own releases, apart from uwumi's: the update check and OTA bundles come from here, so an official
+// release never offers itself over it
+const RELEASES_REPO = 'wuxnz/uwumi';
+const RELEASES_REPOSITORY = `https://github.com/${RELEASES_REPO}`;
 // app.json's scheme: the app's own links (`uwumi://watch/anime?…`)
 export const APP_SCHEME = 'uwumi';
 // The dash; app.json's Android intent filter repeats its host
@@ -24,9 +28,10 @@ export const DASH_HOST = 'uwumi.vercel.app';
 const DASH_URL = `https://${DASH_HOST}`;
 
 export const EXTERNAL_LINKS = {
-  GITHUB_LATEST_RELEASE_API: `https://api.github.com/repos/${GITHUB_REPO}/releases/latest`,
+  GITHUB_LATEST_RELEASE_API: `https://api.github.com/repos/${RELEASES_REPO}/releases/latest`,
   GITHUB_REPOSITORY,
-  GITHUB_LATEST_RELEASE: `${GITHUB_REPOSITORY}/releases/latest`,
+  RELEASES_REPOSITORY,
+  GITHUB_LATEST_RELEASE: `${RELEASES_REPOSITORY}/releases/latest`,
   GITHUB_NEW_ISSUE: `${GITHUB_REPOSITORY}/issues/new`,
   DISCORD_SERVER: 'https://discord.gg/n7xVPxbG4R',
   PROJECT_WEBSITE: DASH_URL,
