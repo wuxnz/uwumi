@@ -119,7 +119,7 @@ const MID_PLAYBACK_MS = 10_000;
  * How long a server's stream gets from its sources to a loaded video. A server that hangs neither errors nor loads,
  * so without it the player would wait on it forever
  */
-const ATTEMPT_TIMEOUT_MS = 12_000;
+const ATTEMPT_TIMEOUT_MS = 30_000;
 /** How long its sources get: NetMirror's servers unlock a session first, which the site paces at 20–40 s */
 const SOURCES_TIMEOUT_MS = 75_000;
 

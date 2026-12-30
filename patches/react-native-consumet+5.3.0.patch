@@ -1,0 +1,539 @@
+diff --git a/node_modules/react-native-consumet/android/generated/java/com/consumet/NativeConsumetSpec.java b/node_modules/react-native-consumet/android/generated/java/com/consumet/NativeConsumetSpec.java
+index e62e5da..d0a1911 100644
+--- a/node_modules/react-native-consumet/android/generated/java/com/consumet/NativeConsumetSpec.java
++++ b/node_modules/react-native-consumet/android/generated/java/com/consumet/NativeConsumetSpec.java
+@@ -41,6 +41,10 @@ public abstract class NativeConsumetSpec extends ReactContextBaseJavaModule impl
+   @DoNotStrip
+   public abstract void makePostRequestWithWebView(String url, ReadableMap headers, String body, Promise promise);
+ 
++  @ReactMethod
++  @DoNotStrip
++  public abstract void getStreamWithWebView(String url, ReadableMap headers, String match, String clickSelector, Promise promise);
++
+   @ReactMethod
+   @DoNotStrip
+   public abstract void makePostRequest(String url, ReadableMap headers, String body, Promise promise);
+diff --git a/node_modules/react-native-consumet/android/generated/jni/RNConsumetSpec-generated.cpp b/node_modules/react-native-consumet/android/generated/jni/RNConsumetSpec-generated.cpp
+index 9164710..a2fa7a8 100644
+--- a/node_modules/react-native-consumet/android/generated/jni/RNConsumetSpec-generated.cpp
++++ b/node_modules/react-native-consumet/android/generated/jni/RNConsumetSpec-generated.cpp
+@@ -22,6 +22,11 @@ static facebook::jsi::Value __hostFunction_NativeConsumetSpecJSI_makePostRequest
+   return static_cast<JavaTurboModule &>(turboModule).invokeJavaMethod(rt, PromiseKind, "makePostRequestWithWebView", "(Ljava/lang/String;Lcom/facebook/react/bridge/ReadableMap;Ljava/lang/String;Lcom/facebook/react/bridge/Promise;)V", args, count, cachedMethodId);
+ }
+ 
++static facebook::jsi::Value __hostFunction_NativeConsumetSpecJSI_getStreamWithWebView(facebook::jsi::Runtime& rt, TurboModule &turboModule, const facebook::jsi::Value* args, size_t count) {
++  static jmethodID cachedMethodId = nullptr;
++  return static_cast<JavaTurboModule &>(turboModule).invokeJavaMethod(rt, PromiseKind, "getStreamWithWebView", "(Ljava/lang/String;Lcom/facebook/react/bridge/ReadableMap;Ljava/lang/String;Ljava/lang/String;Lcom/facebook/react/bridge/Promise;)V", args, count, cachedMethodId);
++}
++
+ static facebook::jsi::Value __hostFunction_NativeConsumetSpecJSI_makePostRequest(facebook::jsi::Runtime& rt, TurboModule &turboModule, const facebook::jsi::Value* args, size_t count) {
+   static jmethodID cachedMethodId = nullptr;
+   return static_cast<JavaTurboModule &>(turboModule).invokeJavaMethod(rt, PromiseKind, "makePostRequest", "(Ljava/lang/String;Lcom/facebook/react/bridge/ReadableMap;Ljava/lang/String;Lcom/facebook/react/bridge/Promise;)V", args, count, cachedMethodId);
+@@ -36,6 +41,7 @@ NativeConsumetSpecJSI::NativeConsumetSpecJSI(const JavaTurboModule::InitParams &
+   : JavaTurboModule(params) {
+   methodMap_["makeGetRequestWithWebView"] = MethodMetadata {2, __hostFunction_NativeConsumetSpecJSI_makeGetRequestWithWebView};
+   methodMap_["makePostRequestWithWebView"] = MethodMetadata {3, __hostFunction_NativeConsumetSpecJSI_makePostRequestWithWebView};
++  methodMap_["getStreamWithWebView"] = MethodMetadata {4, __hostFunction_NativeConsumetSpecJSI_getStreamWithWebView};
+   methodMap_["makePostRequest"] = MethodMetadata {3, __hostFunction_NativeConsumetSpecJSI_makePostRequest};
+   methodMap_["deobfuscateScript"] = MethodMetadata {1, __hostFunction_NativeConsumetSpecJSI_deobfuscateScript};
+ }
+diff --git a/node_modules/react-native-consumet/android/generated/jni/react/renderer/components/RNConsumetSpec/RNConsumetSpecJSI.h b/node_modules/react-native-consumet/android/generated/jni/react/renderer/components/RNConsumetSpec/RNConsumetSpecJSI.h
+index 42a71bc..aeafc46 100644
+--- a/node_modules/react-native-consumet/android/generated/jni/react/renderer/components/RNConsumetSpec/RNConsumetSpecJSI.h
++++ b/node_modules/react-native-consumet/android/generated/jni/react/renderer/components/RNConsumetSpec/RNConsumetSpecJSI.h
+@@ -24,6 +24,7 @@ protected:
+   NativeConsumetCxxSpec(std::shared_ptr<CallInvoker> jsInvoker) : TurboModule(std::string{NativeConsumetCxxSpec::kModuleName}, jsInvoker) {
+     methodMap_["makeGetRequestWithWebView"] = MethodMetadata {.argCount = 2, .invoker = __makeGetRequestWithWebView};
+     methodMap_["makePostRequestWithWebView"] = MethodMetadata {.argCount = 3, .invoker = __makePostRequestWithWebView};
++    methodMap_["getStreamWithWebView"] = MethodMetadata {.argCount = 4, .invoker = __getStreamWithWebView};
+     methodMap_["makePostRequest"] = MethodMetadata {.argCount = 3, .invoker = __makePostRequest};
+     methodMap_["deobfuscateScript"] = MethodMetadata {.argCount = 1, .invoker = __deobfuscateScript};
+   }
+@@ -48,6 +49,17 @@ private:
+       count <= 2 ? throw jsi::JSError(rt, "Expected argument in position 2 to be passed") : args[2].asString(rt));
+   }
+ 
++  static jsi::Value __getStreamWithWebView(jsi::Runtime &rt, TurboModule &turboModule, const jsi::Value* args, size_t count) {
++    static_assert(
++      bridging::getParameterCount(&T::getStreamWithWebView) == 5,
++      "Expected getStreamWithWebView(...) to have 5 parameters");
++    return bridging::callFromJs<jsi::Value>(rt, &T::getStreamWithWebView,  static_cast<NativeConsumetCxxSpec*>(&turboModule)->jsInvoker_, static_cast<T*>(&turboModule),
++      count <= 0 ? throw jsi::JSError(rt, "Expected argument in position 0 to be passed") : args[0].asString(rt),
++      count <= 1 ? throw jsi::JSError(rt, "Expected argument in position 1 to be passed") : args[1].asObject(rt),
++      count <= 2 ? throw jsi::JSError(rt, "Expected argument in position 2 to be passed") : args[2].asString(rt),
++      count <= 3 ? throw jsi::JSError(rt, "Expected argument in position 3 to be passed") : args[3].asString(rt));
++  }
++
+   static jsi::Value __makePostRequest(jsi::Runtime &rt, TurboModule &turboModule, const jsi::Value* args, size_t count) {
+     static_assert(
+       bridging::getParameterCount(&T::makePostRequest) == 4,
+diff --git a/node_modules/react-native-consumet/android/src/main/java/com/consumet/ConsumetModule.kt b/node_modules/react-native-consumet/android/src/main/java/com/consumet/ConsumetModule.kt
+index 5e1b3d2..3b0990a 100644
+--- a/node_modules/react-native-consumet/android/src/main/java/com/consumet/ConsumetModule.kt
++++ b/node_modules/react-native-consumet/android/src/main/java/com/consumet/ConsumetModule.kt
+@@ -27,6 +27,11 @@ class ConsumetModule(private val reactContext: ReactApplicationContext) :
+         httpRequestModule.makePostRequestWithWebView(url, headers, body, promise)
+     }
+ 
++    @ReactMethod
++    override fun getStreamWithWebView(url: String, headers: ReadableMap, match: String, clickSelector: String, promise: Promise) {
++        httpRequestModule.getStreamWithWebView(url, headers, match, clickSelector, promise)
++    }
++
+     @ReactMethod
+     override fun makePostRequest(url: String, headers: ReadableMap, body: String, promise: Promise) {
+         httpRequestModule.makePostRequest(url, headers, body, promise)
+diff --git a/node_modules/react-native-consumet/android/src/main/java/com/consumet/HttpRequestModule.kt b/node_modules/react-native-consumet/android/src/main/java/com/consumet/HttpRequestModule.kt
+index 6068f66..7e8f560 100644
+--- a/node_modules/react-native-consumet/android/src/main/java/com/consumet/HttpRequestModule.kt
++++ b/node_modules/react-native-consumet/android/src/main/java/com/consumet/HttpRequestModule.kt
+@@ -178,6 +178,64 @@ internal class HttpRequestModule(private val context: Context) {
+         }
+     }
+ 
++    /**
++     * Loads [url] in a hidden WebView, lets its scripts and player run, and resolves with the first
++     * request whose URL matches [match] (a RegExp source, case-insensitive; a literal substring when
++     * it isn't a valid regex). This captures a stream the page's own JavaScript builds and fetches,
++     * past any in-page encryption. [clickSelector], when not empty, is a CSS selector clicked once
++     * the page has loaded, to start playback. Settles like the other WebView requests: TIMEOUT when
++     * no request matches within 30 s, WEBVIEW_ERROR when the page fails to load or the renderer dies.
++     */
++    fun getStreamWithWebView(url: String, headers: ReadableMap?, match: String, clickSelector: String, promise: Promise) {
++        Log.d(TAG, "getStreamWithWebView called with url: $url")
++        val requestHeaders = RequestHeaders.from(headers)
++        val matches: (String) -> Boolean =
++            try {
++                val regex = Regex(match, RegexOption.IGNORE_CASE)
++                ({ u: String -> regex.containsMatchIn(u) })
++            } catch (e: Exception) {
++                ({ u: String -> u.contains(match, ignoreCase = true) })
++            }
++        handler.post {
++            val task = WebViewTask(context, promise, requestHeaders.userAgent)
++            logConsoleMessages(task)
++            // shouldInterceptRequest runs off the main thread; resolve on it.
++            task.onResourceRequest = { requestUrl ->
++                if (!task.isSettled && matches(requestUrl)) {
++                    handler.post {
++                        if (task.isSettled) return@post
++                        val finalUrl = task.finishedUrl ?: url
++                        val result = WritableNativeMap()
++                        result.putString("url", finalUrl)
++                        result.putString("stream", requestUrl)
++                        result.putString("cookies", CookieManager.getInstance().getCookie(finalUrl) ?: "")
++                        result.putString("status", "success")
++                        task.resolve(result)
++                    }
++                }
++            }
++            if (clickSelector.isNotEmpty()) {
++                task.onPageFinished = { view -> clickWhenReady(task, view, clickSelector, 0) }
++            }
++            seedCookies(url, requestHeaders.cookie)
++            val extra = requestHeaders.webViewExtra
++            task.start { webView ->
++                if (extra.isNotEmpty()) webView.loadUrl(url, extra) else webView.loadUrl(url)
++            }
++        }
++    }
++
++    /** Clicks [selector] once it is on the page, retrying every [POLL_MS] until it is or the task settles. */
++    private fun clickWhenReady(task: WebViewTask, view: WebView, selector: String, attempt: Int) {
++        if (task.isSettled || attempt >= 40) return
++        val js = "(function(){try{var e=document.querySelector(${JSONObject.quote(selector)});" +
++            "if(e){e.click();return 'clicked';}}catch(x){}return 'none';})();"
++        view.evaluateJavascript(js) { result: String? ->
++            if (task.isSettled || decodeJsString(result) == "clicked") return@evaluateJavascript
++            handler.postDelayed({ clickWhenReady(task, view, selector, attempt + 1) }, POLL_MS)
++        }
++    }
++
+     /**
+      * Runs [script] on the page and passes on the string it returns. A script that throws or gives
+      * no string (the page has no document, say) rejects the task with WEBVIEW_ERROR.
+diff --git a/node_modules/react-native-consumet/android/src/main/java/com/consumet/WebViewTask.kt b/node_modules/react-native-consumet/android/src/main/java/com/consumet/WebViewTask.kt
+index d597d63..23b2fb7 100644
+--- a/node_modules/react-native-consumet/android/src/main/java/com/consumet/WebViewTask.kt
++++ b/node_modules/react-native-consumet/android/src/main/java/com/consumet/WebViewTask.kt
+@@ -10,6 +10,7 @@ import android.webkit.CookieManager
+ import android.webkit.RenderProcessGoneDetail
+ import android.webkit.WebResourceError
+ import android.webkit.WebResourceRequest
++import android.webkit.WebResourceResponse
+ import android.webkit.WebView
+ import android.webkit.WebViewClient
+ import com.facebook.react.bridge.Promise
+@@ -51,6 +52,13 @@ internal class WebViewTask(
+     /** Called once, when the main document first finishes loading. */
+     var onPageFinished: ((view: WebView) -> Unit)? = null
+ 
++    /**
++     * Called for every resource the page requests, main document and sub-resources alike (including
++     * the XHR/fetch the player makes), with the request URL. Runs off the main thread, so a listener
++     * that settles the task marshals to the main thread itself. Used to capture a stream URL.
++     */
++    var onResourceRequest: ((url: String) -> Unit)? = null
++
+     /**
+      * The URL of the page that finished loading last: after a challenge page, the page it turned
+      * into, which [onPageFinished] (called for the first page only) doesn't see.
+@@ -89,6 +97,12 @@ internal class WebViewTask(
+                 onPageFinished?.invoke(view)
+             }
+ 
++            override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
++                // Observe every request (the player's XHR/fetch included) without changing it.
++                if (!isSettled) onResourceRequest?.invoke(request.url.toString())
++                return null
++            }
++
+             override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
+                 // Only the main document decides the outcome.
+                 if (!request.isForMainFrame || pageFinished) return
+diff --git a/node_modules/react-native-consumet/ios/Consumet.mm b/node_modules/react-native-consumet/ios/Consumet.mm
+index 6f90ab9..78ab4f7 100644
+--- a/node_modules/react-native-consumet/ios/Consumet.mm
++++ b/node_modules/react-native-consumet/ios/Consumet.mm
+@@ -607,6 +607,21 @@ RCT_EXPORT_MODULE()
+   });
+ }
+ 
++#pragma mark - getStreamWithWebView
++
++// Not implemented on iOS yet. WKWebView has no per-request hook like Android's
++// shouldInterceptRequest, so capturing a player-fetched stream needs injected fetch/XHR/media hooks
++// posting to a WKScriptMessageHandler (see src/NativeConsumet.ts). Until that lands this rejects with
++// WEBVIEW_ERROR, so a provider falls back to another server or extension rather than hanging.
++- (void)getStreamWithWebView:(NSString *)urlStr
++                     headers:(NSDictionary *)headers
++                       match:(NSString *)match
++               clickSelector:(NSString *)clickSelector
++                     resolve:(RCTPromiseResolveBlock)resolve
++                      reject:(RCTPromiseRejectBlock)reject {
++  reject(kWebViewErrorCode, @"getStreamWithWebView is not implemented on iOS yet", nil);
++}
++
+ #pragma mark - makePostRequest
+ 
+ - (void)makePostRequest:(NSString *)urlStr
+diff --git a/node_modules/react-native-consumet/ios/generated/ReactCodegen/RNConsumetSpec/RNConsumetSpec-generated.mm b/node_modules/react-native-consumet/ios/generated/ReactCodegen/RNConsumetSpec/RNConsumetSpec-generated.mm
+index 96057c1..bcdd97c 100644
+--- a/node_modules/react-native-consumet/ios/generated/ReactCodegen/RNConsumetSpec/RNConsumetSpec-generated.mm
++++ b/node_modules/react-native-consumet/ios/generated/ReactCodegen/RNConsumetSpec/RNConsumetSpec-generated.mm
+@@ -34,6 +34,10 @@ namespace facebook::react {
+       return static_cast<ObjCTurboModule&>(turboModule).invokeObjCMethod(rt, PromiseKind, "makePostRequestWithWebView", @selector(makePostRequestWithWebView:headers:body:resolve:reject:), args, count);
+     }
+ 
++    static facebook::jsi::Value __hostFunction_NativeConsumetSpecJSI_getStreamWithWebView(facebook::jsi::Runtime& rt, TurboModule &turboModule, const facebook::jsi::Value* args, size_t count) {
++      return static_cast<ObjCTurboModule&>(turboModule).invokeObjCMethod(rt, PromiseKind, "getStreamWithWebView", @selector(getStreamWithWebView:headers:match:clickSelector:resolve:reject:), args, count);
++    }
++
+     static facebook::jsi::Value __hostFunction_NativeConsumetSpecJSI_makePostRequest(facebook::jsi::Runtime& rt, TurboModule &turboModule, const facebook::jsi::Value* args, size_t count) {
+       return static_cast<ObjCTurboModule&>(turboModule).invokeObjCMethod(rt, PromiseKind, "makePostRequest", @selector(makePostRequest:headers:body:resolve:reject:), args, count);
+     }
+@@ -51,6 +55,9 @@ namespace facebook::react {
+         methodMap_["makePostRequestWithWebView"] = MethodMetadata {3, __hostFunction_NativeConsumetSpecJSI_makePostRequestWithWebView};
+         
+         
++        methodMap_["getStreamWithWebView"] = MethodMetadata {4, __hostFunction_NativeConsumetSpecJSI_getStreamWithWebView};
++        
++        
+         methodMap_["makePostRequest"] = MethodMetadata {3, __hostFunction_NativeConsumetSpecJSI_makePostRequest};
+         
+         
+diff --git a/node_modules/react-native-consumet/ios/generated/ReactCodegen/RNConsumetSpec/RNConsumetSpec.h b/node_modules/react-native-consumet/ios/generated/ReactCodegen/RNConsumetSpec/RNConsumetSpec.h
+index d6be0db..840e2e0 100644
+--- a/node_modules/react-native-consumet/ios/generated/ReactCodegen/RNConsumetSpec/RNConsumetSpec.h
++++ b/node_modules/react-native-consumet/ios/generated/ReactCodegen/RNConsumetSpec/RNConsumetSpec.h
+@@ -44,6 +44,12 @@ NS_ASSUME_NONNULL_BEGIN
+                               body:(NSString *)body
+                            resolve:(RCTPromiseResolveBlock)resolve
+                             reject:(RCTPromiseRejectBlock)reject;
++- (void)getStreamWithWebView:(NSString *)url
++                     headers:(NSDictionary *)headers
++                       match:(NSString *)match
++               clickSelector:(NSString *)clickSelector
++                     resolve:(RCTPromiseResolveBlock)resolve
++                      reject:(RCTPromiseRejectBlock)reject;
+ - (void)makePostRequest:(NSString *)url
+                 headers:(NSDictionary *)headers
+                    body:(NSString *)body
+diff --git a/node_modules/react-native-consumet/ios/generated/ReactCodegen/RNConsumetSpecJSI.h b/node_modules/react-native-consumet/ios/generated/ReactCodegen/RNConsumetSpecJSI.h
+index 42a71bc..aeafc46 100644
+--- a/node_modules/react-native-consumet/ios/generated/ReactCodegen/RNConsumetSpecJSI.h
++++ b/node_modules/react-native-consumet/ios/generated/ReactCodegen/RNConsumetSpecJSI.h
+@@ -24,6 +24,7 @@ protected:
+   NativeConsumetCxxSpec(std::shared_ptr<CallInvoker> jsInvoker) : TurboModule(std::string{NativeConsumetCxxSpec::kModuleName}, jsInvoker) {
+     methodMap_["makeGetRequestWithWebView"] = MethodMetadata {.argCount = 2, .invoker = __makeGetRequestWithWebView};
+     methodMap_["makePostRequestWithWebView"] = MethodMetadata {.argCount = 3, .invoker = __makePostRequestWithWebView};
++    methodMap_["getStreamWithWebView"] = MethodMetadata {.argCount = 4, .invoker = __getStreamWithWebView};
+     methodMap_["makePostRequest"] = MethodMetadata {.argCount = 3, .invoker = __makePostRequest};
+     methodMap_["deobfuscateScript"] = MethodMetadata {.argCount = 1, .invoker = __deobfuscateScript};
+   }
+@@ -48,6 +49,17 @@ private:
+       count <= 2 ? throw jsi::JSError(rt, "Expected argument in position 2 to be passed") : args[2].asString(rt));
+   }
+ 
++  static jsi::Value __getStreamWithWebView(jsi::Runtime &rt, TurboModule &turboModule, const jsi::Value* args, size_t count) {
++    static_assert(
++      bridging::getParameterCount(&T::getStreamWithWebView) == 5,
++      "Expected getStreamWithWebView(...) to have 5 parameters");
++    return bridging::callFromJs<jsi::Value>(rt, &T::getStreamWithWebView,  static_cast<NativeConsumetCxxSpec*>(&turboModule)->jsInvoker_, static_cast<T*>(&turboModule),
++      count <= 0 ? throw jsi::JSError(rt, "Expected argument in position 0 to be passed") : args[0].asString(rt),
++      count <= 1 ? throw jsi::JSError(rt, "Expected argument in position 1 to be passed") : args[1].asObject(rt),
++      count <= 2 ? throw jsi::JSError(rt, "Expected argument in position 2 to be passed") : args[2].asString(rt),
++      count <= 3 ? throw jsi::JSError(rt, "Expected argument in position 3 to be passed") : args[3].asString(rt));
++  }
++
+   static jsi::Value __makePostRequest(jsi::Runtime &rt, TurboModule &turboModule, const jsi::Value* args, size_t count) {
+     static_assert(
+       bridging::getParameterCount(&T::makePostRequest) == 4,
+diff --git a/node_modules/react-native-consumet/lib/commonjs/NativeConsumet.ts b/node_modules/react-native-consumet/lib/commonjs/NativeConsumet.ts
+index 33d08ad..6b74bf4 100644
+--- a/node_modules/react-native-consumet/lib/commonjs/NativeConsumet.ts
++++ b/node_modules/react-native-consumet/lib/commonjs/NativeConsumet.ts
+@@ -17,8 +17,8 @@ import { TurboModuleRegistry } from 'react-native';
+  * | `ParseError`      | deobfuscateScript        | The Synchrony script did not have the expected format.                     |
+  * | `EvaluationError` | deobfuscateScript        | Synchrony threw (e.g. on invalid JavaScript) or gave no string.            |
+  *
+- * WebView requests (makeGetRequestWithWebView, makePostRequestWithWebView) load the URL in a hidden
+- * WebView:
++ * WebView requests (makeGetRequestWithWebView, makePostRequestWithWebView, getStreamWithWebView) load
++ * the URL in a hidden WebView:
+  * - Only the main document decides the outcome. Failed sub-resources (images, scripts, iframes)
+  *   are ignored, and HTTP error statuses (403, 503, ...) still resolve with the page.
+  * - The first page that finishes loading settles the request; later navigations and load errors
+@@ -76,6 +76,30 @@ export interface Spec extends TurboModule {
+     status: string;
+     contentType: string;
+   }>;
++  /**
++   * Loads `url` in a hidden WebView, lets its scripts and player run, and resolves with the first
++   * network request whose URL matches `match` (a JavaScript RegExp source, tested case-insensitively
++   * — e.g. `\\.m3u8`). This captures a stream that the page's own JavaScript builds and fetches —
++   * past any in-page encryption or handshake — which `makeGetRequestWithWebView` (page HTML only)
++   * can't reach. `clickSelector` is an optional CSS selector clicked once the page has loaded, to
++   * start playback (empty for none); `stream` is the matched URL, `url` the page's final URL, and
++   * `cookies` its cookies. Rejects `WEBVIEW_ERROR` (the page failed to load or the renderer died)
++   * or `TIMEOUT` (no match within 30 s).
++   *
++   * Android captures through `WebViewClient.shouldInterceptRequest`. iOS is not implemented yet and
++   * rejects `WEBVIEW_ERROR`.
++   */
++  getStreamWithWebView(
++    url: string,
++    headers: { [key: string]: string },
++    match: string,
++    clickSelector: string
++  ): Promise<{
++    url: string;
++    stream: string;
++    cookies: string;
++    status: string;
++  }>;
+   /**
+    * Plain HTTP POST (OkHttp / URLSession, no WebView). Resolves for every HTTP status;
+    * `Content-Type` (matched in any case) defaults to `application/json; charset=utf-8`. Rejects
+@@ -113,6 +137,7 @@ export type NativeMethods = Omit<Spec, keyof TurboModule>;
+ export const nativeMethods: NativeMethods = {
+   makeGetRequestWithWebView: NativeConsumet.makeGetRequestWithWebView,
+   makePostRequestWithWebView: NativeConsumet.makePostRequestWithWebView,
++  getStreamWithWebView: NativeConsumet.getStreamWithWebView,
+   makePostRequest: NativeConsumet.makePostRequest,
+   deobfuscateScript: NativeConsumet.deobfuscateScript,
+ };
+diff --git a/node_modules/react-native-consumet/lib/module/NativeConsumet.ts b/node_modules/react-native-consumet/lib/module/NativeConsumet.ts
+index 33d08ad..6b74bf4 100644
+--- a/node_modules/react-native-consumet/lib/module/NativeConsumet.ts
++++ b/node_modules/react-native-consumet/lib/module/NativeConsumet.ts
+@@ -17,8 +17,8 @@ import { TurboModuleRegistry } from 'react-native';
+  * | `ParseError`      | deobfuscateScript        | The Synchrony script did not have the expected format.                     |
+  * | `EvaluationError` | deobfuscateScript        | Synchrony threw (e.g. on invalid JavaScript) or gave no string.            |
+  *
+- * WebView requests (makeGetRequestWithWebView, makePostRequestWithWebView) load the URL in a hidden
+- * WebView:
++ * WebView requests (makeGetRequestWithWebView, makePostRequestWithWebView, getStreamWithWebView) load
++ * the URL in a hidden WebView:
+  * - Only the main document decides the outcome. Failed sub-resources (images, scripts, iframes)
+  *   are ignored, and HTTP error statuses (403, 503, ...) still resolve with the page.
+  * - The first page that finishes loading settles the request; later navigations and load errors
+@@ -76,6 +76,30 @@ export interface Spec extends TurboModule {
+     status: string;
+     contentType: string;
+   }>;
++  /**
++   * Loads `url` in a hidden WebView, lets its scripts and player run, and resolves with the first
++   * network request whose URL matches `match` (a JavaScript RegExp source, tested case-insensitively
++   * — e.g. `\\.m3u8`). This captures a stream that the page's own JavaScript builds and fetches —
++   * past any in-page encryption or handshake — which `makeGetRequestWithWebView` (page HTML only)
++   * can't reach. `clickSelector` is an optional CSS selector clicked once the page has loaded, to
++   * start playback (empty for none); `stream` is the matched URL, `url` the page's final URL, and
++   * `cookies` its cookies. Rejects `WEBVIEW_ERROR` (the page failed to load or the renderer died)
++   * or `TIMEOUT` (no match within 30 s).
++   *
++   * Android captures through `WebViewClient.shouldInterceptRequest`. iOS is not implemented yet and
++   * rejects `WEBVIEW_ERROR`.
++   */
++  getStreamWithWebView(
++    url: string,
++    headers: { [key: string]: string },
++    match: string,
++    clickSelector: string
++  ): Promise<{
++    url: string;
++    stream: string;
++    cookies: string;
++    status: string;
++  }>;
+   /**
+    * Plain HTTP POST (OkHttp / URLSession, no WebView). Resolves for every HTTP status;
+    * `Content-Type` (matched in any case) defaults to `application/json; charset=utf-8`. Rejects
+@@ -113,6 +137,7 @@ export type NativeMethods = Omit<Spec, keyof TurboModule>;
+ export const nativeMethods: NativeMethods = {
+   makeGetRequestWithWebView: NativeConsumet.makeGetRequestWithWebView,
+   makePostRequestWithWebView: NativeConsumet.makePostRequestWithWebView,
++  getStreamWithWebView: NativeConsumet.getStreamWithWebView,
+   makePostRequest: NativeConsumet.makePostRequest,
+   deobfuscateScript: NativeConsumet.deobfuscateScript,
+ };
+diff --git a/node_modules/react-native-consumet/lib/typescript/commonjs/src/NativeConsumet.d.ts b/node_modules/react-native-consumet/lib/typescript/commonjs/src/NativeConsumet.d.ts
+index 409d7a1..9f6aa57 100644
+--- a/node_modules/react-native-consumet/lib/typescript/commonjs/src/NativeConsumet.d.ts
++++ b/node_modules/react-native-consumet/lib/typescript/commonjs/src/NativeConsumet.d.ts
+@@ -15,8 +15,8 @@ import type { TurboModule } from 'react-native';
+  * | `ParseError`      | deobfuscateScript        | The Synchrony script did not have the expected format.                     |
+  * | `EvaluationError` | deobfuscateScript        | Synchrony threw (e.g. on invalid JavaScript) or gave no string.            |
+  *
+- * WebView requests (makeGetRequestWithWebView, makePostRequestWithWebView) load the URL in a hidden
+- * WebView:
++ * WebView requests (makeGetRequestWithWebView, makePostRequestWithWebView, getStreamWithWebView) load
++ * the URL in a hidden WebView:
+  * - Only the main document decides the outcome. Failed sub-resources (images, scripts, iframes)
+  *   are ignored, and HTTP error statuses (403, 503, ...) still resolve with the page.
+  * - The first page that finishes loading settles the request; later navigations and load errors
+@@ -71,6 +71,27 @@ export interface Spec extends TurboModule {
+         status: string;
+         contentType: string;
+     }>;
++    /**
++     * Loads `url` in a hidden WebView, lets its scripts and player run, and resolves with the first
++     * network request whose URL matches `match` (a JavaScript RegExp source, tested case-insensitively
++     * — e.g. `\\.m3u8`). This captures a stream that the page's own JavaScript builds and fetches —
++     * past any in-page encryption or handshake — which `makeGetRequestWithWebView` (page HTML only)
++     * can't reach. `clickSelector` is an optional CSS selector clicked once the page has loaded, to
++     * start playback (empty for none); `stream` is the matched URL, `url` the page's final URL, and
++     * `cookies` its cookies. Rejects `WEBVIEW_ERROR` (the page failed to load or the renderer died)
++     * or `TIMEOUT` (no match within 30 s).
++     *
++     * Android captures through `WebViewClient.shouldInterceptRequest`. iOS is not implemented yet and
++     * rejects `WEBVIEW_ERROR`.
++     */
++    getStreamWithWebView(url: string, headers: {
++        [key: string]: string;
++    }, match: string, clickSelector: string): Promise<{
++        url: string;
++        stream: string;
++        cookies: string;
++        status: string;
++    }>;
+     /**
+      * Plain HTTP POST (OkHttp / URLSession, no WebView). Resolves for every HTTP status;
+      * `Content-Type` (matched in any case) defaults to `application/json; charset=utf-8`. Rejects
+diff --git a/node_modules/react-native-consumet/lib/typescript/module/src/NativeConsumet.d.ts b/node_modules/react-native-consumet/lib/typescript/module/src/NativeConsumet.d.ts
+index 409d7a1..9f6aa57 100644
+--- a/node_modules/react-native-consumet/lib/typescript/module/src/NativeConsumet.d.ts
++++ b/node_modules/react-native-consumet/lib/typescript/module/src/NativeConsumet.d.ts
+@@ -15,8 +15,8 @@ import type { TurboModule } from 'react-native';
+  * | `ParseError`      | deobfuscateScript        | The Synchrony script did not have the expected format.                     |
+  * | `EvaluationError` | deobfuscateScript        | Synchrony threw (e.g. on invalid JavaScript) or gave no string.            |
+  *
+- * WebView requests (makeGetRequestWithWebView, makePostRequestWithWebView) load the URL in a hidden
+- * WebView:
++ * WebView requests (makeGetRequestWithWebView, makePostRequestWithWebView, getStreamWithWebView) load
++ * the URL in a hidden WebView:
+  * - Only the main document decides the outcome. Failed sub-resources (images, scripts, iframes)
+  *   are ignored, and HTTP error statuses (403, 503, ...) still resolve with the page.
+  * - The first page that finishes loading settles the request; later navigations and load errors
+@@ -71,6 +71,27 @@ export interface Spec extends TurboModule {
+         status: string;
+         contentType: string;
+     }>;
++    /**
++     * Loads `url` in a hidden WebView, lets its scripts and player run, and resolves with the first
++     * network request whose URL matches `match` (a JavaScript RegExp source, tested case-insensitively
++     * — e.g. `\\.m3u8`). This captures a stream that the page's own JavaScript builds and fetches —
++     * past any in-page encryption or handshake — which `makeGetRequestWithWebView` (page HTML only)
++     * can't reach. `clickSelector` is an optional CSS selector clicked once the page has loaded, to
++     * start playback (empty for none); `stream` is the matched URL, `url` the page's final URL, and
++     * `cookies` its cookies. Rejects `WEBVIEW_ERROR` (the page failed to load or the renderer died)
++     * or `TIMEOUT` (no match within 30 s).
++     *
++     * Android captures through `WebViewClient.shouldInterceptRequest`. iOS is not implemented yet and
++     * rejects `WEBVIEW_ERROR`.
++     */
++    getStreamWithWebView(url: string, headers: {
++        [key: string]: string;
++    }, match: string, clickSelector: string): Promise<{
++        url: string;
++        stream: string;
++        cookies: string;
++        status: string;
++    }>;
+     /**
+      * Plain HTTP POST (OkHttp / URLSession, no WebView). Resolves for every HTTP status;
+      * `Content-Type` (matched in any case) defaults to `application/json; charset=utf-8`. Rejects
+diff --git a/node_modules/react-native-consumet/src/NativeConsumet.ts b/node_modules/react-native-consumet/src/NativeConsumet.ts
+index 33d08ad..6b74bf4 100644
+--- a/node_modules/react-native-consumet/src/NativeConsumet.ts
++++ b/node_modules/react-native-consumet/src/NativeConsumet.ts
+@@ -17,8 +17,8 @@ import { TurboModuleRegistry } from 'react-native';
+  * | `ParseError`      | deobfuscateScript        | The Synchrony script did not have the expected format.                     |
+  * | `EvaluationError` | deobfuscateScript        | Synchrony threw (e.g. on invalid JavaScript) or gave no string.            |
+  *
+- * WebView requests (makeGetRequestWithWebView, makePostRequestWithWebView) load the URL in a hidden
+- * WebView:
++ * WebView requests (makeGetRequestWithWebView, makePostRequestWithWebView, getStreamWithWebView) load
++ * the URL in a hidden WebView:
+  * - Only the main document decides the outcome. Failed sub-resources (images, scripts, iframes)
+  *   are ignored, and HTTP error statuses (403, 503, ...) still resolve with the page.
+  * - The first page that finishes loading settles the request; later navigations and load errors
+@@ -76,6 +76,30 @@ export interface Spec extends TurboModule {
+     status: string;
+     contentType: string;
+   }>;
++  /**
++   * Loads `url` in a hidden WebView, lets its scripts and player run, and resolves with the first
++   * network request whose URL matches `match` (a JavaScript RegExp source, tested case-insensitively
++   * — e.g. `\\.m3u8`). This captures a stream that the page's own JavaScript builds and fetches —
++   * past any in-page encryption or handshake — which `makeGetRequestWithWebView` (page HTML only)
++   * can't reach. `clickSelector` is an optional CSS selector clicked once the page has loaded, to
++   * start playback (empty for none); `stream` is the matched URL, `url` the page's final URL, and
++   * `cookies` its cookies. Rejects `WEBVIEW_ERROR` (the page failed to load or the renderer died)
++   * or `TIMEOUT` (no match within 30 s).
++   *
++   * Android captures through `WebViewClient.shouldInterceptRequest`. iOS is not implemented yet and
++   * rejects `WEBVIEW_ERROR`.
++   */
++  getStreamWithWebView(
++    url: string,
++    headers: { [key: string]: string },
++    match: string,
++    clickSelector: string
++  ): Promise<{
++    url: string;
++    stream: string;
++    cookies: string;
++    status: string;
++  }>;
+   /**
+    * Plain HTTP POST (OkHttp / URLSession, no WebView). Resolves for every HTTP status;
+    * `Content-Type` (matched in any case) defaults to `application/json; charset=utf-8`. Rejects
+@@ -113,6 +137,7 @@ export type NativeMethods = Omit<Spec, keyof TurboModule>;
+ export const nativeMethods: NativeMethods = {
+   makeGetRequestWithWebView: NativeConsumet.makeGetRequestWithWebView,
+   makePostRequestWithWebView: NativeConsumet.makePostRequestWithWebView,
++  getStreamWithWebView: NativeConsumet.getStreamWithWebView,
+   makePostRequest: NativeConsumet.makePostRequest,
+   deobfuscateScript: NativeConsumet.deobfuscateScript,
+ };
