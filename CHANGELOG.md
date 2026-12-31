@@ -1,5 +1,11 @@
 # Changelog
 
+## [5.0.0-rc.5](https://github.com/wuxnz/uwumi/compare/v5.0.0-rc.4...v5.0.0-rc.5) (2026-12-31)
+
+### Features
+
+* **watch:** extend server attempt timeout to 30s and add consumet webview patch ([25d7562](https://github.com/wuxnz/uwumi/commit/25d75629ac39f77f7352cdfcd40c8c7a54fecb9c))
+
 ## [5.0.0-rc.3](https://github.com/uwumilabs/uwumi/compare/v5.0.0-rc.2...v5.0.0-rc.3) (2026-12-07)
 
 ### Bug Fixes
