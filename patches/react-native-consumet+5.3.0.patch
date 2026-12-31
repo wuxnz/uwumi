@@ -1,5 +1,5 @@
 diff --git a/node_modules/react-native-consumet/android/generated/java/com/consumet/NativeConsumetSpec.java b/node_modules/react-native-consumet/android/generated/java/com/consumet/NativeConsumetSpec.java
-index e62e5da..d0a1911 100644
+index e62e5da..bce4d49 100644
 --- a/node_modules/react-native-consumet/android/generated/java/com/consumet/NativeConsumetSpec.java
 +++ b/node_modules/react-native-consumet/android/generated/java/com/consumet/NativeConsumetSpec.java
 @@ -41,6 +41,10 @@ public abstract class NativeConsumetSpec extends ReactContextBaseJavaModule impl
@@ -13,8 +13,17 @@ index e62e5da..d0a1911 100644
    @ReactMethod
    @DoNotStrip
    public abstract void makePostRequest(String url, ReadableMap headers, String body, Promise promise);
+@@ -48,4 +52,8 @@ public abstract class NativeConsumetSpec extends ReactContextBaseJavaModule impl
+   @ReactMethod
+   @DoNotStrip
+   public abstract void deobfuscateScript(String source, Promise promise);
++
++  @ReactMethod
++  @DoNotStrip
++  public abstract void getDefaultUserAgent(Promise promise);
+ }
 diff --git a/node_modules/react-native-consumet/android/generated/jni/RNConsumetSpec-generated.cpp b/node_modules/react-native-consumet/android/generated/jni/RNConsumetSpec-generated.cpp
-index 9164710..a2fa7a8 100644
+index 9164710..9bea5ee 100644
 --- a/node_modules/react-native-consumet/android/generated/jni/RNConsumetSpec-generated.cpp
 +++ b/node_modules/react-native-consumet/android/generated/jni/RNConsumetSpec-generated.cpp
 @@ -22,6 +22,11 @@ static facebook::jsi::Value __hostFunction_NativeConsumetSpecJSI_makePostRequest
@@ -29,27 +38,42 @@ index 9164710..a2fa7a8 100644
  static facebook::jsi::Value __hostFunction_NativeConsumetSpecJSI_makePostRequest(facebook::jsi::Runtime& rt, TurboModule &turboModule, const facebook::jsi::Value* args, size_t count) {
    static jmethodID cachedMethodId = nullptr;
    return static_cast<JavaTurboModule &>(turboModule).invokeJavaMethod(rt, PromiseKind, "makePostRequest", "(Ljava/lang/String;Lcom/facebook/react/bridge/ReadableMap;Ljava/lang/String;Lcom/facebook/react/bridge/Promise;)V", args, count, cachedMethodId);
-@@ -36,6 +41,7 @@ NativeConsumetSpecJSI::NativeConsumetSpecJSI(const JavaTurboModule::InitParams &
+@@ -32,12 +37,19 @@ static facebook::jsi::Value __hostFunction_NativeConsumetSpecJSI_deobfuscateScri
+   return static_cast<JavaTurboModule &>(turboModule).invokeJavaMethod(rt, PromiseKind, "deobfuscateScript", "(Ljava/lang/String;Lcom/facebook/react/bridge/Promise;)V", args, count, cachedMethodId);
+ }
+ 
++static facebook::jsi::Value __hostFunction_NativeConsumetSpecJSI_getDefaultUserAgent(facebook::jsi::Runtime& rt, TurboModule &turboModule, const facebook::jsi::Value* args, size_t count) {
++  static jmethodID cachedMethodId = nullptr;
++  return static_cast<JavaTurboModule &>(turboModule).invokeJavaMethod(rt, PromiseKind, "getDefaultUserAgent", "(Lcom/facebook/react/bridge/Promise;)V", args, count, cachedMethodId);
++}
++
+ NativeConsumetSpecJSI::NativeConsumetSpecJSI(const JavaTurboModule::InitParams &params)
    : JavaTurboModule(params) {
    methodMap_["makeGetRequestWithWebView"] = MethodMetadata {2, __hostFunction_NativeConsumetSpecJSI_makeGetRequestWithWebView};
    methodMap_["makePostRequestWithWebView"] = MethodMetadata {3, __hostFunction_NativeConsumetSpecJSI_makePostRequestWithWebView};
 +  methodMap_["getStreamWithWebView"] = MethodMetadata {4, __hostFunction_NativeConsumetSpecJSI_getStreamWithWebView};
    methodMap_["makePostRequest"] = MethodMetadata {3, __hostFunction_NativeConsumetSpecJSI_makePostRequest};
    methodMap_["deobfuscateScript"] = MethodMetadata {1, __hostFunction_NativeConsumetSpecJSI_deobfuscateScript};
++  methodMap_["getDefaultUserAgent"] = MethodMetadata {0, __hostFunction_NativeConsumetSpecJSI_getDefaultUserAgent};
  }
+ 
+ std::shared_ptr<TurboModule> RNConsumetSpec_ModuleProvider(const std::string &moduleName, const JavaTurboModule::InitParams &params) {
 diff --git a/node_modules/react-native-consumet/android/generated/jni/react/renderer/components/RNConsumetSpec/RNConsumetSpecJSI.h b/node_modules/react-native-consumet/android/generated/jni/react/renderer/components/RNConsumetSpec/RNConsumetSpecJSI.h
-index 42a71bc..aeafc46 100644
+index 42a71bc..ecfacc5 100644
 --- a/node_modules/react-native-consumet/android/generated/jni/react/renderer/components/RNConsumetSpec/RNConsumetSpecJSI.h
 +++ b/node_modules/react-native-consumet/android/generated/jni/react/renderer/components/RNConsumetSpec/RNConsumetSpecJSI.h
-@@ -24,6 +24,7 @@ protected:
+@@ -24,8 +24,10 @@ protected:
    NativeConsumetCxxSpec(std::shared_ptr<CallInvoker> jsInvoker) : TurboModule(std::string{NativeConsumetCxxSpec::kModuleName}, jsInvoker) {
      methodMap_["makeGetRequestWithWebView"] = MethodMetadata {.argCount = 2, .invoker = __makeGetRequestWithWebView};
      methodMap_["makePostRequestWithWebView"] = MethodMetadata {.argCount = 3, .invoker = __makePostRequestWithWebView};
 +    methodMap_["getStreamWithWebView"] = MethodMetadata {.argCount = 4, .invoker = __getStreamWithWebView};
      methodMap_["makePostRequest"] = MethodMetadata {.argCount = 3, .invoker = __makePostRequest};
      methodMap_["deobfuscateScript"] = MethodMetadata {.argCount = 1, .invoker = __deobfuscateScript};
++    methodMap_["getDefaultUserAgent"] = MethodMetadata {.argCount = 0, .invoker = __getDefaultUserAgent};
    }
-@@ -48,6 +49,17 @@ private:
+   
+ private:
+@@ -48,6 +50,17 @@ private:
        count <= 2 ? throw jsi::JSError(rt, "Expected argument in position 2 to be passed") : args[2].asString(rt));
    }
  
@@ -67,8 +91,22 @@ index 42a71bc..aeafc46 100644
    static jsi::Value __makePostRequest(jsi::Runtime &rt, TurboModule &turboModule, const jsi::Value* args, size_t count) {
      static_assert(
        bridging::getParameterCount(&T::makePostRequest) == 4,
+@@ -65,6 +78,13 @@ private:
+     return bridging::callFromJs<jsi::Value>(rt, &T::deobfuscateScript,  static_cast<NativeConsumetCxxSpec*>(&turboModule)->jsInvoker_, static_cast<T*>(&turboModule),
+       count <= 0 ? throw jsi::JSError(rt, "Expected argument in position 0 to be passed") : args[0].asString(rt));
+   }
++
++  static jsi::Value __getDefaultUserAgent(jsi::Runtime &rt, TurboModule &turboModule, const jsi::Value* /*args*/, size_t /*count*/) {
++    static_assert(
++      bridging::getParameterCount(&T::getDefaultUserAgent) == 1,
++      "Expected getDefaultUserAgent(...) to have 1 parameters");
++    return bridging::callFromJs<jsi::Value>(rt, &T::getDefaultUserAgent,  static_cast<NativeConsumetCxxSpec*>(&turboModule)->jsInvoker_, static_cast<T*>(&turboModule));
++  }
+ };
+ 
+ } // namespace facebook::react
 diff --git a/node_modules/react-native-consumet/android/src/main/java/com/consumet/ConsumetModule.kt b/node_modules/react-native-consumet/android/src/main/java/com/consumet/ConsumetModule.kt
-index 5e1b3d2..3b0990a 100644
+index 5e1b3d2..905e056 100644
 --- a/node_modules/react-native-consumet/android/src/main/java/com/consumet/ConsumetModule.kt
 +++ b/node_modules/react-native-consumet/android/src/main/java/com/consumet/ConsumetModule.kt
 @@ -27,6 +27,11 @@ class ConsumetModule(private val reactContext: ReactApplicationContext) :
@@ -83,11 +121,51 @@ index 5e1b3d2..3b0990a 100644
      @ReactMethod
      override fun makePostRequest(url: String, headers: ReadableMap, body: String, promise: Promise) {
          httpRequestModule.makePostRequest(url, headers, body, promise)
+@@ -36,4 +41,9 @@ class ConsumetModule(private val reactContext: ReactApplicationContext) :
+     override fun deobfuscateScript(source: String, promise: Promise) {
+         deobfuscator.deobfuscateScript(source, promise)
+     }
++
++    @ReactMethod
++    override fun getDefaultUserAgent(promise: Promise) {
++        httpRequestModule.getDefaultUserAgent(promise)
++    }
+ }
 diff --git a/node_modules/react-native-consumet/android/src/main/java/com/consumet/HttpRequestModule.kt b/node_modules/react-native-consumet/android/src/main/java/com/consumet/HttpRequestModule.kt
-index 6068f66..7e8f560 100644
+index 6068f66..9620160 100644
 --- a/node_modules/react-native-consumet/android/src/main/java/com/consumet/HttpRequestModule.kt
 +++ b/node_modules/react-native-consumet/android/src/main/java/com/consumet/HttpRequestModule.kt
-@@ -178,6 +178,64 @@ internal class HttpRequestModule(private val context: Context) {
+@@ -7,6 +7,7 @@ import android.util.Log
+ import android.webkit.ConsoleMessage
+ import android.webkit.CookieManager
+ import android.webkit.WebChromeClient
++import android.webkit.WebSettings
+ import android.webkit.WebView
+ import com.facebook.react.bridge.Promise
+ import com.facebook.react.bridge.ReadableMap
+@@ -98,6 +99,21 @@ internal class HttpRequestModule(private val context: Context) {
+             headers.names().associateWith { headers.values(it).joinToString(", ") }
+     }
+ 
++    /**
++     * The WebView engine's own default User-Agent, read without loading a page. A provider uses it so
++     * the User-Agent it sends the WebView, the player and OpenSubtitles all match the engine's real
++     * client hints (Cloudflare fails a challenge whose User-Agent contradicts them).
++     */
++    fun getDefaultUserAgent(promise: Promise) {
++        handler.post {
++            try {
++                promise.resolve(WebSettings.getDefaultUserAgent(context))
++            } catch (e: Exception) {
++                promise.reject("WEBVIEW_ERROR", e.message ?: "Default user agent unavailable")
++            }
++        }
++    }
++
+     /**
+      * Loads [url] in a hidden WebView. Resolves `{ url, html, cookies, status: "success" }` once the
+      * page has loaded, with the URL of the page that finished last and its cookies. Rejects with
+@@ -178,6 +194,64 @@ internal class HttpRequestModule(private val context: Context) {
          }
      }
  
@@ -192,7 +270,7 @@ index d597d63..23b2fb7 100644
                  // Only the main document decides the outcome.
                  if (!request.isForMainFrame || pageFinished) return
 diff --git a/node_modules/react-native-consumet/ios/Consumet.mm b/node_modules/react-native-consumet/ios/Consumet.mm
-index 6f90ab9..78ab4f7 100644
+index 6f90ab9..6b7d74a 100644
 --- a/node_modules/react-native-consumet/ios/Consumet.mm
 +++ b/node_modules/react-native-consumet/ios/Consumet.mm
 @@ -607,6 +607,21 @@ RCT_EXPORT_MODULE()
@@ -217,8 +295,44 @@ index 6f90ab9..78ab4f7 100644
  #pragma mark - makePostRequest
  
  - (void)makePostRequest:(NSString *)urlStr
+@@ -718,4 +733,35 @@ RCT_EXPORT_MODULE()
+   }];
+ }
+ 
++#pragma mark - getDefaultUserAgent
++
++// The WKWebView engine's own navigator.userAgent, read once off a throwaway web view and cached. No
++// page is loaded. A provider behind a Cloudflare check sends this exact string to the WebView, the
++// player and OpenSubtitles so they all match the engine's client hints.
++- (void)getDefaultUserAgent:(RCTPromiseResolveBlock)resolve
++                     reject:(RCTPromiseRejectBlock)reject {
++  static NSString *cached = nil;
++  static dispatch_once_t onceToken;
++  dispatch_async(dispatch_get_main_queue(), ^{
++    if (cached.length) {
++      resolve(cached);
++      return;
++    }
++    WKWebView *probe = [[WKWebView alloc] initWithFrame:CGRectZero];
++    [probe evaluateJavaScript:@"navigator.userAgent"
++            completionHandler:^(id result, NSError *error) {
++              NSString *ua =
++                  [result isKindOfClass:[NSString class]] ? (NSString *)result : @"";
++              if (ua.length) {
++                dispatch_once(&onceToken, ^{
++                  cached = ua;
++                });
++              }
++              resolve(ua);
++              // Keep the probe alive until the handler has run.
++              (void)probe;
++            }];
++  });
++}
++
+ @end
 diff --git a/node_modules/react-native-consumet/ios/generated/ReactCodegen/RNConsumetSpec/RNConsumetSpec-generated.mm b/node_modules/react-native-consumet/ios/generated/ReactCodegen/RNConsumetSpec/RNConsumetSpec-generated.mm
-index 96057c1..bcdd97c 100644
+index 96057c1..f2b4f13 100644
 --- a/node_modules/react-native-consumet/ios/generated/ReactCodegen/RNConsumetSpec/RNConsumetSpec-generated.mm
 +++ b/node_modules/react-native-consumet/ios/generated/ReactCodegen/RNConsumetSpec/RNConsumetSpec-generated.mm
 @@ -34,6 +34,10 @@ namespace facebook::react {
@@ -232,7 +346,18 @@ index 96057c1..bcdd97c 100644
      static facebook::jsi::Value __hostFunction_NativeConsumetSpecJSI_makePostRequest(facebook::jsi::Runtime& rt, TurboModule &turboModule, const facebook::jsi::Value* args, size_t count) {
        return static_cast<ObjCTurboModule&>(turboModule).invokeObjCMethod(rt, PromiseKind, "makePostRequest", @selector(makePostRequest:headers:body:resolve:reject:), args, count);
      }
-@@ -51,6 +55,9 @@ namespace facebook::react {
+@@ -42,6 +46,10 @@ namespace facebook::react {
+       return static_cast<ObjCTurboModule&>(turboModule).invokeObjCMethod(rt, PromiseKind, "deobfuscateScript", @selector(deobfuscateScript:resolve:reject:), args, count);
+     }
+ 
++    static facebook::jsi::Value __hostFunction_NativeConsumetSpecJSI_getDefaultUserAgent(facebook::jsi::Runtime& rt, TurboModule &turboModule, const facebook::jsi::Value* args, size_t count) {
++      return static_cast<ObjCTurboModule&>(turboModule).invokeObjCMethod(rt, PromiseKind, "getDefaultUserAgent", @selector(getDefaultUserAgent:reject:), args, count);
++    }
++
+   NativeConsumetSpecJSI::NativeConsumetSpecJSI(const ObjCTurboModule::InitParams &params)
+     : ObjCTurboModule(params) {
+       
+@@ -51,10 +59,16 @@ namespace facebook::react {
          methodMap_["makePostRequestWithWebView"] = MethodMetadata {3, __hostFunction_NativeConsumetSpecJSI_makePostRequestWithWebView};
          
          
@@ -242,8 +367,15 @@ index 96057c1..bcdd97c 100644
          methodMap_["makePostRequest"] = MethodMetadata {3, __hostFunction_NativeConsumetSpecJSI_makePostRequest};
          
          
+         methodMap_["deobfuscateScript"] = MethodMetadata {1, __hostFunction_NativeConsumetSpecJSI_deobfuscateScript};
+         
++        
++        methodMap_["getDefaultUserAgent"] = MethodMetadata {0, __hostFunction_NativeConsumetSpecJSI_getDefaultUserAgent};
++        
+   }
+ } // namespace facebook::react
 diff --git a/node_modules/react-native-consumet/ios/generated/ReactCodegen/RNConsumetSpec/RNConsumetSpec.h b/node_modules/react-native-consumet/ios/generated/ReactCodegen/RNConsumetSpec/RNConsumetSpec.h
-index d6be0db..840e2e0 100644
+index d6be0db..18bbb56 100644
 --- a/node_modules/react-native-consumet/ios/generated/ReactCodegen/RNConsumetSpec/RNConsumetSpec.h
 +++ b/node_modules/react-native-consumet/ios/generated/ReactCodegen/RNConsumetSpec/RNConsumetSpec.h
 @@ -44,6 +44,12 @@ NS_ASSUME_NONNULL_BEGIN
@@ -259,19 +391,31 @@ index d6be0db..840e2e0 100644
  - (void)makePostRequest:(NSString *)url
                  headers:(NSDictionary *)headers
                     body:(NSString *)body
+@@ -52,6 +58,8 @@ NS_ASSUME_NONNULL_BEGIN
+ - (void)deobfuscateScript:(NSString *)source
+                   resolve:(RCTPromiseResolveBlock)resolve
+                    reject:(RCTPromiseRejectBlock)reject;
++- (void)getDefaultUserAgent:(RCTPromiseResolveBlock)resolve
++                     reject:(RCTPromiseRejectBlock)reject;
+ 
+ @end
+ 
 diff --git a/node_modules/react-native-consumet/ios/generated/ReactCodegen/RNConsumetSpecJSI.h b/node_modules/react-native-consumet/ios/generated/ReactCodegen/RNConsumetSpecJSI.h
-index 42a71bc..aeafc46 100644
+index 42a71bc..ecfacc5 100644
 --- a/node_modules/react-native-consumet/ios/generated/ReactCodegen/RNConsumetSpecJSI.h
 +++ b/node_modules/react-native-consumet/ios/generated/ReactCodegen/RNConsumetSpecJSI.h
-@@ -24,6 +24,7 @@ protected:
+@@ -24,8 +24,10 @@ protected:
    NativeConsumetCxxSpec(std::shared_ptr<CallInvoker> jsInvoker) : TurboModule(std::string{NativeConsumetCxxSpec::kModuleName}, jsInvoker) {
      methodMap_["makeGetRequestWithWebView"] = MethodMetadata {.argCount = 2, .invoker = __makeGetRequestWithWebView};
      methodMap_["makePostRequestWithWebView"] = MethodMetadata {.argCount = 3, .invoker = __makePostRequestWithWebView};
 +    methodMap_["getStreamWithWebView"] = MethodMetadata {.argCount = 4, .invoker = __getStreamWithWebView};
      methodMap_["makePostRequest"] = MethodMetadata {.argCount = 3, .invoker = __makePostRequest};
      methodMap_["deobfuscateScript"] = MethodMetadata {.argCount = 1, .invoker = __deobfuscateScript};
++    methodMap_["getDefaultUserAgent"] = MethodMetadata {.argCount = 0, .invoker = __getDefaultUserAgent};
    }
-@@ -48,6 +49,17 @@ private:
+   
+ private:
+@@ -48,6 +50,17 @@ private:
        count <= 2 ? throw jsi::JSError(rt, "Expected argument in position 2 to be passed") : args[2].asString(rt));
    }
  
@@ -289,8 +433,22 @@ index 42a71bc..aeafc46 100644
    static jsi::Value __makePostRequest(jsi::Runtime &rt, TurboModule &turboModule, const jsi::Value* args, size_t count) {
      static_assert(
        bridging::getParameterCount(&T::makePostRequest) == 4,
+@@ -65,6 +78,13 @@ private:
+     return bridging::callFromJs<jsi::Value>(rt, &T::deobfuscateScript,  static_cast<NativeConsumetCxxSpec*>(&turboModule)->jsInvoker_, static_cast<T*>(&turboModule),
+       count <= 0 ? throw jsi::JSError(rt, "Expected argument in position 0 to be passed") : args[0].asString(rt));
+   }
++
++  static jsi::Value __getDefaultUserAgent(jsi::Runtime &rt, TurboModule &turboModule, const jsi::Value* /*args*/, size_t /*count*/) {
++    static_assert(
++      bridging::getParameterCount(&T::getDefaultUserAgent) == 1,
++      "Expected getDefaultUserAgent(...) to have 1 parameters");
++    return bridging::callFromJs<jsi::Value>(rt, &T::getDefaultUserAgent,  static_cast<NativeConsumetCxxSpec*>(&turboModule)->jsInvoker_, static_cast<T*>(&turboModule));
++  }
+ };
+ 
+ } // namespace facebook::react
 diff --git a/node_modules/react-native-consumet/lib/commonjs/NativeConsumet.ts b/node_modules/react-native-consumet/lib/commonjs/NativeConsumet.ts
-index 33d08ad..6b74bf4 100644
+index 33d08ad..7b4d54f 100644
 --- a/node_modules/react-native-consumet/lib/commonjs/NativeConsumet.ts
 +++ b/node_modules/react-native-consumet/lib/commonjs/NativeConsumet.ts
 @@ -17,8 +17,8 @@ import { TurboModuleRegistry } from 'react-native';
@@ -335,16 +493,35 @@ index 33d08ad..6b74bf4 100644
    /**
     * Plain HTTP POST (OkHttp / URLSession, no WebView). Resolves for every HTTP status;
     * `Content-Type` (matched in any case) defaults to `application/json; charset=utf-8`. Rejects
-@@ -113,6 +137,7 @@ export type NativeMethods = Omit<Spec, keyof TurboModule>;
+@@ -102,6 +126,15 @@ export interface Spec extends TurboModule {
+    * `NetworkError`, and a bad cached copy is deleted and downloaded again.
+    */
+   deobfuscateScript(source: string): Promise<string>;
++  /**
++   * The device WebView's own default User-Agent (Android `WebSettings.getDefaultUserAgent`; iOS
++   * WKWebView's `navigator.userAgent`). No page is loaded. A provider behind a Cloudflare check uses
++   * it so the User-Agent it sends the WebView, the player and OpenSubtitles all match the engine's
++   * real client hints — Cloudflare fails a challenge whose User-Agent claims a different browser than
++   * the client hints report, and a cf_clearance cookie is bound to the User-Agent that earned it.
++   * Rejects with `WEBVIEW_ERROR` if the platform can't report it.
++   */
++  getDefaultUserAgent(): Promise<string>;
+ }
+ 
+ const NativeConsumet = TurboModuleRegistry.getEnforcing<Spec>('Consumet');
+@@ -113,8 +146,10 @@ export type NativeMethods = Omit<Spec, keyof TurboModule>;
  export const nativeMethods: NativeMethods = {
    makeGetRequestWithWebView: NativeConsumet.makeGetRequestWithWebView,
    makePostRequestWithWebView: NativeConsumet.makePostRequestWithWebView,
 +  getStreamWithWebView: NativeConsumet.getStreamWithWebView,
    makePostRequest: NativeConsumet.makePostRequest,
    deobfuscateScript: NativeConsumet.deobfuscateScript,
++  getDefaultUserAgent: NativeConsumet.getDefaultUserAgent,
  };
+ 
+ export default NativeConsumet;
 diff --git a/node_modules/react-native-consumet/lib/module/NativeConsumet.ts b/node_modules/react-native-consumet/lib/module/NativeConsumet.ts
-index 33d08ad..6b74bf4 100644
+index 33d08ad..7b4d54f 100644
 --- a/node_modules/react-native-consumet/lib/module/NativeConsumet.ts
 +++ b/node_modules/react-native-consumet/lib/module/NativeConsumet.ts
 @@ -17,8 +17,8 @@ import { TurboModuleRegistry } from 'react-native';
@@ -389,16 +566,35 @@ index 33d08ad..6b74bf4 100644
    /**
     * Plain HTTP POST (OkHttp / URLSession, no WebView). Resolves for every HTTP status;
     * `Content-Type` (matched in any case) defaults to `application/json; charset=utf-8`. Rejects
-@@ -113,6 +137,7 @@ export type NativeMethods = Omit<Spec, keyof TurboModule>;
+@@ -102,6 +126,15 @@ export interface Spec extends TurboModule {
+    * `NetworkError`, and a bad cached copy is deleted and downloaded again.
+    */
+   deobfuscateScript(source: string): Promise<string>;
++  /**
++   * The device WebView's own default User-Agent (Android `WebSettings.getDefaultUserAgent`; iOS
++   * WKWebView's `navigator.userAgent`). No page is loaded. A provider behind a Cloudflare check uses
++   * it so the User-Agent it sends the WebView, the player and OpenSubtitles all match the engine's
++   * real client hints — Cloudflare fails a challenge whose User-Agent claims a different browser than
++   * the client hints report, and a cf_clearance cookie is bound to the User-Agent that earned it.
++   * Rejects with `WEBVIEW_ERROR` if the platform can't report it.
++   */
++  getDefaultUserAgent(): Promise<string>;
+ }
+ 
+ const NativeConsumet = TurboModuleRegistry.getEnforcing<Spec>('Consumet');
+@@ -113,8 +146,10 @@ export type NativeMethods = Omit<Spec, keyof TurboModule>;
  export const nativeMethods: NativeMethods = {
    makeGetRequestWithWebView: NativeConsumet.makeGetRequestWithWebView,
    makePostRequestWithWebView: NativeConsumet.makePostRequestWithWebView,
 +  getStreamWithWebView: NativeConsumet.getStreamWithWebView,
    makePostRequest: NativeConsumet.makePostRequest,
    deobfuscateScript: NativeConsumet.deobfuscateScript,
++  getDefaultUserAgent: NativeConsumet.getDefaultUserAgent,
  };
+ 
+ export default NativeConsumet;
 diff --git a/node_modules/react-native-consumet/lib/typescript/commonjs/src/NativeConsumet.d.ts b/node_modules/react-native-consumet/lib/typescript/commonjs/src/NativeConsumet.d.ts
-index 409d7a1..9f6aa57 100644
+index 409d7a1..6c826cb 100644
 --- a/node_modules/react-native-consumet/lib/typescript/commonjs/src/NativeConsumet.d.ts
 +++ b/node_modules/react-native-consumet/lib/typescript/commonjs/src/NativeConsumet.d.ts
 @@ -15,8 +15,8 @@ import type { TurboModule } from 'react-native';
@@ -440,8 +636,24 @@ index 409d7a1..9f6aa57 100644
      /**
       * Plain HTTP POST (OkHttp / URLSession, no WebView). Resolves for every HTTP status;
       * `Content-Type` (matched in any case) defaults to `application/json; charset=utf-8`. Rejects
+@@ -97,6 +118,15 @@ export interface Spec extends TurboModule {
+      * `NetworkError`, and a bad cached copy is deleted and downloaded again.
+      */
+     deobfuscateScript(source: string): Promise<string>;
++    /**
++     * The device WebView's own default User-Agent (Android `WebSettings.getDefaultUserAgent`; iOS
++     * WKWebView's `navigator.userAgent`). No page is loaded. A provider behind a Cloudflare check uses
++     * it so the User-Agent it sends the WebView, the player and OpenSubtitles all match the engine's
++     * real client hints — Cloudflare fails a challenge whose User-Agent claims a different browser than
++     * the client hints report, and a cf_clearance cookie is bound to the User-Agent that earned it.
++     * Rejects with `WEBVIEW_ERROR` if the platform can't report it.
++     */
++    getDefaultUserAgent(): Promise<string>;
+ }
+ declare const NativeConsumet: Spec;
+ /** The native methods, as contexts hand them to providers and extractors. */
 diff --git a/node_modules/react-native-consumet/lib/typescript/module/src/NativeConsumet.d.ts b/node_modules/react-native-consumet/lib/typescript/module/src/NativeConsumet.d.ts
-index 409d7a1..9f6aa57 100644
+index 409d7a1..6c826cb 100644
 --- a/node_modules/react-native-consumet/lib/typescript/module/src/NativeConsumet.d.ts
 +++ b/node_modules/react-native-consumet/lib/typescript/module/src/NativeConsumet.d.ts
 @@ -15,8 +15,8 @@ import type { TurboModule } from 'react-native';
@@ -483,8 +695,24 @@ index 409d7a1..9f6aa57 100644
      /**
       * Plain HTTP POST (OkHttp / URLSession, no WebView). Resolves for every HTTP status;
       * `Content-Type` (matched in any case) defaults to `application/json; charset=utf-8`. Rejects
+@@ -97,6 +118,15 @@ export interface Spec extends TurboModule {
+      * `NetworkError`, and a bad cached copy is deleted and downloaded again.
+      */
+     deobfuscateScript(source: string): Promise<string>;
++    /**
++     * The device WebView's own default User-Agent (Android `WebSettings.getDefaultUserAgent`; iOS
++     * WKWebView's `navigator.userAgent`). No page is loaded. A provider behind a Cloudflare check uses
++     * it so the User-Agent it sends the WebView, the player and OpenSubtitles all match the engine's
++     * real client hints — Cloudflare fails a challenge whose User-Agent claims a different browser than
++     * the client hints report, and a cf_clearance cookie is bound to the User-Agent that earned it.
++     * Rejects with `WEBVIEW_ERROR` if the platform can't report it.
++     */
++    getDefaultUserAgent(): Promise<string>;
+ }
+ declare const NativeConsumet: Spec;
+ /** The native methods, as contexts hand them to providers and extractors. */
 diff --git a/node_modules/react-native-consumet/src/NativeConsumet.ts b/node_modules/react-native-consumet/src/NativeConsumet.ts
-index 33d08ad..6b74bf4 100644
+index 33d08ad..7b4d54f 100644
 --- a/node_modules/react-native-consumet/src/NativeConsumet.ts
 +++ b/node_modules/react-native-consumet/src/NativeConsumet.ts
 @@ -17,8 +17,8 @@ import { TurboModuleRegistry } from 'react-native';
@@ -529,11 +757,30 @@ index 33d08ad..6b74bf4 100644
    /**
     * Plain HTTP POST (OkHttp / URLSession, no WebView). Resolves for every HTTP status;
     * `Content-Type` (matched in any case) defaults to `application/json; charset=utf-8`. Rejects
-@@ -113,6 +137,7 @@ export type NativeMethods = Omit<Spec, keyof TurboModule>;
+@@ -102,6 +126,15 @@ export interface Spec extends TurboModule {
+    * `NetworkError`, and a bad cached copy is deleted and downloaded again.
+    */
+   deobfuscateScript(source: string): Promise<string>;
++  /**
++   * The device WebView's own default User-Agent (Android `WebSettings.getDefaultUserAgent`; iOS
++   * WKWebView's `navigator.userAgent`). No page is loaded. A provider behind a Cloudflare check uses
++   * it so the User-Agent it sends the WebView, the player and OpenSubtitles all match the engine's
++   * real client hints — Cloudflare fails a challenge whose User-Agent claims a different browser than
++   * the client hints report, and a cf_clearance cookie is bound to the User-Agent that earned it.
++   * Rejects with `WEBVIEW_ERROR` if the platform can't report it.
++   */
++  getDefaultUserAgent(): Promise<string>;
+ }
+ 
+ const NativeConsumet = TurboModuleRegistry.getEnforcing<Spec>('Consumet');
+@@ -113,8 +146,10 @@ export type NativeMethods = Omit<Spec, keyof TurboModule>;
  export const nativeMethods: NativeMethods = {
    makeGetRequestWithWebView: NativeConsumet.makeGetRequestWithWebView,
    makePostRequestWithWebView: NativeConsumet.makePostRequestWithWebView,
 +  getStreamWithWebView: NativeConsumet.getStreamWithWebView,
    makePostRequest: NativeConsumet.makePostRequest,
    deobfuscateScript: NativeConsumet.deobfuscateScript,
++  getDefaultUserAgent: NativeConsumet.getDefaultUserAgent,
  };
+ 
+ export default NativeConsumet;
