@@ -524,21 +524,38 @@ const Watch = () => {
     data?.sources?.find((s) => s.quality === 'auto' || s.quality === 'default')?.url ||
     '';
   const sourceHeaders = localUri ? undefined : data?.headers;
+  // The live source, parsed once: '' once every server has failed (the rotation clears its query key on exhaustion)
+  const currentEpisodeId = uniqueId ?? '';
+  const liveSourceUa = sourceHeaders?.['User-Agent'];
+  let liveSourceHref: string | undefined;
+  const isRemoteHttps = !localUri && !!source && /^https:\/\//i.test(source);
+  if (isRemoteHttps) {
+    try {
+      liveSourceHref = new URL(source).href;
+    } catch {
+      liveSourceHref = undefined;
+    }
+  }
+  // The sources query is dropped on exhaustion, so `source` goes empty on the very screen that offers the Cloudflare
+  // check. A single-server gated provider (OpenDir) fails straight to exhausted, so the last live source is kept here
+  // (set during render, React's derive-from-props pattern) and reused once it's gone, scoped to this episode.
+  const [keptGated, setKeptGated] = useState<{ id: string; url: string; ua?: string } | null>(null);
+  const keptIsStale = keptGated !== null && (keptGated.id !== currentEpisodeId || keptGated.url !== liveSourceHref);
+  if (liveSourceHref && (keptGated === null || keptIsStale)) {
+    setKeptGated({ id: currentEpisodeId, url: liveSourceHref, ua: liveSourceUa });
+  }
   // A remote stream can sit behind a Cloudflare check (e.g. OpenDir's file proxy) the hidden WebView can't pass.
   // Offer the viewer a visible check at the exact URL the player failed on, at the same User-Agent the provider and
   // player use: the clearance is then issued for the same host and path the stream sits behind, not a bare origin
   // that may front a different challenge (or none).
+  const keptForEpisode = keptGated !== null && keptGated.id === currentEpisodeId;
   const cloudflareTarget = useMemo(() => {
-    if (localUri || !source || !/^https:\/\//i.test(source)) return undefined;
-    const ua = sourceHeaders ? sourceHeaders['User-Agent'] : undefined;
-    let parsed;
-    try {
-      parsed = new URL(source);
-    } catch {
-      return undefined;
-    }
-    return { url: parsed.href, ua };
-  }, [localUri, source, sourceHeaders]);
+    if (localUri) return undefined;
+    const url = liveSourceHref ?? (keptForEpisode ? keptGated!.url : undefined);
+    if (!url) return undefined;
+    const ua = liveSourceHref ? liveSourceUa : keptGated?.ua;
+    return { url, ua };
+  }, [localUri, liveSourceHref, liveSourceUa, keptForEpisode, keptGated]);
   const onSolveCloudflare = useCallback(() => {
     if (!cloudflareTarget) return;
     useCloudflareStore.getState().setRetry(rotation.retryAll);
