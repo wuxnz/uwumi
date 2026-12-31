@@ -24,6 +24,7 @@ export default function CloudflareCheck() {
   const [cleared, setCleared] = useState(false);
   const [loading, setLoading] = useState(true);
   const done = useRef(false);
+  const sawChallenge = useRef(false);
 
   const finish = (runRetry: boolean) => {
     if (done.current) return;
@@ -35,9 +36,15 @@ export default function CloudflareCheck() {
   };
 
   // The check passes when the page stops being the challenge: let the viewer confirm, and enable "Done" once clear.
+  // Only after a challenge has actually shown, so the first redirect hop to the real URL can't light "Done" early;
+  // a cleared page may be a direct file with no title (OpenDir serves mp4/mkv once past the proxy's check).
   const onNav = (nav: WebViewNavigation) => {
     setLoading(nav.loading);
-    if (!nav.loading && nav.title && !CHALLENGE_TITLE.test(nav.title)) setCleared(true);
+    if (nav.title && CHALLENGE_TITLE.test(nav.title)) {
+      sawChallenge.current = true;
+      return;
+    }
+    if (!nav.loading && sawChallenge.current) setCleared(true);
   };
 
   if (!url) {

@@ -525,17 +525,19 @@ const Watch = () => {
     '';
   const sourceHeaders = localUri ? undefined : data?.headers;
   // A remote stream can sit behind a Cloudflare check (e.g. OpenDir's file proxy) the hidden WebView can't pass.
-  // Offer the viewer a visible check on the source's host, at the same User-Agent the provider and player use.
+  // Offer the viewer a visible check at the exact URL the player failed on, at the same User-Agent the provider and
+  // player use: the clearance is then issued for the same host and path the stream sits behind, not a bare origin
+  // that may front a different challenge (or none).
   const cloudflareTarget = useMemo(() => {
     if (localUri || !source || !/^https:\/\//i.test(source)) return undefined;
     const ua = sourceHeaders ? sourceHeaders['User-Agent'] : undefined;
-    let origin;
+    let parsed;
     try {
-      origin = new URL(source).origin;
+      parsed = new URL(source);
     } catch {
       return undefined;
     }
-    return { url: origin + '/', ua };
+    return { url: parsed.href, ua };
   }, [localUri, source, sourceHeaders]);
   const onSolveCloudflare = useCallback(() => {
     if (!cloudflareTarget) return;
