@@ -97,6 +97,7 @@ object TorRunner {
   private const val CLIENT_EVENT = "650 STATUS_CLIENT "
   private const val PHASE_REPLY = "250-status/bootstrap-phase="
   private const val SOCKS_REPLY = "250-net/listeners/socks="
+  private const val HTTPTUNNEL_REPLY = "250-net/listeners/httptunnel="
 
   @Volatile var listener: ((Map<String, String>) -> Unit)? = null
 
@@ -225,6 +226,9 @@ object TorRunner {
     send(socket, "SETEVENTS STATUS_CLIENT")
     // Progress made before this connection was up, and the port tor picked
     send(socket, "GETINFO status/bootstrap-phase net/listeners/socks")
+    // Best-effort HTTP CONNECT listener for the WebViews (ProxyController can't use SOCKS). Its failure
+    // must not kill Tor, so it is asked for only once SOCKS is up, after which a 5xx reply is non-fatal.
+    var socksEstablished = false
     socket.inputStream.bufferedReader().forEachLine { line ->
       if (current.stopping) return@forEachLine
       when {
@@ -233,8 +237,15 @@ object TorRunner {
         line.startsWith(SOCKS_REPLY) -> listenerPort(line.removePrefix(SOCKS_REPLY)).let { port ->
           if (port == null) throw IOException("Tor has no SOCKS port")
           TorProxy.openSocksPort(port)
+          send(socket, "SETCONF HTTPTunnelPort=auto")
+          send(socket, "GETINFO net/listeners/httptunnel")
+          socksEstablished = true
         }
-        line.startsWith("5") -> throw IOException("Tor refused a command: $line")
+        line.startsWith(HTTPTUNNEL_REPLY) ->
+          listenerPort(line.removePrefix(HTTPTUNNEL_REPLY))?.let { TorProxy.openHttpTunnelPort(it) }
+        line.startsWith("5") ->
+          if (socksEstablished) Log.w(TAG, "Tor rejected the WebView tunnel (non-fatal): $line")
+          else throw IOException("Tor refused a command: $line")
       }
     }
   }

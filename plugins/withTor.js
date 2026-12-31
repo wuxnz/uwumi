@@ -5,6 +5,9 @@ const { mergeContents } = require('@expo/config-plugins/build/utils/generateCode
 // it as the process's default ProxySelector, which has to be in place before any OkHttp client is built. Android
 // only: iOS has no Tor yet, and JS hides the setting where TorModule is missing.
 const TOR_ANDROID = 'info.guardianproject:tor-android:0.4.9.18.1';
+// ProxyController, to send the hidden WebViews through Tor too (they use chromium's net stack, not the
+// java.net ProxySelector TorProxy installs, so without this they'd bypass Tor and leak the real IP).
+const ANDROIDX_WEBKIT = 'androidx.webkit:webkit:1.12.1';
 const TAG = 'uwumi-tor';
 // tor-android's AAR asks apps to compile against Android 37.2 (checkDebugAarMetadata fails on 37.0). Expo's root
 // plugin keeps compileSdkVersion an Int, so the minor level is set on the app module with AGP's own DSL.
@@ -19,7 +22,7 @@ const torGradle = (contents) =>
     newSrc: [
       "project(':expo') {",
       "  pluginManager.withPlugin('com.android.library') {",
-      `    dependencies { implementation("${TOR_ANDROID}") }`,
+      `    dependencies { implementation("${TOR_ANDROID}"); implementation("${ANDROIDX_WEBKIT}") }`,
       // A release build checks the library's AAR metadata too (checkReleaseAarMetadata), so expo needs the minor level
       '    androidComponents.finalizeDsl { ext ->',
       `      def major = ext.compileSdk`,

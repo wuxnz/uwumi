@@ -1,5 +1,9 @@
 package com.x2004durgesh.uwumi.modules
 
+import android.util.Log
+import androidx.webkit.ProxyConfig
+import androidx.webkit.ProxyController
+import androidx.webkit.WebViewFeature
 import java.io.IOException
 import java.net.InetAddress
 import java.net.InetSocketAddress
@@ -26,6 +30,13 @@ object TorProxy : ProxySelector() {
   @Volatile private var hosts: List<String>? = null
   @Volatile var socksPort = 0
     private set
+  /**
+   * Tor's HTTP CONNECT port (HTTPTunnelPort), for the WebViews: they use chromium's net stack, not this
+   * ProxySelector, so without a WebView proxy they bypass Tor. ProxyController takes an HTTP proxy, not SOCKS.
+   */
+  @Volatile var httpTunnelPort = 0
+    private set
+  private var webViewProxied = false
   /** Tor is starting, so its port is on the way */
   @Volatile private var starting = false
   private val lock = ReentrantLock()
@@ -62,6 +73,7 @@ object TorProxy : ProxySelector() {
     this.hosts = hosts?.map { it.lowercase() }
     this.enabled = enabled
     settle()
+    syncWebView()
   }
 
   /** Tor is starting: requests wait for its port */
@@ -75,11 +87,43 @@ object TorProxy : ProxySelector() {
     settle()
   }
 
+  /** Tor's HTTP CONNECT listener, read after SOCKS; used only for the WebViews. */
+  fun openHttpTunnelPort(port: Int) {
+    httpTunnelPort = port
+    syncWebView()
+  }
+
   /** Tor stopped or failed: requests it should carry fail at once */
   fun closeSocksPort() {
     socksPort = 0
+    httpTunnelPort = 0
     starting = false
     settle()
+    syncWebView()
+  }
+
+  /**
+   * Point every WebView at Tor's HTTP tunnel, or clear it. Only while Tor carries every host (the WebView
+   * proxy is all-or-nothing, so a narrowed scope leaves the WebViews direct, as their provider hosts then are).
+   * Fail-closed: no implicit direct rule, so a request can't slip past a down tunnel.
+   */
+  private fun syncWebView() {
+    val on = enabled && hosts == null && httpTunnelPort > 0
+    try {
+      if (!WebViewFeature.isFeatureSupported(WebViewFeature.PROXY_OVERRIDE)) return
+      val controller = ProxyController.getInstance()
+      if (on) {
+        val config =
+          ProxyConfig.Builder().addProxyRule("http://$LOOPBACK:$httpTunnelPort").removeImplicitRules().build()
+        controller.setProxyOverride(config, { it.run() }, {})
+        webViewProxied = true
+      } else if (webViewProxied) {
+        controller.clearProxyOverride({ it.run() }, {})
+        webViewProxied = false
+      }
+    } catch (error: Exception) {
+      Log.w("TorProxy", "WebView proxy override failed", error)
+    }
   }
 
   private fun settle() {
