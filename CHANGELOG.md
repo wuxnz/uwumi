@@ -1,5 +1,16 @@
 # Changelog
 
+## [5.0.0-rc.7](https://github.com/wuxnz/uwumi/compare/v5.0.0-rc.6...v5.0.0-rc.7) (2026-12-31)
+
+### Features
+
+* **watch:** let viewers clear a cloudflare check in-app for gated sources ([5667f67](https://github.com/wuxnz/uwumi/commit/5667f67aba8a4ce0a3b9d16c5cb55eeb65d3d01c))
+
+### Bug Fixes
+
+* **watch:** keep the cloudflare check available after every server fails ([9d68e82](https://github.com/wuxnz/uwumi/commit/9d68e82881172213740e2b83f73501415495a610))
+* **watch:** solve the cloudflare check on the exact failed source url ([4d08770](https://github.com/wuxnz/uwumi/commit/4d087706d0b87d5c6dcb052e5d7f447f5af92c25))
+
 ## [5.0.0-rc.6](https://github.com/wuxnz/uwumi/compare/v5.0.0-rc.5...v5.0.0-rc.6) (2026-12-31)
 
 ### Features
