@@ -171,6 +171,7 @@ const AppContent = () => {
                   <Stack.Screen name="search/[mediaType]" />
                   <Stack.Screen name="info/[mediaType]" options={{ ...headerOptions, ...HEADER_OVER_PAGE }} />
                   <Stack.Screen name="watch/[mediaType]" />
+                  <Stack.Screen name="cloudflare" options={{ presentation: 'modal', headerShown: false }} />
                   {/* Over the pages, so the reader's menu tap can hide it without moving them; the reader gives it
                       its look */}
                   <Stack.Screen name="read/[id]" options={{ ...headerOptions, ...HEADER_OVER_PAGE }} />

@@ -119,6 +119,7 @@ export const ServerStatusScreen = ({
   onBack,
   onPick,
   onRetry,
+  onSolveCloudflare,
   onDetails,
   changeProvider,
 }: {
@@ -134,6 +135,8 @@ export const ServerStatusScreen = ({
   onBack: () => void;
   onPick: (name: string) => void;
   onRetry?: () => void;
+  /** Opens a visible WebView to clear a Cloudflare check on the source's host, when the stream sits behind one */
+  onSolveCloudflare?: () => void;
   /** Opens the error log (Settings › Developer), where each server's own error is */
   onDetails?: () => void;
   /** Asked to take the TV focus when there's no Try again to take it */
@@ -238,6 +241,11 @@ export const ServerStatusScreen = ({
               </Button>
             )}
             {changeProvider(!canRetry)}
+            {onSolveCloudflare && (phase === 'exhausted' || phase === 'unavailable') && (
+              <Button testID="server-status-cloudflare" size="sm" variant="ghost" onPress={onSolveCloudflare}>
+                <Button.Label className="font-urbanist">Cloudflare check</Button.Label>
+              </Button>
+            )}
             {onDetails && (phase === 'exhausted' || phase === 'unavailable') && (
               <Button testID="server-status-details" size="sm" variant="ghost" onPress={onDetails}>
                 <Button.Label className="font-urbanist">Details</Button.Label>

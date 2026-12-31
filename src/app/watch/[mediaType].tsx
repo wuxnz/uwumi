@@ -26,6 +26,7 @@ import {
   type ServerChip,
   type ServerPhase,
 } from '@/features/watch/components/ServerStatus';
+import { useCloudflareStore } from '@/features/watch/stores/useCloudflareStore';
 import { ServerMenuItem, ServerMenuView } from '@/features/watch/components/ServerMenu';
 import { MenuRow } from '@/features/watch/components/MenuRow';
 import { openStreamInOtherApp, openVideoInOtherApp } from '@/lib/share';
@@ -523,6 +524,24 @@ const Watch = () => {
     data?.sources?.find((s) => s.quality === 'auto' || s.quality === 'default')?.url ||
     '';
   const sourceHeaders = localUri ? undefined : data?.headers;
+  // A remote stream can sit behind a Cloudflare check (e.g. OpenDir's file proxy) the hidden WebView can't pass.
+  // Offer the viewer a visible check on the source's host, at the same User-Agent the provider and player use.
+  const cloudflareTarget = useMemo(() => {
+    if (localUri || !source || !/^https:\/\//i.test(source)) return undefined;
+    const ua = sourceHeaders ? sourceHeaders['User-Agent'] : undefined;
+    let origin;
+    try {
+      origin = new URL(source).origin;
+    } catch {
+      return undefined;
+    }
+    return { url: origin + '/', ua };
+  }, [localUri, source, sourceHeaders]);
+  const onSolveCloudflare = useCallback(() => {
+    if (!cloudflareTarget) return;
+    useCloudflareStore.getState().setRetry(rotation.retryAll);
+    router.push({ pathname: '/cloudflare', params: { url: cloudflareTarget.url, ua: cloudflareTarget.ua ?? '' } });
+  }, [cloudflareTarget, rotation.retryAll, router]);
   const sourceIsHls =
     !localUri && (!!data?.sources?.find((s) => s.url === source)?.isM3U8 || /\.m3u8(\?|$)/i.test(source));
 
@@ -709,6 +728,7 @@ const Watch = () => {
           chips={chips}
           onBack={leave}
           onPick={rotation.pick}
+          onSolveCloudflare={cloudflareTarget ? onSolveCloudflare : undefined}
           onRetry={
             phase === 'unavailable'
               ? () => (missingOnProvider ? refetchList() : serversQuery.refetch())
