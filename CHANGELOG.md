@@ -1,5 +1,11 @@
 # Changelog
 
+## [5.0.0-rc.6](https://github.com/wuxnz/uwumi/compare/v5.0.0-rc.5...v5.0.0-rc.6) (2026-12-31)
+
+### Features
+
+* **network:** route the hidden webviews through tor so they don't bypass it ([dec4f75](https://github.com/wuxnz/uwumi/commit/dec4f7509dc18f46177288dc8f368f6c4765bdda))
+
 ## [5.0.0-rc.5](https://github.com/wuxnz/uwumi/compare/v5.0.0-rc.4...v5.0.0-rc.5) (2026-12-31)
 
 ### Features
